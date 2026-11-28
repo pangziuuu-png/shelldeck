@@ -1,0 +1,46 @@
+{
+  "name": "shelldeck",
+  "version": "0.33.0",
+  "description": "ShellDeck - ops delivery toolkit",
+  "main": "dist/main/main.js",
+  "author": "ShellDeck",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "build:main": "node tools/clean-main.js && tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "npm run build:main && npm run typecheck && npm run build:renderer",
+    "start": "npm run build && electron .",
+    "test": "npm run build:main && node --test dist/main/tests/*.test.js",
+    "dist": "npm run build && electron-builder --win && node tools/copy-release.js"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "iconv-lite": "^0.7.3",
+    "ioredis": "^6.0.0",
+    "kafkajs": "^2.2.4",
+    "mysql2": "^3.24.6",
+    "node-zookeeper-client": "^1.2.1",
+    "pg": "^8.23.1",
+    "pinyin-pro": "^3.29.5",
+    "ssh2": "^1.17.0",
+    "yaml": "^2.9.1",
+    "zmodem.js": "^0.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "@types/ssh2": "^1.15.6",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-search": "^0.16.0",
+    "@xterm/addon-serialize": "^0.14.0",
+    "@xterm/xterm": "^6.0.0",
+    "dompurify": "^3.5.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^26.18.0",
+    "marked": "^18.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "server": "https://172.16.28.99:8443",
+  "certFile": "server.pem"
+}

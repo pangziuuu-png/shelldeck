@@ -1,0 +1,37 @@
+:root,[data-theme=dark]{
+  --bg-deep:#090b0e;--bg-term:#0b0d11;--bg:#0f1115;--bg-1:#12151b;--bg-2:#14181e;--bg-3:#161a21;--bg-4:#1a1f27;
+  --hover:#1a2029;--hover-btn:#202631;--sel-soft:#1e2530;--sel:#1b2a3a;--status-bg:#121a16;
+  /* Selection over a text layer that sits UNDER a transparent input (URL bar, code editors):
+     must be translucent, or it hides the text it is highlighting. */
+  --sel-overlay:#3b6ea533;
+  --line:#232a34;--line-2:#1d232c;--line-3:#2a323d;--line-4:#3b4553;
+  --text-hi:#ffffff;--text:#c9d1d9;--text-2:#8b95a3;--text-3:#6b7684;--text-code:#9fb6cc;
+  --accent:#4cc38a;--accent-strong:#2e8b5f;--accent-hover:#34a06c;--accent-soft:#1a2a22;--accent-bg:#13201a;--accent-line:#2e4a3c;--accent-text:#7fd3a6;
+  --red:#ef6b6b;--red-text:#f19a9a;--red-line:#5a2a2c;--red-bg:#241517;--red-soft:#3a1a1c;
+  --yellow:#e0a84a;--yellow-line:#4a3a20;--yellow-bg:#1c1810;--yellow-soft:#33281a;
+  --blue:#5aa9ff;--blue-line:#22405a;--blue-soft:#22303f;--purple:#c678dd;
+  --tag-blue:#58a6ff;--tag-blue-bg:#1c2c38;--tag-purple:#b392f0;--tag-purple-bg:#2a2438;
+  --tag-yellow:#e3c55a;--tag-yellow-bg:#33301c;--tag-green:#56d364;--tag-green-bg:#1f2f27;
+  --tag-orange:#f0a070;--tag-orange-bg:#2f2320;--tag-cyan:#5fd0e6;--tag-cyan-bg:#1d2f36;
+  --shadow:#000a;--mask:#05070acc;--on-accent:#ffffff;
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg-deep:#eaeef2;--bg-term:#ffffff;--bg:#ffffff;--bg-1:#f6f8fa;--bg-2:#ffffff;--bg-3:#ffffff;--bg-4:#f6f8fa;
+  --hover:#eaeef2;--hover-btn:#eef1f4;--sel-soft:#ddf4ff;--sel:#ddf4ff;--status-bg:#f0f3f6;
+  --sel-overlay:#0969da30;
+  --line:#d8dee4;--line-2:#eaeef2;--line-3:#d0d7de;--line-4:#afb8c1;
+  --text-hi:#1f2328;--text:#24292f;--text-2:#57606a;--text-3:#6e7781;--text-code:#0550ae;
+  --accent:#1a7f4b;--accent-strong:#1f883d;--accent-hover:#1a7f37;--accent-soft:#dafbe1;--accent-bg:#dafbe1;--accent-line:#8ddb9f;--accent-text:#1a7f37;
+  --red:#cf222e;--red-text:#cf222e;--red-line:#ff8182;--red-bg:#ffebe9;--red-soft:#ffebe9;
+  --yellow:#9a6700;--yellow-line:#d4a72c;--yellow-bg:#fff8c5;--yellow-soft:#fff8c5;
+  --blue:#0969da;--blue-line:#54aeff;--blue-soft:#ddf4ff;--purple:#8250df;
+  --tag-blue:#0969da;--tag-blue-bg:#ddf4ff;--tag-purple:#8250df;--tag-purple-bg:#fbefff;
+  --tag-yellow:#9a6700;--tag-yellow-bg:#fff8c5;--tag-green:#1a7f37;--tag-green-bg:#dafbe1;
+  --tag-orange:#bc4c00;--tag-orange-bg:#fff1e5;--tag-cyan:#1b7c83;--tag-cyan-bg:#d8f3f5;
+  --shadow:#1f232833;--mask:#1f232866;--on-accent:#ffffff;
+  color-scheme:light;
+}
+/* Buttons with a filled accent keep white text in both themes. */
+.btn.pri{color:var(--on-accent)!important}
+.lock{background:radial-gradient(circle at 50% 30%,var(--accent-bg),var(--bg) 60%)!important}

@@ -1,0 +1,43 @@
+appId: com.shelldeck.app
+productName: ShellDeck
+directories:
+  output: release
+files:
+  - dist/**/*
+  - "!dist/main/tests/**"
+  - "!**/*.map"
+  - package.json
+# Chromium UI strings; the app UI is its own Chinese text, so only keep these two.
+electronLanguages:
+  - zh-CN
+  - en-US
+compression: maximum
+# App icon (design/v32c-icon option 11). Rebuild with: electron tools/make-icon.js
+icon: build/icon.ico
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+    - portable
+nsis:
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+portable:
+  artifactName: ShellDeck-${version}-portable.exe
+# Update server baked into the build (see src/main/updatecfg.ts). Change build/update.json and
+# build/server.pem to point builds at another server. The runtime feed URL is always set in code.
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+  - from: build/update.json
+    to: update/update.json
+  - from: build/server.pem
+    to: update/server.pem
+# Makes electron-builder write resources/app-update.yml (electron-updater needs its cache dir name).
+# The URL here is only a placeholder; updater.ts calls setFeedURL with the configured server.
+publish:
+  provider: generic
+  url: https://172.16.28.99:8443/update/win-x64/stable
