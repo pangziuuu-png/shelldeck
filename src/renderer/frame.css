@@ -1,0 +1,106 @@
+/* App frame + home page from the 2026-11-30 redesign (Open Design project). Loaded last, so these
+   rules replace the older frame styles in base.css / app.css. Colours come from theme.css. */
+.od-icon { inline-size: var(--od-icon-size, 16px); block-size: var(--od-icon-size, 16px); flex: none; }
+
+/* ---- title bar */
+.title { gap: 12px; padding: 0 12px; }
+.title .logo { gap: 7px; font-size: 13px; letter-spacing: .2px; color: var(--text); font-weight: 400; }
+.title .logo b { color: var(--accent); font-weight: 700; }
+.title .logo .logo-mk { width: 18px; height: 18px; }
+.title .ver { font-size: 11px; color: var(--text-3); }
+.title .gsearch {
+  display: flex; align-items: center; gap: 8px; margin-inline: auto;
+  inline-size: min(440px, 40vw); height: 26px; padding: 0 10px;
+  border: 1px solid var(--line-3); border-radius: 6px; background: var(--bg-1); color: var(--text-3);
+  font-size: 11px; cursor: pointer;
+}
+.title .gsearch:hover { border-color: var(--line-4); color: var(--text-2); }
+.title .gsearch .od-icon { --od-icon-size: 13px; }
+.title .gsearch .kbd { margin-left: auto; }
+.title .tools { display: flex; align-items: center; gap: 2px; }
+/* The update pill now sits in the tools group, not pushed right by itself. */
+.title .up-pill { margin-left: 0; }
+.kbd { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border: 1px solid var(--line-3); border-bottom-width: 2px; border-radius: 3px; background: var(--bg-4); color: var(--text-2); font-family: Consolas, "Cascadia Mono", monospace; font-size: 10px; white-space: nowrap; }
+.ibtn { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 26px; block-size: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-2); cursor: pointer; }
+.ibtn .od-icon { --od-icon-size: 15px; }
+.ibtn:hover { background: var(--hover-btn); color: var(--text-hi); }
+
+/* ---- left rail */
+.rail { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px; position: relative; z-index: 30; }
+.rail .grow { flex: 1 1 auto; min-height: 12px; }
+.rail .sep { flex: none; block-size: 1px; margin: 6px 4px; background: var(--line); }
+.rail .rb {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none;
+  inline-size: 36px; block-size: 36px; padding: 0; margin: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text-3); cursor: pointer;
+  font-size: inherit;
+}
+.rail .rb > .od-icon { --od-icon-size: 19px; }
+.rail .rb:hover { background: var(--hover); color: var(--text-hi); }
+.rail .rb.on { background: var(--accent-soft); color: var(--accent); }
+.rail .rb.on::before { content: ""; position: absolute; left: -8px; top: 9px; inline-size: 3px; block-size: 18px; border-radius: 0 2px 2px 0; background: var(--accent); }
+.rail .rb .bdg {
+  position: absolute; top: 2px; right: 2px; min-inline-size: 16px; height: 16px; padding: 0 4px;
+  border: 2px solid var(--bg-1); border-radius: 8px; background: var(--yellow); color: #1a1408;
+  font-family: Consolas, monospace; font-size: 9px; font-weight: 700; line-height: 12px; text-align: center;
+}
+.rail .rb .bdg.g { background: var(--accent); color: #06130c; }
+.rail .rb.lockb { color: var(--accent); }
+@media (max-height: 640px) { .rail { overflow: hidden auto; scrollbar-width: none; } }
+
+/* ---- status bar */
+.status { display: flex; align-items: center; gap: 16px; padding: 0 12px; font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.status .st-g { display: flex; align-items: center; gap: 6px; flex: none; }
+.status .st-g .od-icon { --od-icon-size: 12px; }
+.status .ok { color: var(--accent); }
+.status .v { font-family: Consolas, monospace; color: var(--text); font-weight: 600; }
+.status .sr { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+/* ---- home */
+.home { overflow: auto; padding: 32px; }
+.home .home-in { max-width: 1080px; margin: 0 auto; display: grid; gap: 24px; }
+.home .hi { margin: 0; font-size: 26px; font-weight: 400; color: var(--text); line-height: 1.3; }
+.home .hi b { color: var(--text-hi); font-weight: 650; }
+.home .hsub { margin: 4px 0 0; font-size: 12px; color: var(--text-2); }
+.home .quick { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+.home .quick .btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; font-size: 12px; }
+.home .quick .btn .od-icon { --od-icon-size: 14px; }
+.home .stat4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.home .stat { padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.home .stat .n { font-family: Consolas, "Cascadia Mono", monospace; font-size: clamp(22px, 2.4vw, 28px); font-weight: 650; line-height: 1.2; color: var(--text-hi); }
+.home .stat .n.y { color: var(--yellow); }
+.home .stat .n.r { color: var(--red); }
+.home .stat .l { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+.home .home-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.home .card { border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); overflow: hidden; }
+.home .card-h { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.home .card-h b { font-size: 12px; color: var(--text-hi); }
+.home .card-h .r { margin-left: auto; }
+.home .card-h .r .btn { height: 24px; padding: 0 8px; font-size: 11px; background: transparent; border-color: transparent; color: var(--text-2); }
+.home .card-h .r .btn:hover { background: var(--hover); color: var(--text-hi); }
+.home .rc {
+  display: flex; align-items: center; gap: 12px; inline-size: 100%;
+  padding: 10px 16px; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0;
+  background: transparent; color: var(--text); text-align: left; cursor: pointer;
+}
+.home .rc:last-child { border-bottom: 0; }
+.home .rc:hover { background: var(--hover); border-color: var(--line-2); }
+.home .rc:hover .go { color: var(--accent); }
+.home .rc .body2 { flex: 1 1 0; min-width: 0; display: grid; gap: 1px; }
+.home .rc .nm { font-size: 12px; font-weight: 600; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home .rc .meta { font-family: Consolas, monospace; font-size: 10.5px; color: var(--text-3); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home .rc .when { flex: none; margin: 0; font-size: 11px; color: var(--text-3); }
+.home .rc .go { flex: none; color: var(--text-3); display: flex; }
+.home .rc .go .od-icon { --od-icon-size: 12px; }
+.home .alert { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line-2); flex-direction: row; }
+.home .alert:last-child { border-bottom: 0; }
+.home .alert .ai { flex: none; display: flex; align-items: center; justify-content: center; inline-size: 28px; block-size: 28px; border-radius: 6px; background: var(--yellow-soft); color: var(--yellow); }
+.home .alert.dan .ai { background: var(--red-soft); color: var(--red-text); }
+.home .alert .ai .od-icon { --od-icon-size: 15px; }
+.home .alert .txt { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; }
+.home .alert .t1 { font-size: 12px; color: var(--text-hi); font-weight: 600; }
+.home .alert .t2 { font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home .alert .t2.mono { font-family: Consolas, monospace; font-size: 10.5px; }
+.home .alert .btn { align-self: center; height: 26px; padding: 0 8px; font-size: 11px; }
+.home .empty-c { padding: 16px; color: var(--text-3); font-size: 12px; }
+@media (max-width: 1100px) { .home .stat4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home .home-cols { grid-template-columns: minmax(0, 1fr); } }

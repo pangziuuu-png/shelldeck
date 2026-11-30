@@ -9,7 +9,7 @@ import { toolsPanel, setToolOpener } from './toolsPanel';
 import { syncDialog } from './teamSync';
 import { team } from './teamApi';
 import { forwardsPanel } from './forwards';
-import { settings, matches } from './settings';
+import { settings, matches, effectiveTheme, update, onSettings } from './settings';
 import { SplitView } from './tabs/split';
 import { importXshell } from './xshImport';
 import { ShellTab, setProbeOpener } from './tabs/shell';
@@ -25,6 +25,7 @@ import { lanPanel } from './lanPanel';
 import { projectPanel, selectNode, projectSel, onProjectSel, wireProjectPage } from './projectPage';
 import { ApiTab } from './tabs/apiTab';
 import { popOut, isPopped, focusPop, dropPop, dockPop, closeAllPops, onPopReturn, setPopCloseKey } from './popout';
+import { icon, type IconName } from './icons';
 import { consolePanel, consolesOf, openConsole, editConsole, onConsolesChange, reloadConsoles } from './consoles';
 
 /** Small copy of the app icon (build/icon.svg, simplified 16 px version) for the title bar. */
@@ -135,29 +136,76 @@ function toggleSide(force?: boolean) {
 }
 
 let titleEl: HTMLElement;
+let titleTools: HTMLElement;
+let searchKbd: HTMLElement;
+/** Rail badges: certificates that expired or expire within 30 days, port forwards running now. */
+const railBadges = { certs: 0, forwards: 0 };
+let fwRunning = 0;
+async function refreshRailBadges() {
+  const soon = Date.now() + 30 * 86400000;
+  const certs = S.data.certs.filter((c) => c.notAfter && new Date(c.notAfter).getTime() < soon).length;
+  let fw = fwRunning;
+  try { fw = (await call<{ status: { running: boolean }[] }>('fwList')).status.filter((x) => x.running).length; } catch { /* locked */ }
+  if (certs === railBadges.certs && fw === railBadges.forwards) return;
+  railBadges.certs = certs; railBadges.forwards = fw; fwRunning = fw;
+  drawRailFn?.();
+  drawStatus();
+}
+/** Title-bar theme toggle: flips between dark and light (the 设置 page still offers 跟随系统). */
+function themeBtn(): HTMLElement {
+  const b = h('button', { type: 'button', class: 'ibtn' }) as HTMLButtonElement;
+  const paint = () => {
+    const dark = effectiveTheme() === 'dark';
+    b.title = dark ? '切换到亮色主题' : '切换到暗色主题';
+    b.setAttribute('aria-label', b.title);
+    clear(b, icon(dark ? 'sun' : 'moon'));
+  };
+  b.onclick = () => { update({ theme: effectiveTheme() === 'dark' ? 'light' : 'dark' }); paint(); };
+  onSettings(paint);
+  paint();
+  return b;
+}
+/** Global search lives in the project tree: bring that up and focus it. */
+function focusSearch() {
+  if (railActive !== 'projects') openPanel('projects');
+  if (sideCollapsed) toggleSide(false);
+  searchIn.focus();
+  searchIn.select();
+}
 async function start() {
   await S.reload();
   const rail = h('div', { class: 'rail' });
   const drawRail = () => clear(rail,
     // Exactly one of these is lit; clicking shows that panel (and the project tree for 'projects').
-    railBtn('home', '🏠', '主页'),
-    railBtn('projects', '▤', `项目（${settings().keys.toggleSide}）`),
-    h('div', { class: 'rail-sep' }),
-    railBtn('consoles', '🌐', '服务控制台（全部项目）'), railBtn('certs', '🔑', '证书中心（全部项目）'),
-    railBtn('cmds', '⌘', '命令库'), railBtn('forwards', '⇄', '端口转发'), railBtn('lan', '⇵', '局域网传输'), railBtn('hist', '⏱', '历史记录'), railBtn('tools', '🧰', '工具箱'),
-    h('div', { style: { marginTop: 'auto' } }),
-    railBtn('team', '⚑', '团队'),
-    railBtn('settings', '⚙', '设置'),
-    h('div', { style: { marginBottom: '10px' }, title: '锁定', onclick: lock }, '🔒'));
+    railBtn('home', 'home', '主页'),
+    railBtn('projects', 'tree', `项目（${settings().keys.toggleSide}）`),
+    h('div', { class: 'sep', role: 'separator' }),
+    railBtn('consoles', 'console', '服务控制台（全部项目）'),
+    railBtn('certs', 'cert', '证书中心（全部项目）', railBadges.certs),
+    railBtn('cmds', 'cmdlist', '命令库'),
+    railBtn('forwards', 'tunnel', '端口转发', railBadges.forwards, true),
+    railBtn('lan', 'lan', '局域网传输'), railBtn('hist', 'history', '历史记录'), railBtn('tools', 'toolbox', '工具箱'),
+    h('div', { class: 'grow', 'aria-hidden': 'true' }),
+    railBtn('team', 'team', '团队'),
+    railBtn('settings', 'gear', '设置'),
+    h('button', { type: 'button', class: 'rb lockb', title: '锁定（保险库已解锁）', 'aria-label': '锁定', onclick: lock }, icon('unlock')));
   // Clicking a rail button opens its panel (activate() lights the button to match the active tab).
   // Clicking the lit 项目 button collapses the tree, so the tabs can use the full width.
-  const railBtn = (id: string, icon: string, title: string) =>
-    h('div', { class: railActive === id ? 'on' : '', title, onclick: () => (id === 'projects' && railActive === 'projects' ? toggleSide() : openPanel(id)) }, icon);
+  // A badge shows a count that needs attention (yellow) or something running (green).
+  const railBtn = (id: string, ic: IconName, title: string, badge = 0, green = false) =>
+    h('button', { type: 'button', class: `rb ${railActive === id ? 'on' : ''}`, title, 'aria-label': title, 'aria-current': railActive === id ? 'page' : undefined,
+      onclick: () => (id === 'projects' && railActive === 'projects' ? toggleSide() : openPanel(id)) },
+      icon(ic), badge > 0 && h('span', { class: `bdg ${green ? 'g' : ''}` }, String(badge)));
   drawRailFn = drawRail;
   drawRail();
 
   clear(root, h('div', { class: 'app' },
-    (titleEl = h('div', { class: 'title' }, h('div', { class: 'logo' }, logoMark(), h('span', null, 'Shell', h('b', null, 'Deck'))), h('span', { class: 'd', style: { fontSize: '12px' } }, 'v0.33.0 · 运维交付工具'))),
+    (titleEl = h('div', { class: 'title' },
+      h('div', { class: 'logo' }, logoMark(), h('span', null, 'Shell', h('b', null, 'Deck'))),
+      h('span', { class: 'ver' }, 'v0.34.0 · 运维交付工具'),
+      h('button', { type: 'button', class: 'gsearch', 'aria-label': '搜索项目和连接', onclick: () => focusSearch() },
+        icon('search'), h('span', { class: 'lbl' }, '搜索项目 / 编号 / 名称 / IP'), (searchKbd = h('span', { class: 'kbd' }, settings().keys.findConn))),
+      (titleTools = h('div', { class: 'tools' }, themeBtn())))),
     (bodyEl = h('div', { class: 'body' }, rail, sideEl, h('div', { class: 'main' }, tabsEl, panesEl))),
     statusEl));
 
@@ -177,7 +225,10 @@ async function start() {
   reloadConsoles().catch(() => undefined);
   applySide();
   setTimeout(() => confirmCodesDialog().catch((e) => toast(e.message, 'err')), 400);
-  if (window.sd.update) initUpdateUi(titleEl).catch(() => undefined);
+  if (window.sd.update) initUpdateUi(titleTools).catch(() => undefined);
+  onSettings(() => { searchKbd.textContent = settings().keys.findConn; });
+  refreshRailBadges();
+  setInterval(refreshRailBadges, 30000);
   // Every data table inside a tab gets gridlines and resizable columns.
   autoGrid(panesEl);
   // Dropping a .sdpack anywhere (that doesn't handle the drop itself) opens it for import.
@@ -205,10 +256,7 @@ async function start() {
     else if (matches(e, 'findConn')) {
       e.preventDefault();
       // Search lives in the project tree, so bring that up first no matter which panel is showing.
-      if (railActive !== 'projects') openPanel('projects');
-      if (sideCollapsed) toggleSide(false);
-      searchIn.focus();
-      searchIn.select();
+      focusSearch();
     }
     else if (matches(e, 'closeTab') && active) { e.preventDefault(); closeView(active); }
     else if (matches(e, 'dupSession') && cur) { e.preventDefault(); duplicateView(cur); }
@@ -895,7 +943,7 @@ function tabDragOut(el: HTMLElement, v: View) {
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);
       window.removeEventListener('pointercancel', cancel, true);
-      window.removeEventListener('blur', cancel);
+      window.removeEventListener('blur', onBlur);
       ghost?.remove();
       document.body.classList.remove('sd-tab-drag');
     };
@@ -906,10 +954,13 @@ function tabDragOut(el: HTMLElement, v: View) {
       if (dragged && out) popView(v, { x: window.screenX + ev.clientX, y: window.screenY + ev.clientY });
     };
     const cancel = () => { stop(); ghost = null; };
+    // Only the window itself losing focus cancels. Element blur events (the terminal's textarea
+    // losing focus when the tab is pressed) bubble to window too and used to cancel every drag.
+    const onBlur = (ev: FocusEvent) => { if (ev.target === window) cancel(); };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
     window.addEventListener('pointercancel', cancel, true);
-    window.addEventListener('blur', cancel);
+    window.addEventListener('blur', onBlur);
   });
 }
 
@@ -1078,73 +1129,102 @@ function greeting(): string {
 
 function home(): HTMLElement {
   const el = h('div', { class: 'home' });
+  /** Blocked dangerous operations from history (newest first), loaded with each draw. */
+  let blocked: { connId: string; text: string; at: number }[] = [];
   const draw = () => {
     const d = S.data;
     const recent = [...d.connections].filter((c) => c.lastUsedAt).sort((a, b) => b.lastUsedAt! - a.lastUsedAt!).slice(0, 6);
     const activeCount = views.filter((v) => v.connId && !v.split).length;
-    const expiring = d.certs.filter((c) => c.notAfter && new Date(c.notAfter).getTime() - Date.now() < 30 * 86400000);
+    const soon = Date.now() + 30 * 86400000;
+    const certsSoon = d.certs.filter((c) => c.notAfter && new Date(c.notAfter).getTime() < soon)
+      .sort((a, b) => new Date(a.notAfter!).getTime() - new Date(b.notAfter!).getTime());
     const prodRo = d.connections.filter((c) => c.readOnly && S.envOf(c)?.kind === 'prod');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const blockedToday = blocked.filter((b) => b.at >= today.getTime());
 
     const stat = (n: number, label: string, tone?: string) =>
-      h('div', { class: 'stat' }, h('div', { class: `n ${tone ?? ''}` }, String(n)), h('div', { class: 'l' }, label));
-
-    const recentRow = (c: Conn) => {
+      h('div', { class: 'stat' }, h('div', { class: `n ${n ? tone ?? '' : ''}` }, String(n)), h('div', { class: 'l' }, label));
+    const where = (c: Conn) => {
       const env = S.envOf(c);
-      const meta = [env?.name, c.readOnly ? '只读' : '', `${c.username ? c.username + '@' : ''}${c.host}:${c.port}`].filter(Boolean).join(' · ');
-      return h('div', { class: 'rc', onclick: () => openConn(c.id), title: '点击打开' },
-        typeTag(c.type),
-        h('div', { style: { minWidth: '0' } }, h('div', { class: 'nm' }, c.name), h('div', { class: 'meta' }, meta)),
-        h('span', { class: 'when' }, c.lastUsedAt ? fmtTime(c.lastUsedAt) : ''),
-        h('span', { class: 'go' }, '›'));
+      const proj = env && d.projects.find((x) => x.id === env.projectId);
+      return [proj?.name, env?.name, c.readOnly ? '只读' : '', `${c.username ? c.username + '@' : ''}${c.host}:${c.port}`].filter(Boolean).join(' · ');
     };
+    const recentRow = (c: Conn) => h('button', { type: 'button', class: 'rc', onclick: () => openConn(c.id), title: '点击打开' },
+      typeTag(c.type),
+      h('span', { class: 'body2' }, h('span', { class: 'nm' }, c.name), h('span', { class: 'meta' }, where(c))),
+      h('span', { class: 'when' }, c.lastUsedAt ? ago(c.lastUsedAt) : ''),
+      h('span', { class: 'go' }, icon('chev')));
 
-    const alerts = [
-      ...prodRo.map((c) => ['dan', '🔒', `${c.name} 是生产 · 只读保护已开`, '写操作会被拦截，危险命令需输入连接名确认', '查看', () => openConn(c.id)] as const),
-      ...expiring.map((c) => ['', '🔑', `证书 ${c.name} 将在 ${Math.max(0, Math.ceil((new Date(c.notAfter!).getTime() - Date.now()) / 86400000))} 天后到期`, `${c.notAfter!.slice(0, 10)} 过期`, '更新', () => openPanel('certs')] as const),
+    type Al = { tone: '' | 'dan'; ic: IconName; t1: string; t2: string; mono?: boolean; act: string; fn: () => void };
+    const days = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
+    const alerts: Al[] = [
+      ...certsSoon.map((c): Al => {
+        const n = days(c.notAfter!);
+        const env = c.envId ? d.envs.find((e) => e.id === c.envId) : undefined;
+        const proj = env && d.projects.find((x) => x.id === env.projectId);
+        return { tone: n < 0 ? 'dan' : '', ic: 'cert', t1: n < 0 ? `证书 ${c.name} 已过期 ${-n} 天` : `证书 ${c.name} 将在 ${n} 天后到期`,
+          t2: `${c.notAfter!.slice(0, 10)} 到期${proj ? ` · ${proj.name}` : ''}`, act: '更新', fn: () => openPanel('certs') };
+      }),
+      ...blocked.slice(0, 3).map((b): Al => {
+        const c = S.conn(b.connId);
+        return { tone: 'dan', ic: 'ban', t1: `在 ${c?.name ?? '已删除的连接'} 拦截了一条写操作`, t2: b.text, mono: true, act: '查看', fn: () => openPanel('hist') };
+      }),
+      ...prodRo.map((c): Al => ({ tone: '', ic: 'shield', t1: `${c.name} 是生产 · 只读保护已开`, t2: '写操作会被拦截，危险命令需输入连接名确认', act: '打开', fn: () => openConn(c.id) })),
     ];
 
-    clear(el,
-      h('div', { class: 'hi' }, `${greeting()}，`, h('b', null, '这里是 ShellDeck')),
-      h('div', { class: 'hsub' }, `${d.connections.length} 个连接 · ${activeCount} 个正在使用` + (recent[0] ? ` · 上次打开 ${recent[0].name}` : '')),
-
+    clear(el, h('div', { class: 'home-in' },
+      h('div', null,
+        h('h1', { class: 'hi' }, `${greeting()}，`, h('b', null, '这里是 ShellDeck')),
+        h('div', { class: 'hsub' }, `${d.connections.length} 个连接 · ${activeCount} 个正在使用` + (recent[0] ? ` · 上次打开 ${recent[0].name}` : ''))),
       h('div', { class: 'quick' },
-        h('button', { class: 'btn pri', onclick: quickNewConn }, '＋ 新建连接'),
-        h('button', { class: 'btn', onclick: () => importXshell() }, '⇪ 导入 (Xshell / .ssh)'),
-        h('button', { class: 'btn', onclick: () => openPanel('cmds') }, '⌘ 命令库'),
-        h('button', { class: 'btn', onclick: () => openPanel('certs') }, '🔑 证书管理')),
-
+        h('button', { type: 'button', class: 'btn pri', onclick: quickNewConn }, icon('plus'), '新建连接'),
+        h('button', { type: 'button', class: 'btn', onclick: () => importXshell() }, icon('import'), '导入（Xshell / .ssh）'),
+        h('button', { type: 'button', class: 'btn', onclick: () => openPanel('cmds') }, icon('cmdlist'), '命令库'),
+        h('button', { type: 'button', class: 'btn', onclick: () => openPanel('certs') }, icon('cert'), '证书管理')),
       h('div', { class: 'stat4' },
         stat(d.connections.length, '连接总数'),
         stat(activeCount, '活动会话'),
-        stat(expiring.length, '证书 30 天内到期', expiring.length ? 'y' : ''),
-        stat(prodRo.length, '只读 / 生产告警', prodRo.length ? 'r' : '')),
-
+        stat(certsSoon.length, '证书 30 天内到期', 'y'),
+        stat(blockedToday.length, '今天拦截的危险操作', 'r')),
       !d.connections.length
-        ? h('div', { class: 'empty', style: { marginTop: '18px' } },
-            h('b', null, '开始使用'),
-            h('div', null, '1. 在左侧新建项目（自动生成生产 / 测试 / 开发三个环境）'),
-            h('div', null, '2. 鼠标移到环境上，点「＋」新建连接'),
-            h('div', null, '3. 需要证书或私钥的，先到「🔑 证书中心」导入'),
-            h('div', { style: { display: 'flex', gap: '8px' } },
-              h('button', { class: 'btn pri', onclick: newProject }, '＋ 新建项目'),
-              h('button', { class: 'btn', onclick: () => importXshell() }, '⇩ 从 Xshell 导入')))
+        ? h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('b', null, '开始使用')),
+            h('div', { class: 'empty-c' },
+              h('div', null, '1. 在左侧新建项目（自动生成生产 / 测试 / 开发三个环境）'),
+              h('div', null, '2. 鼠标移到环境上，点「＋」新建连接'),
+              h('div', null, '3. 需要证书或私钥的，先到「证书中心」导入'),
+              h('div', { style: { display: 'flex', gap: '8px', marginTop: '10px' } },
+                h('button', { type: 'button', class: 'btn pri', onclick: newProject }, icon('plus'), '新建项目'),
+                h('button', { type: 'button', class: 'btn', onclick: () => importXshell() }, icon('import'), '从 Xshell 导入'))))
         : h('div', { class: 'home-cols' },
-            h('div', null,
-              h('div', { class: 'sec' }, '最近使用'),
-              recent.length ? h('div', { class: 'recent' }, recent.map(recentRow))
-                : h('div', { class: 'empty', style: { padding: '14px' } }, '还没有使用记录，双击左侧连接开始。')),
-            h('div', null,
-              h('div', { class: 'sec' }, '需要注意'),
+            h('div', { class: 'card' },
+              h('div', { class: 'card-h' }, h('b', null, '最近使用'), h('span', { class: 'r' }, h('button', { type: 'button', class: 'btn', onclick: () => openPanel('projects') }, '全部连接'))),
+              recent.length ? recent.map(recentRow) : h('div', { class: 'empty-c' }, '还没有使用记录，双击左侧连接开始。')),
+            h('div', { class: 'card' },
+              h('div', { class: 'card-h' }, h('b', null, '需要留意')),
               alerts.length
-                ? h('div', { class: 'alert' }, alerts.map(([tone, ic, t, dsc, act, fn]) =>
-                    h('div', { class: `al ${tone}` }, h('span', { class: 'ic' }, ic),
-                      h('div', { style: { minWidth: '0' } }, h('div', { class: 't' }, t), h('div', { class: 'd2' }, dsc)),
-                      h('span', { class: 'act', onclick: fn }, act))))
-                : h('div', { class: 'empty', style: { padding: '14px' } }, '一切正常，没有需要处理的提醒。'))));
+                ? alerts.map((a) => h('div', { class: `alert ${a.tone}` },
+                    h('span', { class: 'ai' }, icon(a.ic)),
+                    h('span', { class: 'txt' }, h('span', { class: 't1' }, a.t1), h('span', { class: `t2 ${a.mono ? 'mono' : ''}`, title: a.t2 }, a.t2)),
+                    h('button', { type: 'button', class: 'btn', onclick: a.fn }, a.act)))
+                : h('div', { class: 'empty-c' }, '一切正常，没有需要处理的提醒。')))));
   };
-  onChange(draw);
+  const loadBlocked = async () => {
+    try {
+      const all = await call<{ connId: string; text: string; at: number; blocked?: boolean }[]>('history');
+      blocked = all.filter((x) => x.blocked).sort((a, b) => b.at - a.at);
+    } catch { blocked = []; }
+    draw();
+  };
+  onChange(() => { draw(); void loadBlocked(); });
   draw();
+  void loadBlocked();
   return el;
+}
+
+/** "5 分钟前" style relative time for the home page. */
+function ago(t: number): string {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? '刚刚' : m < 60 ? `${m} 分钟前` : m < 1440 ? `${Math.round(m / 60)} 小时前` : `${Math.round(m / 1440)} 天前`;
 }
 
 /** Quick "new connection": pick the first env (or make a project) then open the editor. */
@@ -1156,11 +1236,15 @@ async function quickNewConn() {
 
 function drawStatus() {
   const d = S.data;
+  const st = (ic: IconName, ...kids: (Node | string | false)[]) => h('span', { class: 'st-g' }, icon(ic), ...kids);
   clear(statusEl,
-    h('span', { class: 'g' }, '● 已解锁'),
-    h('span', null, `${d.connections.length} 个连接`),
-    h('span', null, `${views.filter((v) => v.connId).length} 个打开的会话`),
-    h('span', { style: { marginLeft: 'auto' } }, '密码与证书已加密保存 · Ctrl+W 关闭标签'));
+    st('unlock', h('span', { class: 'ok' }, '已解锁')),
+    st('link', h('span', { class: 'v' }, String(d.connections.length)), ' 个连接'),
+    st('terminal', h('span', { class: 'v' }, String(views.filter((v) => v.connId).length)), ' 个打开的会话'),
+    fwRunning > 0 && st('tunnel', h('span', { class: 'v' }, String(fwRunning)), ' 条转发运行中'),
+    h('span', { class: 'sr' },
+      st('shield', '密码与证书已加密保存'),
+      h('span', { class: 'st-g' }, h('span', { class: 'kbd' }, settings().keys.closeTab), ' 关闭标签')));
 }
 
 /** One API-client tab per project; opening it again just switches to it. */

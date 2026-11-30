@@ -27,7 +27,9 @@ export const DEFAULT_KEYS: Record<Action, string> = {
   prevTab: 'Ctrl+Shift+Tab',
   toggleSide: 'Ctrl+B',
   // Ctrl+K is readline's kill-to-end-of-line in the terminal, so the default avoids it.
-  findConn: 'Ctrl+Shift+K',
+  // Global search (title bar). Ctrl+H chosen by the user 2026-11-30; it replaces the terminal's
+  // Ctrl+H = backspace (the Backspace key itself is unaffected).
+  findConn: 'Ctrl+H',
 };
 
 export interface Settings {
@@ -77,6 +79,8 @@ const subs: ((s: Settings) => void)[] = [];
 function load(): Settings {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    // The old default search key moves to the new default; a key the user set themselves stays.
+    if (raw.keys?.findConn === 'Ctrl+Shift+K') delete raw.keys.findConn;
     return { ...DEFAULTS, ...raw, keys: { ...DEFAULT_KEYS, ...(raw.keys ?? {}) } };
   } catch {
     return { ...DEFAULTS, keys: { ...DEFAULT_KEYS } };

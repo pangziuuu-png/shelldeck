@@ -174,7 +174,7 @@ export function gridify(t: HTMLTableElement, key?: string, opts: { autoFit?: boo
         win.removeEventListener('pointermove', move, true);
         win.removeEventListener('pointerup', up, true);
         win.removeEventListener('pointercancel', up, true);
-        win.removeEventListener('blur', up);
+        win.removeEventListener('blur', onBlur);
         if (raf) win.cancelAnimationFrame(raf);
         setW(i, w);
         tip.remove();
@@ -185,11 +185,13 @@ export function gridify(t: HTMLTableElement, key?: string, opts: { autoFit?: boo
         // one that was laid out before this width was saved. Apply it there too.
         if (!t.isConnected && key) for (const nt of doc.querySelectorAll<HTMLTableElement>(`table.dg[data-grid-key="${CSS.escape(key)}"]`)) applyWidth(nt, colName(th, i), w);
       };
+      // Only the window losing focus ends the drag (element blur events reach window listeners too).
+      const onBlur = (ev: FocusEvent) => { if (ev.target === win) up(); };
       win.addEventListener('pointermove', move, true);
       win.addEventListener('pointerup', up, true);
       win.addEventListener('pointercancel', up, true);
       // Alt-Tab / losing focus mid-drag would otherwise leave the resize cursor stuck.
-      win.addEventListener('blur', up);
+      win.addEventListener('blur', onBlur);
     });
     th.appendChild(rz);
   });

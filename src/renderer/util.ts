@@ -302,13 +302,15 @@ export function contextMenu(x: number, y: number, items: MenuItem[]) {
     menu.remove();
     d.removeEventListener('mousedown', onDown, true);
     d.removeEventListener('keydown', onKey, true);
-    w.removeEventListener('blur', close);
+    w.removeEventListener('blur', onBlur);
   };
   const onDown = (e: MouseEvent) => { if (!menu.contains(e.target as Node)) close(); };
+  // Only the window losing focus closes the menu, not a focused element blurring.
+  const onBlur = (e: FocusEvent) => { if (e.target === w) close(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
   setTimeout(() => {
     d.addEventListener('mousedown', onDown, true);
     d.addEventListener('keydown', onKey, true);
-    w.addEventListener('blur', close);
+    w.addEventListener('blur', onBlur);
   });
 }
