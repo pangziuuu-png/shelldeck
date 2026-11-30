@@ -1,6 +1,8 @@
 import { h, clear, call, toast, guarded, modal, fmtTime } from '../util';
 import { split } from '../splitter';
 import { Conn, S } from '../state';
+import { icon } from '../icons';
+import { connBar, barBtn, barIcon, roBar } from '../connBar';
 
 interface ZkStat { version: number; cversion: number; aversion: number; numChildren: number; dataLength: number; ctime: number; mtime: number; czxid: string; mzxid: string; ephemeralOwner: string; ephemeral: boolean }
 interface ZkChild { name: string; path: string; numChildren: number; ephemeral: boolean; dataLength: number }
@@ -33,16 +35,16 @@ function fmtPretty(text: string, mode: string) {
 export class ZkTab {
   el: HTMLElement;
   private sid?: string;
-  private tree = h('div', { class: 'zk-tree' });
+  private tree = h('div', { class: 'zk-tree brw-l' });
   private main = h('div', { class: 'kf-main zk-main' });
   private right = h('div', { class: 'zk-right' });
-  private status = h('div', { class: 'kf-status' });
+  private status = h('span', { class: 'cb-srv' }, '连接中…');
   private open = new Set<string>(['/']);
   private kids = new Map<string, ZkChild[]>();
   private cur?: ZkNode;
   private sel = '/';
   private view: 'json' | 'text' | 'hex' | 'properties' = 'json';
-  private sub: 'data' | 'acl' | 'children' = 'data';
+  private sub: 'data' | 'acl' | 'children' | 'cluster' = 'data';
   private editing = false;
   private servers: ZkServer[] = [];
   private searchRes?: string[];
@@ -51,10 +53,12 @@ export class ZkTab {
   onTitle?: (s: 'ok' | 'off' | 'warn') => void;
 
   constructor(readonly conn: Conn) {
-    const work = h('div', { class: 'zk-work' });
-    split(work, this.main, this.right, { axis: 'x', key: 'zk.right', sized: 'b', def: 300, min: 200, max: () => Math.max(240, work.clientWidth - 360) });
-    this.el = h('div', { class: 'pane zk-pane' });
-    split(this.el, this.tree, h('div', { class: 'kf-right' }, work, this.status), { axis: 'x', key: 'zk.tree', sized: 'a', def: 270, min: 160, max: () => Math.max(200, this.el.clientWidth - 560) });
+    // Design (2026-11-30): header strip (新建节点), path box + node tree on the left, node detail on
+    // the right with 数据 / ACL / 子节点 tabs. Cluster status and four-letter commands are a 集群 tab.
+    const row = h('div', { class: 'zk-row' });
+    split(row, this.tree, h('div', { class: 'kf-right' }, this.main), { axis: 'x', key: 'zk.tree', sized: 'a', def: 270, min: 160, max: () => Math.max(200, row.clientWidth - 420) });
+    const bar = connBar(conn, [this.status, !conn.readOnly && barBtn('plus', '新建节点', () => this.createChild()), barIcon('refresh', '刷新', () => this.refresh())]);
+    this.el = h('div', { class: 'pane zk-pane conn' }, bar, roBar(conn), row);
     clear(this.main, h('div', { class: 'kf-empty d' }, '连接中…'));
     this.connect();
   }
@@ -77,10 +81,9 @@ export class ZkTab {
       if (this.disposed) { call('closeSession', r.sid); return; }
       this.sid = r.sid;
       this.onTitle?.('ok');
-      clear(this.status, h('span', { class: 'g' }, '● 已连接'), h('span', null, r.info),
-        h('span', null, [this.conn.username ? 'digest 认证' : '无认证', this.conn.tls?.enabled ? 'TLS' : ''].filter(Boolean).join(' · ')),
-        r.hops.length ? h('span', null, `经 ${r.hops.join(' → ')}`) : null,
-        this.conn.readOnly ? h('span', { class: 'y' }, '只读') : h('span', { style: { marginLeft: 'auto' }, class: this.prod ? 'r' : 'd' }, this.prod ? '生产环境 · 删除和修改需确认' : '删除需确认'));
+      this.status.textContent = r.info;
+      this.status.title = [r.info, [this.conn.username ? 'digest 认证' : '无认证', this.conn.tls?.enabled ? 'TLS' : ''].filter(Boolean).join(' · '),
+        r.hops.length ? `经 ${r.hops.join(' → ')}` : '', this.conn.readOnly ? '只读' : this.prod ? '生产环境 · 删除和修改需确认' : '删除需确认'].filter(Boolean).join('\n');
       await this.loadKids('/');
       this.renderTree();
       await this.select('/');
@@ -97,29 +100,48 @@ export class ZkTab {
   }
 
   // ---------- tree ----------
+  /**
+   * Design (2026-11-30): a path box on top (Enter jumps to the path; a pattern with * or a bare
+   * word searches), the node tree with folder / node icons and child counts, a hint at the bottom.
+   */
   private renderTree() {
-    const search = h('input', { class: 'in mono', placeholder: '⌕ 搜路径，如 /dubbo/*/providers', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') this.search((e.target as HTMLInputElement).value); } }) as HTMLInputElement;
+    const keep = this.tree.querySelector<HTMLInputElement>('.hd .in');
+    const had = keep && document.activeElement === keep;
+    const pathIn = h('input', { class: 'in mono', value: had ? keep!.value : this.sel, spellcheck: 'false', placeholder: '/路径，或 /dubbo/*/providers 搜索', title: '回车跳到这个路径；带 * 或不以 / 开头时按模式搜索',
+      onkeydown: (e: KeyboardEvent) => {
+        if (e.key !== 'Enter') return;
+        const v = (e.target as HTMLInputElement).value.trim();
+        if (!v || (v.startsWith('/') && !v.includes('*'))) { this.searchRes = undefined; this.reveal(v || '/'); } else this.search(v);
+      } }) as HTMLInputElement;
     const rows: HTMLElement[] = [];
+    const node = (path: string, name: string, depth: number, n: number, eph: boolean, label: string | null) => {
+      const isOpen = this.open.has(path);
+      return h('button', { type: 'button', class: 'li', role: 'treeitem', 'aria-selected': String(this.sel === path), 'aria-expanded': n ? String(isOpen) : undefined,
+        style: { paddingLeft: `${10 + depth * 14}px` }, title: label ? decodeURIComponent(name) : path,
+        onclick: () => { if (this.sel === path && n) this.toggle(path); else { this.select(path); if (n && !isOpen) this.toggle(path); } } },
+        h('span', { class: 'tw', onclick: (e: Event) => { e.stopPropagation(); if (n) this.toggle(path); } }, n ? icon(isOpen ? 'chev-d' : 'chev') : null),
+        h('span', { class: 'ic' }, icon(n ? 'folder' : 'node')),
+        h('span', { class: 'k' }, label ?? name),
+        eph ? h('span', { class: 'm', title: '临时节点' }, '临时') : null,
+        label ? h('span', { class: 'm' }, 'dubbo') : n ? h('span', { class: 'm' }, String(n)) : null);
+    };
     const walk = (p: string, depth: number) => {
       for (const k of this.kids.get(p) ?? []) {
-        const isOpen = this.open.has(k.path);
-        const label = dubboLabel(k.name);
-        rows.push(h('div', { class: `h zk-n ${this.sel === k.path ? 'sel' : ''}`, style: { paddingLeft: `${8 + depth * 14}px` }, title: label ? decodeURIComponent(k.name) : k.path,
-          onclick: () => this.select(k.path), ondblclick: () => this.toggle(k.path) },
-          h('span', { class: 'zk-tw', onclick: (e: Event) => { e.stopPropagation(); this.toggle(k.path); } }, k.numChildren ? (isOpen ? '▾' : '▸') : ''),
-          k.ephemeral ? h('span', { class: 'eph' }, '临时') : null,
-          h('span', { class: 'nm' }, label ?? k.name), label ? h('small', null, 'dubbo') : k.numChildren ? h('small', null, String(k.numChildren)) : null));
-        if (isOpen) walk(k.path, depth + 1);
+        rows.push(node(k.path, k.name, depth, k.numChildren, k.ephemeral, dubboLabel(k.name)));
+        if (this.open.has(k.path)) walk(k.path, depth + 1);
       }
     };
-    rows.push(h('div', { class: `h zk-n ${this.sel === '/' ? 'sel' : ''}`, onclick: () => this.select('/') }, h('span', { class: 'zk-tw' }, '▾'), h('span', { class: 'nm' }, '/')));
-    walk('/', 1);
+    rows.push(node('/', '/', 0, (this.kids.get('/') ?? []).length, false, null));
+    if (this.open.has('/')) walk('/', 1);
+    const sr = this.searchRes;
     clear(this.tree,
-      h('div', { class: 'kf-sh' }, h('span', { class: 'mono', style: { fontWeight: '600', padding: '4px' } }, this.conn.name), h('span', { class: 'kf-mini', style: { marginLeft: 'auto' }, title: '刷新', onclick: () => this.refresh() }, '⟳')),
-      h('div', { style: { padding: '0 4px 6px' } }, search),
-      this.searchRes ? h('div', { class: 'zk-sr' }, h('div', { class: 'd', style: { fontSize: '11.5px', padding: '2px 8px' } }, `搜到 ${this.searchRes.length} 个`, h('span', { class: 'kf-mini', style: { float: 'right' }, onclick: () => { this.searchRes = undefined; this.renderTree(); } }, '✕')),
-        ...this.searchRes.map((p) => h('div', { class: `h zk-n ${this.sel === p ? 'sel' : ''}`, title: p, onclick: () => this.reveal(p) }, h('span', { class: 'nm' }, p.split('/').map((s) => dubboLabel(s) ?? s).join('/'))))) : null,
-      ...rows);
+      h('div', { class: 'hd' }, pathIn),
+      sr ? h('div', { class: 'fl zk-srh' }, h('span', { class: 'd' }, `搜到 ${sr.length} 个`), h('span', { class: 'grow' }), barIcon('x', '清除搜索', () => { this.searchRes = undefined; this.renderTree(); })) : h('span'),
+      h('div', { class: 'lst', role: 'tree', 'aria-label': '节点树' }, ...(sr
+        ? sr.map((p) => h('button', { type: 'button', class: 'li', 'aria-selected': String(this.sel === p), title: p, onclick: () => this.reveal(p) }, h('span', { class: 'ic' }, icon('node')), h('span', { class: 'k' }, p.split('/').map((s) => dubboLabel(s) ?? s).join('/'))))
+        : rows)),
+      h('div', { class: 'ft' }, '点击展开 · 路径框回车跳转或搜索'));
+    if (had) { const n = this.tree.querySelector<HTMLInputElement>('.hd .in'); n?.focus(); n?.setSelectionRange(n.value.length, n.value.length); }
   }
 
   private async toggle(p: string) {
@@ -192,24 +214,26 @@ export class ZkTab {
     const s = n.stat;
     const isSys = n.path === '/' || n.path === '/zookeeper' || n.path.startsWith('/zookeeper/');
     const aclTxt = n.acl.map((a) => `${a.scheme}${a.id && a.id !== 'anyone' ? ':' + a.id.split(':')[0] : ''} ${a.perms === 'rwcda' ? '全部' : a.perms === 'r' ? '只读' : a.perms}`).join(' · ');
-    const body = h('div', { class: 'zk-body' });
+    const body = h('div', { class: 'kf-body zk-body' });
+    // Design: path · 版本 / 子节点 / 大小 ... 复制路径 · 删除. Persistent / ephemeral and ACL in the tooltip.
     clear(this.main,
-      h('div', { class: 'ghd' }, h('span', { class: 'nm mono zk-path', title: n.path }, n.path),
-        h('span', { class: 'pill', style: { background: s.ephemeral ? 'var(--tag-purple-bg)' : 'var(--blue-soft)', color: s.ephemeral ? 'var(--tag-purple)' : 'var(--blue)' } }, s.ephemeral ? '临时节点' : '持久节点'),
-        n.acl.length ? h('span', { class: 'pill p-ok', title: JSON.stringify(n.acl) }, `ACL: ${aclTxt}`) : null,
-        h('span', { style: { marginLeft: 'auto' }, class: 'btn', onclick: () => this.select(this.sel) }, '⟳ 刷新'),
-        !this.conn.readOnly ? h('span', { class: 'btn', onclick: () => this.createChild() }, '＋ 子节点') : null,
-        !this.conn.readOnly && !isSys ? h('span', { class: 'btn dan', onclick: () => this.remove() }, '删除') : null),
-      h('div', { class: 'kf-sub' }, ...([['data', '数据'], ['acl', 'ACL'], ['children', `子节点 (${s.numChildren})`]] as const).map(([k, l]) =>
-        h('span', { class: this.sub === k ? 'on' : '', onclick: () => { this.sub = k; this.renderMain(); } }, l))),
+      h('div', { class: 'dh' }, h('span', { class: 'k mono', title: `${n.path}\n${s.ephemeral ? '临时节点' : '持久节点'}${n.acl.length ? ` · ACL ${aclTxt}` : ''}` }, n.path),
+        h('span', { class: 'meta' }, h('span', null, '版本 ', h('b', null, String(s.version))), h('span', null, '子节点 ', h('b', null, String(s.numChildren))),
+          n.size ? h('span', null, '大小 ', h('b', null, `${n.size.toLocaleString()} B`)) : h('span', null, '无数据'),
+          s.ephemeral ? h('span', { class: 'tag t-muted' }, '临时') : null),
+        h('span', { class: 'r' },
+          barBtn('copy', '复制路径', () => navigator.clipboard.writeText(n.path).then(() => toast('已复制路径', 'ok'))),
+          !this.conn.readOnly && !isSys ? barBtn('trash', '删除', () => this.remove(), 'dan') : null)),
+      h('div', { class: 'subtabs', role: 'tablist' }, ...([['data', '数据'], ['acl', 'ACL'], ['children', `子节点 (${s.numChildren})`], ['cluster', '集群']] as const).map(([k, l]) =>
+        h('button', { type: 'button', role: 'tab', 'aria-selected': String(this.sub === k), onclick: () => { this.sub = k; this.renderMain(); } }, l))),
       body);
     if (this.sub === 'data') this.renderData(body);
     else if (this.sub === 'acl') this.renderAcl(body);
+    else if (this.sub === 'cluster') this.renderCluster(body);
     else this.renderChildren(body);
     // Dubbo hint when looking inside a providers list.
     const prov = /\/providers$/.test(n.path) ? (this.kids.get(n.path) ?? []).map((k) => dubboLabel(k.name)).filter(Boolean) as string[] : [];
-    if (prov.length) this.main.appendChild(h('div', { class: 'card kf-tip', style: { borderColor: 'var(--blue-line)', background: 'var(--bg-2)' } },
-      h('b', { class: 'b' }, 'ⓘ Dubbo 服务视图 '), `当前 ${prov.length} 个提供者在线：`, h('span', { class: 'mono' }, prov.map((x) => x.split(' ')[0]).join('  '))));
+    if (prov.length) body.prepend(h('div', { class: 'zk-tip' }, icon('info'), h('b', null, 'Dubbo 服务视图 '), `当前 ${prov.length} 个提供者在线：`, h('span', { class: 'mono' }, prov.map((x) => x.split(' ')[0]).join('  '))));
   }
 
   private renderData(body: HTMLElement) {
@@ -219,49 +243,56 @@ export class ZkTab {
     const content = this.view === 'hex'
       ? (n.hex.match(/.{1,32}/g) ?? []).map((l, i) => `${(i * 16).toString(16).padStart(6, '0')}  ${l.match(/../g)!.join(' ')}`).join('\n')
       : fmtPretty(n.text, this.view);
-    const ta = h('textarea', { class: 'nc-ta mono', spellcheck: 'false', readonly: !this.editing || undefined }) as HTMLTextAreaElement;
-    ta.value = this.editing ? n.text : content;
-    const editor = h('div', { class: 'card zk-data' },
-      h('div', { class: 'edh' }, h('span', { class: 'd' }, '显示为'),
-        ...views.map(([k, l]) => h('span', { class: this.view === k ? 'on' : 'd', style: { cursor: 'pointer' }, onclick: () => { if (!this.editing) { this.view = k; this.renderMain(); } } }, l)),
-        h('span', { class: 'd', style: { marginLeft: 'auto' } }, `UTF-8 · ${n.size.toLocaleString()} 字节${n.truncated ? ' · 只显示前 1MB' : ''}`),
-        this.conn.readOnly || n.binary || n.truncated ? null : this.editing
-          ? [h('span', { class: 'btn', onclick: () => { this.editing = false; this.renderMain(); } }, '取消'), h('span', { class: 'btn pri', onclick: () => this.save(ta.value) }, '保存')]
-          : h('span', { class: 'btn', onclick: () => { this.editing = true; this.renderMain(); } }, '编辑')),
-      ta);
-    const props = h('div', { class: 'card zk-props' },
-      h('div', { class: 'edh' }, h('b', null, '节点属性')),
+    // Design (2026-11-30): view segment + 保存 on one line, then the data in an editable box.
+    // Editing starts as soon as the text changes (no separate 编辑 step); 保存 enables then.
+    const canEdit = !this.conn.readOnly && !n.binary && !n.truncated && this.view !== 'hex';
+    const ta = h('textarea', { class: 'in mono zk-ta', spellcheck: 'false', readonly: !canEdit || undefined, 'aria-label': '节点数据' }) as HTMLTextAreaElement;
+    ta.value = content;
+    const saveBtn = h('button', { type: 'button', class: 'btn sm pri', disabled: true, title: `带版本号 ${s.version} 提交，别人先改了会提示冲突，不会覆盖`, onclick: () => this.save(ta.value) }, '保存') as HTMLButtonElement;
+    ta.oninput = () => { this.editing = ta.value !== content; saveBtn.disabled = !this.editing; };
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '查看方式' },
+      ...views.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(this.view === k), onclick: async () => { if (this.editing && !(await this.leaveEdit())) return; this.editing = false; this.view = k; this.renderMain(); } }, l)));
+    const props = h('details', { class: 'zk-props' }, h('summary', null, `节点属性 · 修改于 ${s.mtime ? fmtTime(s.mtime) : '—'}`),
       h('div', { class: 'kv' },
         h('span', null, '数据版本'), h('span', null, `dataVersion ${s.version}`),
         h('span', null, '修改时间'), h('span', null, s.mtime ? fmtTime(s.mtime) : '—'),
         h('span', null, '创建时间'), h('span', null, s.ctime ? fmtTime(s.ctime) : '—'),
         h('span', null, '修改事务'), h('span', null, s.mzxid),
-        h('span', null, '子节点数'), h('span', null, String(s.numChildren)),
-        h('span', null, '临时节点会话'), h('span', null, s.ephemeral ? s.ephemeralOwner : '—（持久节点）')),
-      !this.conn.readOnly ? h('div', { class: 'ch y' }, `⚠ 保存时带版本号 ${s.version} 提交，其他人先改了会提示冲突，不会覆盖`) : null);
-    clear(body, h('div', { class: 'zk-cols' }, editor, props));
-    if (this.editing) ta.focus();
+        h('span', null, '临时节点会话'), h('span', null, s.ephemeral ? s.ephemeralOwner : '—（持久节点）')));
+    clear(body, h('div', { class: 'db pad zk-data' },
+      h('div', { class: 'zk-dbar' }, seg, h('span', { class: 'd', style: { fontSize: '11px' } }, `UTF-8 · ${n.size.toLocaleString()} 字节${n.truncated ? ' · 只显示前 1MB' : ''}`), h('span', { class: 'grow' }), canEdit ? saveBtn : null),
+      n.size || canEdit ? ta : h('div', { class: 'rk-empty' }, h('b', null, '这个节点没有数据'), h('span', { class: 'd' }, '它只用来组织子节点')),
+      props));
   }
 
   private renderAcl(body: HTMLElement) {
     const n = this.cur!;
     const P: Record<string, string> = { r: '读', w: '写', c: '建子节点', d: '删子节点', a: '改 ACL' };
-    clear(body, h('div', { class: 'card', style: { overflow: 'auto' } }, h('table', null,
-      h('tr', null, h('th', null, 'Scheme'), h('th', null, 'ID'), h('th', null, '权限')),
-      ...n.acl.map((a) => h('tr', null, h('td', { class: 'mono' }, a.scheme), h('td', { class: 'mono' }, a.scheme === 'digest' ? a.id.split(':')[0] + ':******' : a.id), h('td', null, [...a.perms].map((c) => P[c] ?? c).join('、')))))),
-      h('div', { class: 'd', style: { fontSize: '12px' } }, '只读展示。改 ACL 请在 Broker 机器上用 zkCli setAcl，避免误把自己锁在外面'));
+    // Design: scheme / id / 权限 (the cdrwa letters), Chinese meaning in the tooltip.
+    clear(body, h('table', { class: 'tbl' },
+      h('tr', null, h('th', null, 'scheme'), h('th', null, 'id'), h('th', null, '权限')),
+      ...n.acl.map((a) => h('tr', null, h('td', { class: 'mono' }, a.scheme), h('td', { class: 'mono' }, a.scheme === 'digest' ? a.id.split(':')[0] + ':******' : a.id),
+        h('td', { class: 'mono', title: [...a.perms].map((c) => P[c] ?? c).join('、') }, a.perms)))),
+      h('div', { class: 'd', style: { fontSize: '12px', padding: '8px 16px' } }, '只读展示。改 ACL 请用 zkCli setAcl，避免误把自己锁在外面'));
   }
 
   private async renderChildren(body: HTMLElement) {
     const p = this.sel;
     if (!this.kids.has(p)) await this.loadKids(p).catch(() => undefined);
     const list = this.kids.get(p) ?? [];
-    clear(body, h('div', { class: 'card', style: { overflow: 'auto', minHeight: '0' } }, h('table', null,
-      h('tr', null, h('th', null, '名称'), h('th', null, '类型'), h('th', null, '子节点'), h('th', null, '数据大小')),
-      ...list.slice(0, 1000).map((k) => h('tr', { style: { cursor: 'pointer' }, onclick: () => this.reveal(k.path) },
-        h('td', { class: 'mono', title: decodeURIComponent(k.name) }, dubboLabel(k.name) ?? k.name), h('td', { class: k.ephemeral ? 'm' : 'd' }, k.ephemeral ? '临时' : '持久'),
-        h('td', null, String(k.numChildren)), h('td', { class: 'mono' }, `${k.dataLength} B`))),
-      !list.length ? h('tr', null, h('td', { class: 'd', colspan: '4' }, '没有子节点')) : null)));
+    // Design: 名称 + 打开; type / children / size shown small beside the name.
+    clear(body, list.length ? h('table', { class: 'tbl' },
+      h('tr', null, h('th', null, '名称'), h('th', null, '类型'), h('th', { class: 'num' }, '子节点'), h('th', { class: 'num' }, '数据'), h('th', null)),
+      ...list.slice(0, 1000).map((k) => h('tr', null,
+        h('td', { class: 'mono', title: decodeURIComponent(k.name) }, dubboLabel(k.name) ?? k.name), h('td', { class: k.ephemeral ? '' : 'd' }, k.ephemeral ? '临时' : '持久'),
+        h('td', { class: 'num' }, String(k.numChildren)), h('td', { class: 'num' }, `${k.dataLength} B`),
+        h('td', { class: 'acts' }, barBtn('chev', '打开', () => this.reveal(k.path)))))) : h('div', { class: 'rk-empty' }, h('b', null, '没有子节点')));
+  }
+
+  /** 集群 tab: server status cards and the four-letter commands (was the right-hand column). */
+  private renderCluster(body: HTMLElement) {
+    clear(body, h('div', { class: 'db pad zk-cluster' }, this.right));
+    this.loadServers().catch(() => undefined);
   }
 
   // ---------- writes ----------
@@ -339,8 +370,11 @@ export class ZkTab {
     const bad = this.servers.some((s) => !s.ok || (s.avgLatency ?? 0) > 20 || (s.outstanding ?? 0) > 100);
     this.onTitle?.(bad ? 'warn' : 'ok');
     const hist = this.conn.id ? S.data.history.filter((x) => x.connId === this.conn.id && x.kind === 'zk').slice(-4).reverse() : [];
+    // Header strip shows the server role; the detail lives in the 集群 tab.
+    const lead = this.servers.find((s) => s.mode === 'leader' || s.mode === 'standalone');
+    if (this.servers.length) this.status.textContent = `${this.servers.length} 台 · ${lead?.mode ?? this.servers[0].mode ?? '—'}`;
     clear(this.right,
-      h('div', { class: 'rh' }, h('b', null, '集群状态'), h('span', { class: 'd', style: { fontSize: '12px' } }, '四字命令'), h('span', { class: 'kf-mini', style: { marginLeft: 'auto' }, onclick: () => this.loadServers() }, '⟳')),
+      h('div', { class: 'rh' }, h('b', null, '集群状态'), h('span', { class: 'd', style: { fontSize: '12px' } }, '每 10 秒刷新'), h('span', { class: 'grow' }), barIcon('refresh', '刷新', () => this.loadServers())),
       ...this.servers.map((s) => h('div', { class: `srv ${this.fourAddr === s.addr ? 'on' : ''}`, onclick: () => { this.fourAddr = s.addr; this.loadServers(); } },
         h('div', { class: 't' }, h('span', { class: `dot ${!s.ok ? 'off' : (s.avgLatency ?? 0) > 20 || (s.outstanding ?? 0) > 100 ? 'warn' : ''}` }), h('span', { class: 'mono' }, s.addr),
           s.mode ? h('span', { class: `pill ${s.mode === 'leader' || s.mode === 'standalone' ? 'p-ok' : 'p-b'}`, style: { marginLeft: 'auto' } }, s.mode) : null),

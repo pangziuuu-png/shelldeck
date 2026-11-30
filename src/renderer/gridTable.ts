@@ -57,7 +57,7 @@ function fitWidth(t: HTMLTableElement, i: number) {
  */
 // Document tables (Markdown preview) wrap their text and keep a normal layout: never gridified.
 // Monitor tables are small read-only lists with their own fixed column widths: no grid either.
-const SKIP = '.td-cols,.rk-tbl,.keys-tbl,.dg-off,.kv,.ip-list table,.md table,.mon-tbl';
+const SKIP = '.td-cols,.rk-tbl,.conn table.tbl,.keys-tbl,.dg-off,.kv,.ip-list table,.md table,.mon-tbl';
 export function autoGrid(root: HTMLElement) {
   const run = () => {
     root.querySelectorAll('table:not(.dg)').forEach((t) => {

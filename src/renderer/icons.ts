@@ -68,6 +68,14 @@ const P: Record<string, string> = {
   info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.8h.01"/>',
   'chev-d': '<path d="m5 9 7 7 7-7"/>',
   fn: '<path d="M15.6 4.4c-2.6-.6-4 .6-4.6 3.4L9 17.4c-.6 2.6-2 3.4-4 2.8"/><path d="M7.6 10h7.6"/>',
+  stream: '<path d="M3.4 7h12.4M3.4 12h17.2M3.4 17h9.2"/><path d="m18 4.6 2.4 2.4L18 9.4"/>',
+  group: '<circle cx="7" cy="8" r="2.6"/><circle cx="17" cy="8" r="2.6"/><circle cx="12" cy="16.4" r="2.6"/><path d="M9.2 9.6 10.8 14M14.8 9.6 13.2 14"/>',
+  send: '<path d="M20.6 3.4 10.2 13.8"/><path d="m20.6 3.4-6.4 17.2-4-6.8-6.8-4Z"/>',
+  node: '<circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="8.4"/>',
+  diff: '<path d="M7 3.6v10.8M3.6 7h6.8"/><path d="M13.6 17h6.8"/><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="2.4"/>',
+  hash: '<path d="M5 9h15M4 15h15M10.4 4 8.6 20M15.4 4l-1.8 16"/>',
+  text: '<path d="M4.6 6.4V4.6h14.8v1.8M12 4.6v14.8M9 19.4h6"/>',
+  'code-x': '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/><path d="m13.6 4.6-3.2 14.8"/>',
 };
 /** Thicker strokes where the design uses them (small marks). */
 const STROKE: Record<string, string> = { chev: '2.4', 'chev-l': '2.2', 'chev-d': '2.4', 'chev-r': '2.4', x: '2', check: '2', search: '1.8', alert: '1.8', ban: '1.8' };

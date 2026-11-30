@@ -3,6 +3,8 @@ import { split } from '../splitter';
 import { Conn } from '../state';
 
 import { EsFieldPicker, EsField } from '../esFieldPicker';
+import { icon } from '../icons';
+import { connBar, barBtn, barIcon, roBar } from '../connBar';
 interface Example { title: string; path?: string; body?: string; method?: string }
 const Q = (b: string) => JSON.stringify(JSON.parse(b), null, 2);
 // Starter bodies per method; ${index} is replaced with the selected index. First item is the default on method switch.
@@ -39,7 +41,6 @@ interface EsNode { name: string; ip: string; master: boolean; roles: string; hea
 interface Shard { index: string; shard: number; primary: boolean; state: string; docs: number; size: number; node: string; reason: string }
 interface Resp { status: number; ms: number; body: any; text: string }
 
-const HC: Record<string, string> = { green: 'var(--accent)', yellow: 'var(--yellow)', red: 'var(--red)' };
 const num = (n: number) => n.toLocaleString('en-US');
 const yi = (n: number) => (n >= 1e8 ? `${(n / 1e8).toFixed(1)} 亿` : n >= 1e4 ? `${(n / 1e4).toFixed(1)} 万` : num(n));
 const HIST_KEY = 'sd.es.history';
@@ -86,10 +87,9 @@ function hitsTable(body: any): { cols: string[]; rows: unknown[][] } | null {
 export class EsTab {
   el: HTMLElement;
   private sid?: string;
-  private side = h('div', { class: 'kf-side' });
   private main = h('div', { class: 'kf-main' });
   private q = h('div', { class: 'es-q' });
-  private status = h('div', { class: 'kf-status' });
+  private status = h('span', { class: 'cb-srv' }, '连接中…');
   private ov?: Overview;
   private indices: EsIndex[] = [];
   private nodes: EsNode[] = [];
@@ -112,35 +112,21 @@ export class EsTab {
   private fieldPicker?: EsFieldPicker;
   onTitle?: (s: 'ok' | 'off' | 'warn') => void;
 
-  private midWrap = h('div', { class: 'es-mid' });
-  private midCollapsed = localStorage.getItem('sd.es.midCollapsed') === '1';
+  private srvInfo = '';
 
   constructor(readonly conn: Conn) {
     this.buildConsole();
-    // Cluster info (middle) collapses to a thin strip so the console gets the width.
-    const strip = h('div', { class: 'es-strip', title: '展开集群信息', onclick: () => this.setMid(true) }, h('span', null, '▸ 集群信息'));
-    clear(this.midWrap, strip, this.main);
-    const work = h('div', { class: 'es-work' });
-    this.consoleSplit = split(work, this.midWrap, this.q, { axis: 'x', key: 'es.console', sized: 'a', def: 440, min: 260, max: () => Math.max(300, work.clientWidth - 360) });
-    this.el = h('div', { class: 'pane es-pane' });
-    split(this.el, this.side, h('div', { class: 'kf-right' }, work, this.status), { axis: 'x', key: 'es.side', sized: 'a', def: 240, min: 150, max: () => Math.max(200, this.el.clientWidth - 560) });
+    // Design (2026-11-30): one column. Header strip (cluster health on the right), 索引 / 分片 / 节点
+    // tables on top, the 查询 panel below (editor left, result right). Divider between is draggable.
+    const work = h('div', { class: 'es-col' });
+    split(work, this.main, this.q, { axis: 'y', key: 'es.query', sized: 'b', def: () => Math.round(work.clientHeight * 0.42), min: 160, max: () => Math.max(200, work.clientHeight - 140) });
+    const bar = connBar(conn, [this.health, this.status, barIcon('refresh', '刷新', () => this.load())]);
+    this.el = h('div', { class: 'pane es-pane conn' }, bar, roBar(conn), work);
     clear(this.main, h('div', { class: 'kf-empty d' }, '连接中…'));
-    this.applyMid();
     this.connect();
   }
-
-  private consoleSplit?: HTMLElement;
-  private setMid(open: boolean) {
-    this.midCollapsed = !open;
-    localStorage.setItem('sd.es.midCollapsed', open ? '0' : '1');
-    this.applyMid();
-  }
-  private applyMid() {
-    this.midWrap.classList.toggle('collapsed', this.midCollapsed);
-    // The divider between cluster info and console is pointless when collapsed.
-    if (this.consoleSplit) this.consoleSplit.style.display = this.midCollapsed ? 'none' : '';
-    window.dispatchEvent(new Event('resize'));
-  }
+  /** Header strip: "集群 yellow" with a coloured dot (design). */
+  private health = h('span', { class: 'health' });
 
   focus() {
     this.editor?.focus();
@@ -158,11 +144,11 @@ export class EsTab {
       if (this.disposed) { call('closeSession', r.sid); return; }
       this.sid = r.sid;
       this.onTitle?.('ok');
+      this.srvInfo = r.info;
       await this.load();
       const auth = this.conn.es?.auth === 'apikey' ? 'API Key' : this.conn.username ? '用户名密码' : '无认证';
-      clear(this.status, h('span', { class: 'g' }, '● 已连接'), h('span', null, `${r.info} · ${this.ov?.nodes ?? 0} 节点`),
-        h('span', null, `${this.conn.tls?.enabled ? 'HTTPS' : 'HTTP'} · ${auth}`), r.hops.length ? h('span', null, `经 ${r.hops.join(' → ')}`) : null,
-        this.conn.readOnly ? h('span', { class: 'y' }, '只读 · 只允许查询') : h('span', { style: { marginLeft: 'auto' }, class: 'd' }, '删除索引、按条件删除、改集群设置需确认'));
+      this.status.title = [r.info, `${this.conn.tls?.enabled ? 'HTTPS' : 'HTTP'} · ${auth}`, r.hops.length ? `经 ${r.hops.join(' → ')}` : '',
+        this.conn.readOnly ? '只读：只允许查询' : '删除索引、按条件删除、改集群设置需确认'].filter(Boolean).join('\n');
       this.timer = setInterval(() => this.load().catch(() => undefined), 10000);
     } catch (e: any) {
       this.onTitle?.('warn');
@@ -174,37 +160,29 @@ export class EsTab {
     if (!this.sid) return;
     [this.ov, this.indices, this.nodes] = await Promise.all([call<Overview>('esOverview', this.sid), call<EsIndex[]>('esIndices', this.sid), call<EsNode[]>('esNodes', this.sid)]);
     this.onTitle?.(this.ov.status === 'green' ? 'ok' : 'warn');
-    this.renderSide();
+    const ver = (this.srvInfo.match(/\d+\.\d+(\.\d+)?/) ?? [''])[0];
+    this.health.className = `health ${this.ov.status}`;
+    this.health.textContent = `集群 ${this.ov.status}`;
+    this.health.title = this.ov.unassigned ? `${this.ov.unassigned} 个分片未分配` : `${num(this.ov.activeShards)} 个分片正常`;
+    this.status.textContent = `${this.ov.nodes} 节点${ver ? ` · ${ver}` : ''}`;
     this.renderMain();
   }
 
-  // ---------- left tree ----------
-  private renderSide() {
-    const user = this.indices.filter((i) => this.showSystem || !i.index.startsWith('.'));
-    const aliases = user.flatMap((i) => i.aliases.map((a) => [a, i.index] as const));
-    const maxNodes = 8, maxIdx = 40;
-    clear(this.side,
-      h('div', { class: 'kf-sh' }, h('span', { class: 'mono', style: { fontWeight: '600', padding: '4px' } }, this.conn.name), h('span', { class: 'kf-mini', style: { marginLeft: 'auto' }, title: '刷新', onclick: () => this.load() }, '⟳')),
-      h('div', { class: 'grp' }, '▾ 节点', h('small', { class: 'd', style: { marginLeft: 'auto' } }, String(this.nodes.length))),
-      ...this.nodes.slice(0, maxNodes).map((n) => h('div', { class: 'h i1', title: `${n.roles} · 堆 ${n.heap}% · CPU ${n.cpu}% · 负载 ${n.load}` },
-        h('span', { class: `dot ${n.diskUsed >= 85 || n.heap >= 90 ? 'warn' : ''}` }), h('span', { class: 'nm' }, `${n.name} · ${n.ip}`),
-        n.diskUsed >= 85 ? h('small', { class: 'y' }, `磁盘 ${n.diskUsed}%`) : n.master ? h('small', null, '主') : null)),
-      h('div', { class: 'grp' }, '▾ 索引', h('small', { class: 'd', style: { marginLeft: 'auto' } }, String(user.length))),
-      ...user.slice(0, maxIdx).map((i) => h('div', { class: `h i1 ${this.sel === i.index ? 'sel' : ''}`, onclick: () => this.pick(i.index) },
-        h('span', { class: 'dot', style: { background: HC[i.health] ?? 'var(--line-4)' } }), h('span', { class: 'nm' }, i.index), h('small', null, `${i.pri}P·${i.rep}R`))),
-      user.length > maxIdx ? h('div', { class: 'h i1 d' }, `… 还有 ${user.length - maxIdx} 个，在右侧列表里过滤`) : null,
-      h('label', { class: 'kf-int d' }, h('input', { type: 'checkbox', checked: this.showSystem || undefined, onchange: (e: any) => { this.showSystem = e.target.checked; this.renderSide(); this.renderMain(); } }), ' 显示系统索引（. 开头）'),
-      aliases.length ? h('div', { class: 'grp' }, '▾ 别名', h('small', { class: 'd', style: { marginLeft: 'auto' } }, String(aliases.length))) : null,
-      ...aliases.slice(0, 20).map(([a, i]) => h('div', { class: 'h i1', onclick: () => this.pick(a) }, h('span', { class: 'nm' }, `${a} → ${i}`))),
-    );
-  }
-
-  /** Selecting an index fills the console path and loads its fields for autocomplete. */
+  /**
+   * 查询 on an index row (design): fill the console with a match_all search on it and load its
+   * fields for autocomplete. Nodes and aliases, which the old left tree listed, are in 节点 and
+   * the index row (→ alias).
+   */
   private async pick(index: string) {
     this.sel = index;
     this.path.value = `${index}/_search`;
     this.method.value = 'POST';
-    this.renderSide();
+    const cur = this.editor.value.trim();
+    if (!cur || cur === this.lastExampleBody.trim()) {
+      this.editor.value = Q('{"query":{"match_all":{}},"size":10}');
+      this.lastExampleBody = this.editor.value;
+    }
+    this.editor.focus();
     this.renderMain();
     if (this.sid) this.fields = await call<EsField[]>('esFields', this.sid, index).catch(() => []);
   }
@@ -214,44 +192,33 @@ export class EsTab {
     const o = this.ov;
     if (!o) return;
     const diskHot = this.nodes.filter((n) => n.diskUsed >= 85);
-    const head = h('div', { class: 'ghd' }, h('span', { class: 'es-collapse', title: '收起集群信息', onclick: () => this.setMid(false) }, '◂'), h('span', { class: 'd' }, '集群 /'), h('span', { class: 'nm' }, o.cluster),
-      h('span', { class: 'pill', style: { background: 'var(--bg-4)', color: HC[o.status] } }, `● ${o.status[0].toUpperCase()}${o.status.slice(1)}`),
-      h('span', { class: 'pill p-ok' }, `${o.nodes} 节点`), h('span', { style: { marginLeft: 'auto' }, class: 'd' }, '每 10 秒刷新'));
-    const kpis = h('div', { class: 'kpis' },
-      this.kpi('集群状态', o.status === 'green' ? 'Green' : o.status === 'yellow' ? 'Yellow' : 'Red',
-        o.unassigned ? `${o.unassigned} 个分片未分配` : o.relocating || o.initializing ? `${o.relocating} 迁移中 · ${o.initializing} 初始化中` : `${num(o.activeShards)} 个分片正常`, o.status === 'green' ? 'g' : o.status === 'yellow' ? 'y' : 'r'),
-      this.kpi('文档总数', yi(o.docs), `${o.indices} 个索引`),
-      this.kpi('存储', fmtBytes(o.store), diskHot.length ? `${diskHot.map((n) => `${n.name} 磁盘 ${n.diskUsed}%`).join('，')}，超过 85% 水位` : '各节点磁盘正常', diskHot.length ? 'y' : ''),
-      this.kpi('堆内存最高', `${Math.max(0, ...this.nodes.map((n) => n.heap))}%`, `CPU 最高 ${Math.max(0, ...this.nodes.map((n) => n.cpu))}%`));
-    const tabs = h('div', { class: 'kf-sub' }, ...([['indices', '索引'], ['shards', '分片'], ['nodes', '节点']] as const).map(([k, l]) =>
-      h('span', { class: this.sub === k ? 'on' : '', onclick: () => { this.sub = k; this.renderMain(); } }, l)));
+    // Design: 索引 / 分片 / 节点 tabs then the table. Docs / storage figures sit at the right of the
+    // tab strip; the diagnosis (if any) is a thin bar above the table.
+    const tabs = h('div', { class: 'subtabs', role: 'tablist' }, ...([['indices', '索引'], ['shards', '分片'], ['nodes', '节点']] as const).map(([k, l]) =>
+      h('button', { type: 'button', role: 'tab', 'aria-selected': String(this.sub === k), onclick: () => { this.sub = k; this.renderMain(); } }, l)),
+      h('span', { class: 'es-sum d' }, `${o.indices} 个索引 · ${yi(o.docs)} 文档 · ${fmtBytes(o.store)}`));
     const body = h('div', { class: 'kf-body' });
     const tip = this.diagnosis(o, diskHot);
     // Keep the filter input focused across 10s refreshes.
     const had = document.activeElement?.classList.contains('es-filter');
-    clear(this.main, head, kpis, tabs, body, tip);
+    clear(this.main, tabs, tip ?? h('span'), body);
     if (this.sub === 'indices') this.renderIndices(body);
     else if (this.sub === 'nodes') this.renderNodes(body);
     else this.renderShards(body);
     if (had) (this.main.querySelector('.es-filter') as HTMLInputElement | null)?.focus();
   }
 
-  private kpi(label: string, value: string, sub: string, cls = '') {
-    return h('div', { class: 'card kpi' }, h('small', null, label), h('b', { class: cls }, value), h('div', { class: `s ${cls === 'y' || cls === 'r' ? cls : 'd'}`, title: sub }, sub));
-  }
-
   private diagnosis(o: Overview, diskHot: EsNode[]) {
     if (o.status === 'green' && !diskHot.length) return null;
     const lines: (Node | string)[] = [];
-    if (o.unassigned) lines.push(`${o.unassigned} 个分片未分配`, o.unassignedReason ? h('div', { class: 'mono', style: { fontSize: '12px', margin: '4px 0' } }, `原因：${o.unassignedReason}`) : '');
-    if (o.nodes === 1 && o.unassigned) lines.push(h('div', null, '单节点集群放不下副本分片，可以把这些索引的副本数改成 0，或者加节点。'));
-    if (diskHot.length) lines.push(h('div', null, `${diskHot.map((n) => n.name).join('、')} 磁盘超过 85% 低水位，集群不会再往上面分配分片。`));
-    const act = (label: string, fn: () => void) => h('span', { class: 'b', style: { cursor: 'pointer', marginRight: '14px' }, onclick: fn }, label);
-    return h('div', { class: 'card kf-tip' }, h('b', { class: 'y' }, '💡 诊断提示 '), ...lines,
-      h('div', { style: { marginTop: '4px' } },
-        act('查看分配原因 _cluster/allocation/explain', () => this.preset('GET', '_cluster/allocation/explain', '')),
-        act('查看未分配分片', () => { this.sub = 'shards'; this.renderMain(); }),
-        diskHot.length ? act('按日期列出旧索引', () => this.preset('GET', '_cat/indices?v&s=creation.date&h=index,creation.date.string,docs.count,store.size', '')) : null));
+    // One line; the long allocation reason goes into the tooltip so the table keeps its height.
+    if (o.unassigned) lines.push(`${o.unassigned} 个分片未分配${o.nodes === 1 ? '（单节点放不下副本，可把副本数改成 0 或加节点）' : ''}`);
+    if (diskHot.length) lines.push(`${lines.length ? '；' : ''}${diskHot.map((n) => n.name).join('、')} 磁盘超过 85% 低水位`);
+    const act = (label: string, fn: () => void) => h('span', { class: 'b', style: { cursor: 'pointer', marginLeft: '12px' }, onclick: fn }, label);
+    return h('div', { class: 'es-tip', title: o.unassignedReason ? `原因：${o.unassignedReason}` : undefined }, icon('alert'), h('div', null, ...lines,
+      act('分配原因', () => this.preset('GET', '_cluster/allocation/explain', '')),
+      this.sub !== 'shards' ? act('看未分配分片', () => { this.sub = 'shards'; this.renderMain(); }) : null,
+      diskHot.length ? act('按日期列出旧索引', () => this.preset('GET', '_cat/indices?v&s=creation.date&h=index,creation.date.string,docs.count,store.size', '')) : null));
   }
 
   private renderIndices(body: HTMLElement) {
@@ -262,26 +229,36 @@ export class EsTab {
     const shown = list.slice(0, 500);
     const filter = h('input', { class: 'in mono es-filter', placeholder: '索引名过滤，支持 *，如 park-*', value: this.filter, style: { flex: '1' },
       oninput: (e: any) => { this.filter = e.target.value; this.renderMain(); } }) as HTMLInputElement;
+    // Design table: 健康 / 索引 / 主分片 / 副本 / 文档数 / 大小 / [查询 · Mapping]. The filter, 只看异常,
+    // sort and system-index toggle are a slim bar above it (only when there are enough indices).
+    const many = this.indices.length > 8 || !!this.filter || this.onlyBad;
+    const sys = this.indices.some((i) => i.index.startsWith('.'));
     clear(body,
-      h('div', { class: 'kf-bar' }, filter,
-        h('button', { class: `btn ${this.onlyBad ? 'pri' : ''}`, onclick: () => { this.onlyBad = !this.onlyBad; this.renderMain(); } }, '只看异常'),
-        h('button', { class: 'btn', onclick: () => { this.sortBy = this.sortBy === 'size' ? 'name' : 'size'; this.renderMain(); } }, this.sortBy === 'size' ? '⇅ 按名称' : '⇅ 按大小')),
-      h('div', { class: 'card', style: { overflow: 'auto', minHeight: '0', flex: '1' } }, h('table', null,
-        h('tr', null, h('th', null, '索引'), h('th', null, '健康'), h('th', null, '状态'), h('th', null, '主/副'), h('th', null, '文档数'), h('th', null, '大小'), h('th', null, '别名')),
-        ...shown.map((i) => h('tr', { class: this.sel === i.index ? 'sel' : '', style: { cursor: 'pointer' }, onclick: () => this.pick(i.index) },
-          h('td', null, i.index), h('td', null, h('span', { class: 'hc', style: { background: HC[i.health] ?? 'var(--line-4)' } }), h('span', { style: { color: HC[i.health] ?? '' } }, i.health || '—')),
-          h('td', { class: i.status === 'close' ? 'd' : '' }, i.status), h('td', { class: 'mono' }, `${i.pri} / ${i.rep}`),
-          h('td', { class: 'mono' }, i.status === 'close' ? '—' : num(i.docs)), h('td', { class: 'mono' }, i.status === 'close' ? '—' : fmtBytes(i.size)), h('td', { class: 'd' }, i.aliases.join(', ') || '—'))),
-        !shown.length ? h('tr', null, h('td', { class: 'd', colspan: '7' }, '没有匹配的索引')) : null)),
-      list.length > shown.length ? h('div', { class: 'd', style: { fontSize: '12px' } }, `显示前 ${shown.length} 个，共 ${list.length} 个，请用过滤缩小范围`) : null);
+      many || sys ? h('div', { class: 'es-fbar' },
+        many ? h('div', { class: 'searchbox' }, icon('search'), filter) : null,
+        many ? h('button', { type: 'button', class: 'chip', 'aria-pressed': String(this.onlyBad), onclick: () => { this.onlyBad = !this.onlyBad; this.renderMain(); } }, '只看异常') : null,
+        many ? h('button', { type: 'button', class: 'chip', 'aria-pressed': String(this.sortBy === 'size'), onclick: () => { this.sortBy = this.sortBy === 'size' ? 'name' : 'size'; this.renderMain(); } }, '按大小') : null,
+        sys ? h('label', { class: 'kf-int d' }, h('input', { type: 'checkbox', checked: this.showSystem || undefined, onchange: (e: any) => { this.showSystem = e.target.checked; this.renderMain(); } }), '系统索引') : null) : null,
+      h('table', { class: 'tbl' },
+        h('tr', null, h('th', null, '健康'), h('th', null, '索引'), h('th', { class: 'num' }, '主分片'), h('th', { class: 'num' }, '副本'), h('th', { class: 'num' }, '文档数'), h('th', { class: 'num' }, '大小'), h('th', null)),
+        ...shown.map((i) => h('tr', { class: this.sel === i.index ? 'sel' : '', title: [i.status === 'close' ? '已关闭' : '', i.aliases.length ? `别名 ${i.aliases.join(', ')}` : ''].filter(Boolean).join(' · ') || undefined },
+          h('td', null, h('span', { class: `health ${i.health || 'none'}` }, i.health || i.status)),
+          h('td', { class: 'mono' }, i.index, i.aliases.length ? h('span', { class: 'd', style: { marginLeft: '6px', fontSize: '10.5px' } }, `→ ${i.aliases.join(', ')}`) : null),
+          h('td', { class: 'num' }, String(i.pri)), h('td', { class: 'num' }, String(i.rep)),
+          h('td', { class: 'num' }, i.status === 'close' ? '—' : num(i.docs)), h('td', { class: 'num' }, i.status === 'close' ? '—' : fmtBytes(i.size)),
+          h('td', { class: 'acts' }, barBtn('search', '查询', () => this.pick(i.index)), barBtn('braces', 'Mapping', () => this.preset('GET', `${i.index}/_mapping`, ''))))),
+        !shown.length ? h('tr', null, h('td', { class: 'd', colspan: '7' }, '没有匹配的索引')) : null),
+      list.length > shown.length ? h('div', { class: 'd', style: { fontSize: '12px', padding: '6px 16px' } }, `显示前 ${shown.length} 个，共 ${list.length} 个，请用过滤缩小范围`) : null);
   }
 
   private renderNodes(body: HTMLElement) {
-    clear(body, h('div', { class: 'card', style: { overflow: 'auto', minHeight: '0' } }, h('table', null,
-      h('tr', null, h('th', null, '节点'), h('th', null, 'IP'), h('th', null, '角色'), h('th', null, '堆内存'), h('th', null, 'CPU'), h('th', null, '负载'), h('th', null, '磁盘')),
-      ...this.nodes.map((n) => h('tr', null, h('td', null, n.name + (n.master ? '（主）' : '')), h('td', { class: 'mono' }, n.ip), h('td', { class: 'mono d' }, n.roles),
-        h('td', { class: n.heap >= 90 ? 'r' : '' }, `${n.heap}%`), h('td', null, `${n.cpu}%`), h('td', { class: 'mono' }, n.load),
-        h('td', null, h('div', { class: 'lagc' }, h('div', { class: 'bar' }, h('i', { style: { width: `${n.diskUsed}%`, background: n.diskUsed >= 85 ? 'var(--yellow)' : '' } })), h('span', { class: `mono ${n.diskUsed >= 85 ? 'y' : ''}` }, `${n.diskUsed}% / ${fmtBytes(n.disk)}`))))))));
+    // Design: 节点 / 角色 / 堆内存 / 磁盘 / CPU; IP, load and disk size in the row tooltip.
+    clear(body, h('table', { class: 'tbl' },
+      h('tr', null, h('th', null, '节点'), h('th', null, '角色'), h('th', { class: 'num' }, '堆内存'), h('th', { class: 'num' }, '磁盘'), h('th', { class: 'num' }, 'CPU')),
+      ...this.nodes.map((n) => h('tr', { title: `${n.ip} · 负载 ${n.load} · 磁盘 ${fmtBytes(n.disk)}` },
+        h('td', { class: 'mono' }, n.name, n.master ? h('span', { class: 'tag t-muted', style: { marginLeft: '6px' } }, '主') : null),
+        h('td', null, n.roles), h('td', { class: `num ${n.heap >= 90 ? 'exp-bad' : ''}` }, `${n.heap}%`),
+        h('td', { class: `num ${n.diskUsed >= 85 ? 'exp-bad' : ''}` }, `${n.diskUsed}%`), h('td', { class: 'num' }, `${n.cpu}%`)))));
   }
 
   private async renderShards(body: HTMLElement) {
@@ -290,12 +267,16 @@ export class EsTab {
       const all = await call<Shard[]>('esShards', this.sid, this.sel);
       const bad = all.filter((s) => s.state !== 'STARTED');
       const list = [...bad, ...all.filter((s) => s.state === 'STARTED')].slice(0, 500);
-      clear(body, h('div', { class: 'd', style: { fontSize: '12px' } }, `${this.sel ? `索引 ${this.sel} · ` : '全部索引 · '}${all.length} 个分片，${bad.length} 个异常${this.sel ? '' : '（在左侧选索引可只看它）'}`),
-        h('div', { class: 'card', style: { overflow: 'auto', minHeight: '0', flex: '1' } }, h('table', null,
-          h('tr', null, h('th', null, '索引'), h('th', null, '分片'), h('th', null, '类型'), h('th', null, '状态'), h('th', null, '文档'), h('th', null, '大小'), h('th', null, '节点'), h('th', null, '未分配原因')),
-          ...list.map((s) => h('tr', null, h('td', null, s.index), h('td', null, String(s.shard)), h('td', null, s.primary ? '主' : '副本'),
-            h('td', { class: s.state === 'STARTED' ? '' : s.state === 'UNASSIGNED' ? 'r' : 'y' }, s.state), h('td', { class: 'mono' }, num(s.docs)), h('td', { class: 'mono' }, fmtBytes(s.size)),
-            h('td', { class: 'mono' }, s.node || '—'), h('td', { class: 'mono d' }, s.reason || ''))))));
+      // Design: 索引 / 分片 / 主/副 / 状态 (STARTED green, 未分配 warning) / 节点; reason, docs, size in tooltip.
+      clear(body,
+        this.sel ? h('div', { class: 'es-fbar d' }, `只看索引 ${this.sel}`, h('span', { class: 'b', style: { cursor: 'pointer', marginLeft: '8px' }, onclick: () => { this.sel = undefined; this.renderMain(); } }, '看全部')) : null,
+        h('table', { class: 'tbl' },
+          h('tr', null, h('th', null, '索引'), h('th', null, '分片'), h('th', null, '主/副'), h('th', null, '状态'), h('th', null, '节点')),
+          ...list.map((s) => h('tr', { title: [`${num(s.docs)} 文档 · ${fmtBytes(s.size)}`, s.reason ? `未分配原因：${s.reason}` : ''].filter(Boolean).join('\n') },
+            h('td', { class: 'mono' }, s.index), h('td', null, String(s.shard)), h('td', null, s.primary ? '主' : '副本'),
+            h('td', null, s.state === 'STARTED' ? h('span', { class: 'ok-t' }, 'STARTED') : h('span', { class: 'exp-warn' }, icon('alert'), s.state === 'UNASSIGNED' ? ' 未分配' : ` ${s.state}`)),
+            h('td', { class: 'mono' }, s.node || '—')))),
+        all.length > list.length ? h('div', { class: 'd', style: { fontSize: '12px', padding: '6px 16px' } }, `显示前 ${list.length} 个，共 ${all.length} 个`) : null);
     } catch (e: any) {
       clear(body, h('div', { class: 'r' }, e.message));
     }
@@ -321,27 +302,24 @@ export class EsTab {
     };
     this.editor.oninput = () => this.updateFieldPicker();
     this.editor.onclick = () => this.fieldPicker?.close();
-    const histBtn = h('span', { class: 'es-mini', onclick: () => this.showHistory(histBtn) }, '历史 ▾');
-    const egBtn = h('span', { class: 'es-mini', onclick: () => this.exampleMenu(egBtn) }, '示例 ▾');
-    const fieldBtn = h('span', { class: 'es-mini', onclick: () => this.allFieldsMenu(fieldBtn) }, '字段 ▾');
-    const fmt = h('button', { class: 'btn', title: '格式化 JSON', onclick: () => { try { this.editor.value = JSON.stringify(JSON.parse(this.editor.value), null, 2); } catch { toast('不是合法的 JSON', 'err'); } } }, '{ } 格式化');
+    const histBtn = barBtn('history', '历史', () => this.showHistory(histBtn), 'ghost');
+    const egBtn = barBtn('chev-d', '示例', () => this.exampleMenu(egBtn), 'ghost');
+    const fieldBtn = barBtn('braces', '字段', () => this.allFieldsMenu(fieldBtn), 'ghost');
+    const fmt = barBtn('braces', '格式化', () => { try { this.editor.value = JSON.stringify(JSON.parse(this.editor.value), null, 2); } catch { toast('不是合法的 JSON', 'err'); } }, 'ghost');
     const edWrap = h('div', { class: 'es-edw' }, this.editor, this.fieldHint);
+    const viewSeg = h('div', { class: 'seg', role: 'group', 'aria-label': '结果显示' },
+      h('button', { type: 'button', 'aria-pressed': String(this.view === 'table'), onclick: (e: any) => this.setView('table', e.currentTarget) }, '表格'),
+      h('button', { type: 'button', 'aria-pressed': String(this.view === 'json'), onclick: (e: any) => this.setView('json', e.currentTarget) }, 'JSON'));
+    // Design (2026-11-30): 「查询」 panel — title, 执行 + Ctrl+Enter on the right; request on the left,
+    // result on the right. Method / path sit above the body; 示例 / 字段 / 历史 / 格式化 are small buttons.
     clear(this.q,
-      h('div', { class: 'es-qh' }, h('b', null, '⌕ 查询控制台'), fieldBtn, egBtn, histBtn),
-      h('div', { class: 'es-qbar' }, this.method, this.path, h('button', { class: 'btn pri', onclick: () => this.run() }, '▶ 执行')),
-      edWrap,
-      h('div', { class: 'es-hdrag', title: '拖动调整编辑区高度，双击恢复', onpointerdown: (e: PointerEvent) => this.dragEditor(e), ondblclick: () => { localStorage.removeItem('sd.es.edh'); (this.q.querySelector('.es-edw') as HTMLElement).style.flex = ''; } }),
-      h('div', { class: 'es-rh' }, fmt,
-        h('span', { class: this.view === 'table' ? 'on' : '', onclick: (e: any) => this.setView('table', e.target) }, '表格'),
-        h('span', { class: this.view === 'json' ? 'on' : '', onclick: (e: any) => this.setView('json', e.target) }, 'JSON'),
-        h('span', { style: { marginLeft: 'auto' } }, this.resMeta),
-        h('span', { class: 'b', style: { cursor: 'pointer' }, onclick: () => this.exportCsv() }, '导出 CSV')),
-      this.result);
-    const eh = Number(localStorage.getItem('sd.es.edh'));
-    if (eh > 0) edWrap.style.flex = `0 0 ${eh}px`;
+      h('div', { class: 'oh' }, icon('code-x'), h('span', null, '查询'), fieldBtn, egBtn, histBtn, fmt,
+        h('span', { class: 'grow' }), barBtn('play', '执行', () => this.run(), 'pri'), h('span', { class: 'kbd' }, 'Ctrl+Enter')),
+      h('div', { class: 'es-split' },
+        h('div', { class: 'es-reqcol' }, h('div', { class: 'es-qbar' }, this.method, this.path), edWrap),
+        h('div', { class: 'es-rescol' }, h('div', { class: 'es-rh' }, viewSeg, h('span', { class: 'grow' }), this.resMeta, barBtn('download', '导出 CSV', () => this.exportCsv(), 'ghost')), this.result)));
     this.fieldPicker = new EsFieldPicker(edWrap, this.editor, () => this.fields);
-    clear(this.result, h('div', { class: 'd', style: { padding: '12px', fontSize: '12px', lineHeight: '1.8' } },
-      this.conn.readOnly ? '只读连接：只放行 GET 和 _search / _count / _sql 等查询请求' : '删除索引、_delete_by_query、关闭索引、修改集群设置时，需要输入连接名确认'));
+    clear(this.result, h('pre', { class: 'es-json d' }, `// 结果显示在这里\n// ${this.conn.readOnly ? '只读连接：只放行 GET 和 _search / _count / _sql 等查询请求' : '删除索引、_delete_by_query、关闭索引、修改集群设置时，需要输入连接名确认'}`));
   }
 
   /** The index in the path, for examples; defaults to a placeholder when none is chosen. */
@@ -398,17 +376,6 @@ export class EsTab {
     this.fieldPicker?.update();
   }
 
-  private dragEditor(e: PointerEvent) {
-    const box = this.q.querySelector('.es-edw') as HTMLElement;
-    const h0 = box.getBoundingClientRect().height, y0 = e.clientY, el = e.target as HTMLElement;
-    el.setPointerCapture(e.pointerId);
-    el.ownerDocument.body.classList.add('sd-dragging-y');
-    const move = (ev: PointerEvent) => { box.style.flex = `0 0 ${Math.max(70, Math.min(h0 + ev.clientY - y0, this.q.clientHeight - 160))}px`; };
-    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.ownerDocument.body.classList.remove('sd-dragging-y'); localStorage.setItem('sd.es.edh', String(Math.round(box.getBoundingClientRect().height))); };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-  }
-
   private preset(method: string, path: string, body: string) {
     this.method.value = method;
     this.path.value = path;
@@ -419,8 +386,7 @@ export class EsTab {
 
   private setView(v: 'table' | 'json', el: HTMLElement) {
     this.view = v;
-    el.parentElement?.querySelectorAll('span').forEach((s) => s.classList.remove('on'));
-    el.classList.add('on');
+    el.parentElement?.querySelectorAll('button').forEach((s) => s.setAttribute('aria-pressed', String(s === el)));
     if (this.last) this.drawResult(this.last);
   }
 

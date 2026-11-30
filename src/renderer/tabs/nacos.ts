@@ -1,6 +1,8 @@
-import { h, clear, call, toast, guarded, modal, fmtTime } from '../util';
+import { h, clear, call, toast, guarded, modal, fmtTime, contextMenu } from '../util';
 import { split } from '../splitter';
 import { Conn, S } from '../state';
+import { icon } from '../icons';
+import { connBar, barBtn, barIcon, roBar } from '../connBar';
 
 interface NNamespace { id: string; name: string; count: number }
 interface NConfigItem { dataId: string; group: string; type: string; md5?: string; modified?: number }
@@ -45,10 +47,10 @@ function line(n: number | undefined, text: string, cls: string) {
 export class NacosTab {
   el: HTMLElement;
   private sid?: string;
-  private side = h('div', { class: 'nc-side' });
-  private list = h('div', { class: 'nc-list' });
-  private main = h('div', { class: 'nc-main' });
-  private status = h('div', { class: 'kf-status' });
+  private list = h('div', { class: 'nc-list brw-l' });
+  private main = h('div', { class: 'kf-main nc-main' });
+  private status = h('span', { class: 'cb-srv' }, '连接中…');
+  private nsSel!: HTMLSelectElement;
   private nss: NNamespace[] = [];
   private ns = '';
   private nodes: NNode[] = [];
@@ -67,10 +69,14 @@ export class NacosTab {
   onTitle?: (s: 'ok' | 'off' | 'warn') => void;
 
   constructor(readonly conn: Conn) {
-    // Namespaces/nodes stack above the list so the editor keeps most of the width.
-    this.el = h('div', { class: 'pane nacos-pane' });
-    split(this.el, h('div', { class: 'nc-left' }, this.side, this.list), h('div', { class: 'kf-right' }, this.main, this.status), { axis: 'x', key: 'nacos.left', sized: 'a', def: 300, min: 200, max: () => Math.max(240, this.el.clientWidth - 420) });
-    clear(this.main, h('div', { class: 'kf-empty d' }, '连接中…'));
+    // Design (2026-11-30): header strip with the namespace picker and 新建配置; config list on the
+    // left (search, flat list, count footer); the open config on the right.
+    const row = h('div', { class: 'nc-row' });
+    split(row, this.list, h('div', { class: 'kf-right' }, this.main), { axis: 'x', key: 'nacos.left', sized: 'a', def: 300, min: 200, max: () => Math.max(240, row.clientWidth - 420) });
+    this.nsSel = h('select', { class: 'in nc-nssel', 'aria-label': '命名空间', onchange: (e: any) => this.switchNs(e.target.value) }) as HTMLSelectElement;
+    const bar = connBar(conn, [this.status, this.nsSel, !conn.readOnly && barBtn('plus', '新建配置', () => this.newConfig()), barIcon('refresh', '刷新', () => this.connect())]);
+    this.el = h('div', { class: 'pane nacos-pane conn' }, bar, roBar(conn), row);
+    clear(this.main, h('div', { class: 'rk-empty d' }, '连接中…'));
     this.connect();
   }
 
@@ -93,17 +99,18 @@ export class NacosTab {
       this.onTitle?.('ok');
       [this.nss, this.nodes] = await Promise.all([call<NNamespace[]>('ncNamespaces', this.sid), call<NNode[]>('ncNodes', this.sid)]);
       if (!this.nss.find((n) => n.id === this.ns)) this.ns = this.nss[0]?.id ?? '';
-      clear(this.status, h('span', { class: 'g' }, '● 已连接'), h('span', null, r.info + (this.nodes.length > 1 ? ` · 集群 ${this.nodes.length} 节点` : '')),
-        h('span', null, (this.conn.tls?.enabled ? 'HTTPS' : 'HTTP') + (this.conn.username ? ' · 用户名密码' : ' · 未开启鉴权')),
-        r.hops.length ? h('span', null, `经 ${r.hops.join(' → ')}`) : null,
-        this.conn.readOnly ? h('span', { class: 'y' }, '只读') : null,
-        h('span', { style: { marginLeft: 'auto' }, class: this.envProd ? 'r' : 'd' }, this.envProd ? '生产环境 · 发布需确认' : ''));
+      const down = this.nodes.filter((n) => n.state !== 'UP');
+      this.status.textContent = r.info + (this.nodes.length > 1 ? ` · ${this.nodes.length} 节点` : '');
+      this.status.classList.toggle('exp-warn', down.length > 0);
+      this.status.title = [r.info, (this.conn.tls?.enabled ? 'HTTPS' : 'HTTP') + (this.conn.username ? ' · 用户名密码' : ' · 未开启鉴权'),
+        r.hops.length ? `经 ${r.hops.join(' → ')}` : '', down.length ? `节点异常：${down.map((n) => `${n.address} ${n.state}`).join('，')}` : '',
+        this.conn.readOnly ? '只读' : this.envProd ? '生产环境 · 发布需确认' : ''].filter(Boolean).join('\n');
       this.renderSide();
       await this.loadList();
       this.renderMain();
     } catch (e: any) {
       this.onTitle?.('warn');
-      clear(this.main, h('div', { class: 'kf-empty' }, h('div', { class: 'r' }, e.message), h('button', { class: 'btn', style: { marginTop: '10px' }, onclick: () => this.connect() }, '重新连接')));
+      clear(this.main, h('div', { class: 'rk-empty' }, h('div', { class: 'r' }, e.message), h('button', { class: 'btn', style: { marginTop: '10px' }, onclick: () => this.connect() }, '重新连接')));
     }
   }
 
@@ -111,22 +118,11 @@ export class NacosTab {
     return this.nss.find((n) => n.id === id)?.name || 'public';
   }
 
+  /** Namespace picker in the header strip (design). Names may repeat, so show the id when shared. */
   private renderSide() {
-    const it = (on: boolean, onclick: () => void, ...kids: any[]) => h('div', { class: `h i1 ${on ? 'sel' : ''}`, onclick }, ...kids);
-    void it;
-    // Namespace ids are unique; names may repeat, so show the id when a name is shared.
     const dupe = (n: NNamespace) => this.nss.filter((x) => x.name === n.name).length > 1;
-    const nsSel = h('select', { class: 'in', onchange: (e: any) => this.switchNs(e.target.value) },
-      ...this.nss.map((n) => h('option', { value: n.id, selected: n.id === this.ns || undefined }, `${n.name}${dupe(n) ? ` (${n.id || 'public'})` : ''} · ${n.count}`))) as HTMLSelectElement;
-    const down = this.nodes.filter((n) => n.state !== 'UP');
-    clear(this.side,
-      h('div', { class: 'nc-ns' }, h('span', { class: 'd' }, '命名空间'), nsSel, h('span', { class: 'kf-mini', title: '刷新', onclick: () => this.connect() }, '⟳')),
-      h('div', { class: 'nc-modes' },
-        h('span', { class: this.mode === 'configs' ? 'on' : '', onclick: () => this.switchMode('configs') }, `配置 ${this.mode === 'configs' ? this.total : ''}`),
-        h('span', { class: this.mode === 'services' ? 'on' : '', onclick: () => this.switchMode('services') }, `服务 ${this.mode === 'services' ? this.services.length : ''}`),
-        h('span', { onclick: () => this.compareDialog(), title: '同一个配置在不同环境间对比' }, '⇄ 对比')),
-      down.length ? h('div', { class: 'y', style: { fontSize: '12px', padding: '0 10px 6px' } }, `⚠ 集群节点异常：${down.map((n) => `${n.address} ${n.state}`).join('，')}`) : null,
-    );
+    clear(this.nsSel, ...this.nss.map((n) => h('option', { value: n.id, selected: n.id === this.ns || undefined }, `${n.name}${dupe(n) ? ` (${n.id || 'public'})` : ''}`)));
+    this.nsSel.title = `命名空间 · ${this.nss.find((n) => n.id === this.ns)?.count ?? 0} 个配置`;
   }
 
   private async switchNs(id: string) {
@@ -174,30 +170,51 @@ export class NacosTab {
     }
   }
 
+  /**
+   * Design (2026-11-30): search box, flat list (file icon · Data ID · group when not DEFAULT_GROUP),
+   * footer "N 个配置 · 命名空间 X". A 配置 / 服务 switch sits above (服务 is kept from before).
+   * The search matches Data ID or Group; Enter queries the server for configs.
+   */
   private renderList() {
-    const grp = h('input', { class: 'in mono', placeholder: '分组，留空为全部', value: this.group, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { this.group = (e.target as HTMLInputElement).value.trim(); this.loadList(); } } });
-    const q = h('input', { class: 'in', placeholder: this.mode === 'configs' ? '搜索 Data ID，回车' : '服务名过滤', value: this.q,
-      onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { this.q = (e.target as HTMLInputElement).value.trim(); if (this.mode === 'configs') this.loadList(); else this.renderList(); } } });
-    const top = h('div', { class: 'nc-lt' }, grp, h('div', { style: { display: 'flex', gap: '6px' } }, q,
-      this.mode === 'configs' && h('button', { class: 'btn', title: '新建配置', onclick: () => this.newConfig() }, '＋')));
+    const keep = this.list.querySelector<HTMLInputElement>('.searchbox .in');
+    const had = keep && document.activeElement === keep;
+    const q = h('input', { class: 'in', placeholder: this.mode === 'configs' ? '搜索 Data ID / Group' : '筛选服务', value: this.q,
+      oninput: (e: any) => { if (this.mode === 'services') { this.q = e.target.value.trim(); this.renderList(); } },
+      onkeydown: (e: KeyboardEvent) => {
+        if (e.key !== 'Enter' || this.mode !== 'configs') return;
+        const v = (e.target as HTMLInputElement).value.trim();
+        // "group:XYZ" or a value matching a known group filters by group; otherwise by Data ID.
+        const gm = /^group:(.+)$/i.exec(v);
+        if (gm) { this.group = gm[1].trim(); this.q = ''; } else { this.q = v; this.group = ''; }
+        this.loadList();
+      } }) as HTMLInputElement;
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '切换列表' },
+      h('button', { type: 'button', 'aria-pressed': String(this.mode === 'configs'), onclick: () => this.switchMode('configs') }, '配置'),
+      h('button', { type: 'button', 'aria-pressed': String(this.mode === 'services'), onclick: () => this.switchMode('services') }, '服务'));
+    const isCur = (c: NConfigItem) => !!this.cur && this.cur.dataId === c.dataId && this.cur.group === c.group;
+    let items: HTMLElement[];
+    let foot: string;
     if (this.mode === 'configs') {
-      clear(this.list, top, h('div', { class: 'nc-items' },
-        ...this.items.map((c) => h('div', { class: `nc-it ${this.cur && this.cur.dataId === c.dataId && this.cur.group === c.group ? 'on' : ''}`, onclick: () => this.openConfig(c.group, c.dataId) },
-          h('div', { class: 'n' }, h('span', { class: 'nm' }, c.dataId),
-            this.cur && this.cur.dataId === c.dataId && this.cur.group === c.group && this.draft !== undefined && this.draft !== this.cur.content ? h('span', { class: 'y', style: { fontSize: '11px' } }, '● 未发布') : null,
-            h('span', { class: 'fmt' }, c.type.toUpperCase().slice(0, 4))),
-          h('small', null, c.group + (c.modified ? ' · ' + fmtTime(c.modified) : '')))),
-        this.total > this.items.length ? h('div', { class: 'd', style: { padding: '10px', textAlign: 'center', fontSize: '12px' } }, `显示 ${this.items.length} / 共 ${this.total} 个，用搜索缩小范围`) : null,
-        !this.items.length ? h('div', { class: 'd', style: { padding: '12px' } }, '没有配置') : null));
+      items = this.items.map((c) => h('button', { type: 'button', class: 'li', role: 'option', 'aria-selected': String(isCur(c)), title: `${c.group} / ${c.dataId}${c.modified ? '\n更新于 ' + fmtTime(c.modified) : ''}`, onclick: () => this.openConfig(c.group, c.dataId) },
+        h('span', { class: 'ic' }, icon('file')), h('span', { class: 'k' }, c.dataId),
+        isCur(c) && this.draft !== undefined && this.draft !== this.cur!.content ? h('span', { class: 'm exp-warn', title: '有未发布的修改' }, '未发布') : null,
+        c.group !== 'DEFAULT_GROUP' ? h('span', { class: 'm' }, c.group) : null));
+      foot = `${this.total} 个配置 · 命名空间 ${this.nsName()}${this.group ? ` · 分组 ${this.group}` : ''}`;
+      if (this.total > this.items.length) items.push(h('div', { class: 'd', style: { padding: '10px', textAlign: 'center', fontSize: '12px' } }, `显示 ${this.items.length} / 共 ${this.total} 个，用搜索缩小范围`));
     } else {
       const f = this.q.toLowerCase();
       const list = this.services.filter((s) => !f || s.name.toLowerCase().includes(f));
-      clear(this.list, top, h('div', { class: 'nc-items' },
-        ...list.map((s) => h('div', { class: `nc-it ${this.curService?.name === s.name ? 'on' : ''}`, onclick: () => { this.curService = s; this.renderList(); this.renderMain(); } },
-          h('div', { class: 'n' }, h('span', { class: `dot ${s.instances === 0 ? 'off' : s.healthy < s.instances ? 'warn' : ''}` }), h('span', { class: 'nm' }, s.name)),
-          h('small', null, `${s.group} · ${s.healthy}/${s.instances} 健康`))),
-        !list.length ? h('div', { class: 'd', style: { padding: '12px' } }, '没有服务') : null));
+      items = list.map((s) => h('button', { type: 'button', class: 'li', role: 'option', 'aria-selected': String(this.curService?.name === s.name), title: s.group, onclick: () => { this.curService = s; this.renderList(); this.renderMain(); } },
+        h('span', { class: 'ic' }, icon('node')), h('span', { class: 'k' }, s.name),
+        h('span', { class: `m ${s.instances === 0 ? 'exp-bad' : s.healthy < s.instances ? 'exp-warn' : ''}` }, `${s.healthy}/${s.instances}`)));
+      foot = `${list.length} 个服务 · 命名空间 ${this.nsName()}`;
     }
+    clear(this.list,
+      h('div', { class: 'hd' }, seg, h('div', { class: 'searchbox' }, icon('search'), q)),
+      h('span'),
+      h('div', { class: 'lst', role: 'listbox' }, ...(items.length ? items : [h('div', { class: 'd', style: { padding: '12px' } }, this.mode === 'configs' ? '没有配置' : '没有服务')])),
+      h('div', { class: 'ft' }, foot, this.group ? h('span', { class: 'b', style: { cursor: 'pointer', marginLeft: 'auto' }, onclick: () => { this.group = ''; this.loadList(); } }, '全部分组') : null));
+    if (had) { const n = this.list.querySelector<HTMLInputElement>('.searchbox .in'); n?.focus(); n?.setSelectionRange(n.value.length, n.value.length); }
   }
 
   // ---------- config editor ----------
@@ -220,16 +237,30 @@ export class NacosTab {
   private renderMain() {
     if (this.mode === 'services') return this.renderService();
     const c = this.cur;
-    if (!c) return clear(this.main, h('div', { class: 'kf-empty d' }, '在左侧选择一个配置'));
+    if (!c) return clear(this.main, h('div', { class: 'rk-empty d' }, '在左侧选择一个配置'));
     const dirty = this.draft !== undefined && this.draft !== c.content;
-    const tabs: [typeof this.sub, string][] = [['edit', '编辑'], ['diff', dirty ? '发布前对比 ●' : '发布前对比'], ['history', '历史版本'], ['listeners', '监听者']];
-    const body = h('div', { class: 'nc-body' });
+    const tabs: [typeof this.sub, string][] = [['edit', '编辑'], ['diff', '发布前对比'], ['history', '历史版本'], ['listeners', '监听者']];
+    const body = h('div', { class: 'kf-body nc-body' });
+    const ro = this.conn.readOnly;
+    // Design: Data ID · Group / 格式 / MD5 ... [放弃修改] 发布. 发布 goes through the diff first.
+    // 跨环境对比 and 删除 are under 更多.
+    const more = barIcon('more', '更多', () => {
+      const r = more.getBoundingClientRect();
+      contextMenu(r.right - 180, r.bottom + 4, [
+        { label: '跨环境对比…', act: () => this.compareDialog() },
+        { label: '复制 Data ID', act: () => navigator.clipboard.writeText(c.dataId) },
+        '-',
+        { label: '删除配置…', danger: true, disabled: ro, act: () => this.deleteConfig() },
+      ]);
+    });
+    const pub = barBtn('upload', this.envProd ? '发布到生产' : '发布', () => this.goPublish(), 'pri');
+    pub.disabled = !dirty || ro;
     clear(this.main,
-      h('div', { class: 'nc-eh' }, h('span', { class: 'ty ty-nc' }, 'NC'), h('span', { class: 'k mono' }, c.dataId),
-        h('span', { class: 'd' }, `${this.nsName()} / ${c.group}`), c.modified ? h('span', { class: 'd' }, '更新于 ' + fmtTime(c.modified)) : null,
-        h('span', { style: { marginLeft: 'auto' }, class: 'btn', onclick: () => this.compareDialog() }, '跨环境对比'),
-        h('span', { class: 'btn dan', onclick: () => this.deleteConfig() }, '删除')),
-      h('div', { class: 'kf-sub' }, ...tabs.map(([k, l]) => h('span', { class: this.sub === k ? 'on' : '', onclick: () => { this.sub = k; this.renderMain(); } }, l))),
+      h('div', { class: 'dh' }, h('span', { class: 'k mono', title: `${this.nsName()} / ${c.group} / ${c.dataId}${c.modified ? '\n更新于 ' + fmtTime(c.modified) : ''}` }, c.dataId),
+        h('span', { class: 'meta' }, h('span', null, 'Group ', h('b', null, c.group)), h('span', null, '格式 ', h('b', null, c.type)), c.md5 ? h('span', null, 'MD5 ', h('b', null, c.md5.slice(0, 8))) : null),
+        h('span', { class: 'r' }, dirty ? barBtn('x', '放弃修改', () => { this.draft = undefined; this.renderList(); this.renderMain(); }, 'ghost') : null, !ro ? pub : null, more)),
+      h('div', { class: 'subtabs', role: 'tablist' }, ...tabs.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(this.sub === k), onclick: () => { this.sub = k; this.renderMain(); } },
+        l, k === 'diff' && dirty ? h('span', { class: 'dot-dirty', 'aria-label': '有未发布修改' }) : null))),
       body);
     if (this.sub === 'edit') this.renderEdit(body);
     else if (this.sub === 'diff') this.renderDiff(body);
@@ -237,33 +268,49 @@ export class NacosTab {
     else this.renderListeners(body);
   }
 
+  /** 发布 (header button / Ctrl+S): show the diff first; the 发布 there opens the confirm dialog. */
+  private goPublish() {
+    if (this.sub !== 'diff') { this.sub = 'diff'; this.renderMain(); toast('先看一眼差异，再点「发布」', 'info'); return; }
+    const c = this.cur!;
+    call<Diff>('cfgDiff', c.content, this.draft ?? c.content).then((d) => { if (d.lines) this.publish(this.draft ?? c.content, d); });
+  }
+
   private renderEdit(body: HTMLElement) {
     const c = this.cur!;
-    const ta = h('textarea', { class: 'nc-ta mono', spellcheck: 'false', readonly: this.conn.readOnly || undefined }) as HTMLTextAreaElement;
+    // Design: an editor with line numbers filling the area. The format check and the format picker
+    // are one slim line under it.
+    const ta = h('textarea', { class: 'mono nc-ed', spellcheck: 'false', readonly: this.conn.readOnly || undefined, 'aria-label': '配置内容' }) as HTMLTextAreaElement;
     ta.value = this.draft ?? c.content;
+    const gut = h('div', { class: 'gut', 'aria-hidden': 'true' });
+    const paintGut = () => { const n = Math.max(1, ta.value.split('\n').length); if (gut.childElementCount !== n) clear(gut, ...Array.from({ length: n }, (_, i) => h('span', null, String(i + 1)))); gut.scrollTop = ta.scrollTop; };
+    ta.addEventListener('scroll', () => (gut.scrollTop = ta.scrollTop));
     const chk = h('span', { class: 'd' });
-    const typeSel = h('select', { class: 'in', style: { width: '120px' } }, ...['yaml', 'properties', 'json', 'text', 'xml', 'html'].map((t) => h('option', { value: t, selected: t === c.type || undefined }, t.toUpperCase()))) as HTMLSelectElement;
+    const typeSel = h('select', { class: 'in', 'aria-label': '格式', style: { width: '110px', height: '24px' } }, ...['yaml', 'properties', 'json', 'text', 'xml', 'html'].map((t) => h('option', { value: t, selected: t === c.type || undefined }, t))) as HTMLSelectElement;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = async () => {
       const r = await call<Check>('cfgCheck', typeSel.value, ta.value);
-      clear(chk, h('span', { class: r.ok ? 'g' : 'r' }, (r.ok ? '✓ ' : '✗ ') + r.message + (r.line ? `（第 ${r.line} 行）` : '')));
+      clear(chk, h('span', { class: r.ok ? 'ok-t' : 'exp-bad' }, r.message + (r.line ? `（第 ${r.line} 行）` : '')));
       return r;
     };
     ta.oninput = () => {
+      const wasDirty = this.draft !== undefined && this.draft !== c.content;
       this.draft = ta.value;
+      paintGut();
+      const nowDirty = this.draft !== c.content;
+      // Toggle 发布 / 放弃修改 and the dirty dot without rebuilding the editor.
+      if (wasDirty !== nowDirty) { const pos = ta.selectionStart; this.renderMain(); const n = this.main.querySelector<HTMLTextAreaElement>('.nc-ed'); n?.focus(); n?.setSelectionRange(pos, pos); }
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => { check(); this.renderList(); }, 300);
     };
     ta.onkeydown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
-      if (e.key === 's' && e.ctrlKey) { e.preventDefault(); this.sub = 'diff'; this.renderMain(); }
+      if (e.key === 's' && e.ctrlKey) { e.preventDefault(); this.goPublish(); }
     };
     typeSel.onchange = () => { c.type = typeSel.value; check(); };
-    clear(body, ta,
-      h('div', { class: 'nc-ef' }, typeSel, chk,
-        this.conn.readOnly ? h('span', { class: 'y', style: { marginLeft: 'auto' } }, '只读连接，不能修改') : [
-          h('span', { style: { marginLeft: 'auto' }, class: 'btn', onclick: () => { this.draft = undefined; this.renderList(); this.renderMain(); } }, '放弃修改'),
-          h('span', { class: 'btn pri', onclick: () => { this.draft = ta.value; this.sub = 'diff'; this.renderMain(); } }, '对比后发布 (Ctrl+S)')]));
+    clear(body, h('div', { class: 'nc-edit' },
+      h('div', { class: 'editor' }, gut, ta),
+      h('div', { class: 'nc-ef' }, typeSel, chk, h('span', { class: 'd', style: { marginLeft: 'auto', fontSize: '11px' } }, this.conn.readOnly ? '只读连接，不能修改' : 'Ctrl+S 对比后发布'))));
+    paintGut();
     check();
     ta.focus();
   }
@@ -276,10 +323,11 @@ export class NacosTab {
     clear(body,
       diffView(d.ops, h('span', null, h('b', null, '线上版本'), c.modified ? ' · ' + fmtTime(c.modified) : ''), h('span', null, h('b', { class: 'y' }, '待发布'), ' · 本地修改')),
       h('div', { class: 'nc-ef' },
-        h('span', { class: chk.ok ? 'g' : 'r' }, (chk.ok ? '✓ ' : '✗ ') + chk.message),
+        h('span', { class: chk.ok ? 'g' : 'r' }, (chk.ok ? '' : '') + chk.message),
         h('span', { class: 'd' }, d.lines ? `改动 ${d.hunks} 处 · ${d.lines} 行` : '没有改动'),
-        h('span', { style: { marginLeft: 'auto' }, class: 'btn', onclick: () => { this.sub = 'edit'; this.renderMain(); } }, '返回编辑'),
-        !this.conn.readOnly && d.lines > 0 && chk.ok ? h('span', { class: 'btn pri', onclick: () => this.publish(next, d) }, this.envProd ? '发布到生产…' : '发布') : null));
+        h('span', { style: { marginLeft: 'auto' } }),
+        barBtn('edit', '返回编辑', () => { this.sub = 'edit'; this.renderMain(); }, 'ghost'),
+        !this.conn.readOnly && d.lines > 0 && chk.ok ? barBtn('upload', this.envProd ? '发布到生产…' : '发布', () => this.publish(next, d), 'pri') : null));
   }
 
   private async publish(content: string, d: Diff) {
@@ -314,24 +362,26 @@ export class NacosTab {
     clear(body, h('div', { class: 'd', style: { padding: '12px' } }, '加载中…'));
     let hs: NHistory[] = [];
     try { hs = await call<NHistory[]>('ncHistory', this.sid, this.ns, c.group, c.dataId); } catch (e: any) { clear(body, h('div', { class: 'r' }, e.message)); return; }
-    const view = h('div', { class: 'nc-hv' }, h('div', { class: 'kf-empty d' }, '选择一个历史版本，查看它和当前线上版本的差异'));
+    // Design: a table of 版本时间 / 操作人 / 操作 with 对比 · 回滚到此版本 per row. 对比 opens the
+    // diff against the current version under the table.
+    const view = h('div', { class: 'nc-hv' });
     const show = async (x: NHistory, row: HTMLElement) => {
-      list.querySelectorAll('.on').forEach((e) => e.classList.remove('on'));
-      row.classList.add('on');
+      tbl.querySelectorAll('tr.sel').forEach((e) => e.classList.remove('sel'));
+      row.classList.add('sel');
       const old = await call<string>('ncHistoryDetail', this.sid, this.ns, c.group, c.dataId, x.nid);
       const d = await call<Diff>('cfgDiff', old, c.content);
-      clear(view, diffView(d.ops, h('span', null, h('b', null, `历史 #${x.nid}`), ` · ${fmtTime(x.modified)} · ${x.srcUser || '未知'}`), h('span', null, h('b', null, '当前线上'))),
-        h('div', { class: 'nc-ef' }, h('span', { class: 'd' }, d.lines ? `与当前相差 ${d.hunks} 处 · ${d.lines} 行` : '与当前内容相同'),
-          !this.conn.readOnly && d.lines ? h('span', { style: { marginLeft: 'auto' }, class: 'btn dan', onclick: () => this.rollback(x) }, `回滚到这个版本`) : null));
+      clear(view, h('div', { class: 'nc-ef' }, h('span', { class: 'd' }, `#${x.nid} · ${fmtTime(x.modified)} 与当前线上：`, d.lines ? `相差 ${d.hunks} 处 · ${d.lines} 行` : '内容相同')),
+        diffView(d.ops, h('span', null, h('b', null, `历史 #${x.nid}`), ` · ${x.srcUser || '未知'}`), h('span', null, h('b', null, '当前线上'))));
     };
     // Each history row is the content *before* that change; for "U" it is the previous version.
-    const list = h('div', { class: 'nc-hl' }, ...hs.map((x) => {
-      const row = h('div', { class: 'nc-it', onclick: () => show(x, row) },
-        h('div', { class: 'n' }, h('span', { class: 'mono' }, `#${x.nid}`), h('span', { class: 'fmt' }, OP_CN[x.opType] ?? x.opType)),
-        h('small', null, `${fmtTime(x.modified)} · ${x.srcUser || '未知'}`));
-      return row;
-    }), !hs.length ? h('div', { class: 'd', style: { padding: '12px' } }, '没有历史记录') : null);
-    clear(body, h('div', { class: 'nc-hist' }, list, view));
+    const tbl = h('table', { class: 'tbl' },
+      h('tr', null, h('th', null, '版本时间'), h('th', null, '操作人'), h('th', null, '操作'), h('th', null)),
+      ...hs.map((x) => {
+        const row = h('tr', null, h('td', { class: 'mono', title: `#${x.nid}` }, fmtTime(x.modified)), h('td', null, x.srcUser || '未知'), h('td', null, OP_CN[x.opType] ?? x.opType),
+          h('td', { class: 'acts' }, barBtn('diff', '对比', () => show(x, row)), !this.conn.readOnly ? barBtn('history', '回滚到此版本', () => this.rollback(x)) : null));
+        return row;
+      }));
+    clear(body, hs.length ? tbl : h('div', { class: 'rk-empty' }, h('b', null, '没有历史记录')), view);
   }
 
   private async rollback(x: NHistory) {
@@ -353,10 +403,12 @@ export class NacosTab {
     const c = this.cur!;
     try {
       const ls = await call<{ ip: string; md5: string }[]>('ncListeners', this.sid, this.ns, c.group, c.dataId);
-      clear(body, h('div', { class: 'card', style: { overflow: 'auto', margin: '12px' } }, h('table', null,
-        h('tr', null, h('th', null, '客户端'), h('th', null, '持有的版本'), h('th', null, '')),
-        ...ls.map((l) => h('tr', null, h('td', { class: 'mono' }, l.ip), h('td', { class: 'mono d' }, l.md5), h('td', { class: l.md5 === c.md5 ? 'g' : 'y' }, l.md5 === c.md5 ? '已是最新' : '还是旧版本'))),
-        !ls.length ? h('tr', null, h('td', { class: 'd', colspan: '3' }, '没有客户端在监听这个配置')) : null)));
+      // Design: 客户端 IP / MD5 / 状态 (已是最新 green, 未拉到最新 warning).
+      clear(body, ls.length ? h('table', { class: 'tbl' },
+        h('tr', null, h('th', null, '客户端 IP'), h('th', null, 'MD5'), h('th', null, '状态')),
+        ...ls.map((l) => h('tr', null, h('td', { class: 'mono' }, l.ip), h('td', { class: 'mono' }, l.md5),
+          h('td', null, l.md5 === c.md5 ? h('span', { class: 'ok-t' }, '已是最新') : h('span', { class: 'exp-warn' }, icon('alert'), ' 未拉到最新')))))
+        : h('div', { class: 'rk-empty' }, h('b', null, '没有客户端在监听这个配置'), h('span', { class: 'd' }, '应用启动并订阅后会出现在这里')));
     } catch (e: any) {
       clear(body, h('div', { class: 'r', style: { padding: '12px' } }, e.message));
     }
@@ -441,25 +493,25 @@ export class NacosTab {
     const s = this.curService;
     if (!s) {
       const bad = this.services.filter((x) => x.healthy < x.instances || x.instances === 0);
-      return clear(this.main, h('div', { class: 'kf-empty' },
+      return clear(this.main, h('div', { class: 'rk-empty' },
         h('div', { class: 'd' }, `共 ${this.services.length} 个服务`),
         bad.length ? h('div', { class: 'y', style: { marginTop: '8px' } }, `有不健康实例或无实例的服务：${bad.map((b) => b.name).join('、')}`) : h('div', { class: 'g', style: { marginTop: '8px' } }, '所有服务实例都健康')));
     }
-    const body = h('div', { class: 'nc-body', style: { padding: '12px', overflow: 'auto' } }, h('div', { class: 'd' }, '加载中…'));
-    clear(this.main, h('div', { class: 'nc-eh' }, h('span', { class: 'k mono' }, s.name), h('span', { class: 'd' }, `${this.nsName()} / ${s.group}`),
-      h('span', { class: `pill ${s.healthy < s.instances ? 'p-w' : 'p-ok'}` }, `${s.healthy}/${s.instances} 健康`),
-      h('span', { style: { marginLeft: 'auto' }, class: 'btn', onclick: () => this.renderService() }, '⟳ 刷新')), body);
+    const body = h('div', { class: 'kf-body nc-body' }, h('div', { class: 'd', style: { padding: '12px' } }, '加载中…'));
+    clear(this.main, h('div', { class: 'dh' }, h('span', { class: 'k mono' }, s.name),
+      h('span', { class: 'meta' }, h('span', null, 'Group ', h('b', null, s.group)), h('span', null, '健康 ', h('b', { class: s.healthy < s.instances ? 'exp-warn' : '' }, `${s.healthy}/${s.instances}`))),
+      h('span', { class: 'r' }, barIcon('refresh', '刷新', () => this.renderService()))), h('span'), body);
     try {
       const ins = await call<NInstance[]>('ncInstances', this.sid, this.ns, s.group, s.name);
-      clear(body, h('div', { class: 'card', style: { overflow: 'auto' } }, h('table', null,
-        h('tr', null, h('th', null, '实例'), h('th', null, '健康'), h('th', null, '上线'), h('th', null, '权重'), h('th', null, '集群'), h('th', null, '元数据'), h('th', null, '')),
+      clear(body, h('table', { class: 'tbl' },
+        h('tr', null, h('th', null, '实例'), h('th', null, '健康'), h('th', null, '上线'), h('th', { class: 'num' }, '权重'), h('th', null, '集群'), h('th', null, '元数据'), h('th', null)),
         ...ins.map((i) => h('tr', null,
-          h('td', { class: 'mono' }, `${i.ip}:${i.port}`), h('td', { class: i.healthy ? 'g' : 'r' }, i.healthy ? '健康' : '不健康'),
-          h('td', { class: i.enabled ? '' : 'y' }, i.enabled ? '在线' : '已下线'), h('td', null, String(i.weight)), h('td', null, i.cluster),
-          h('td', { class: 'd mono', style: { maxWidth: '320px', overflow: 'hidden', textOverflow: 'ellipsis' }, title: JSON.stringify(i.metadata) }, Object.entries(i.metadata).map(([k, v]) => `${k}=${v}`).join(' ')),
-          h('td', null, this.conn.readOnly ? null : h('span', { class: `btn ${i.enabled ? 'dan' : ''}`, style: { cursor: 'pointer' }, onclick: () => this.toggleInstance(s, i) }, i.enabled ? '下线' : '上线')))),
-        !ins.length ? h('tr', null, h('td', { class: 'd', colspan: '7' }, '没有实例')) : null)),
-        h('div', { class: 'd', style: { fontSize: '12px', marginTop: '8px' } }, '下线只是让调用方不再路由到这个实例，进程不会停止；排查完点「上线」恢复'));
+          h('td', { class: 'mono' }, `${i.ip}:${i.port}`), h('td', null, i.healthy ? h('span', { class: 'ok-t' }, '健康') : h('span', { class: 'exp-bad' }, '不健康')),
+          h('td', null, i.enabled ? '在线' : h('span', { class: 'exp-warn' }, '已下线')), h('td', { class: 'num' }, String(i.weight)), h('td', null, i.cluster),
+          h('td', { class: 'mono d', style: { maxWidth: '320px', overflow: 'hidden', textOverflow: 'ellipsis' }, title: JSON.stringify(i.metadata) }, Object.entries(i.metadata).map(([k, v]) => `${k}=${v}`).join(' ')),
+          h('td', { class: 'acts' }, this.conn.readOnly ? null : barBtn(i.enabled ? 'ban' : 'check', i.enabled ? '下线' : '上线', () => this.toggleInstance(s, i), i.enabled ? 'dan' : '')))),
+        !ins.length ? h('tr', null, h('td', { class: 'd', colspan: '7' }, '没有实例')) : null),
+        h('div', { class: 'd', style: { fontSize: '12px', padding: '8px 16px' } }, '下线只是让调用方不再路由到这个实例，进程不会停止；排查完点「上线」恢复'));
     } catch (e: any) {
       clear(body, h('div', { class: 'r' }, e.message));
     }
