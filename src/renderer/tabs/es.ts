@@ -312,12 +312,15 @@ export class EsTab {
       h('button', { type: 'button', 'aria-pressed': String(this.view === 'json'), onclick: (e: any) => this.setView('json', e.currentTarget) }, 'JSON'));
     // Design (2026-11-30): 「查询」 panel — title, 执行 + Ctrl+Enter on the right; request on the left,
     // result on the right. Method / path sit above the body; 示例 / 字段 / 历史 / 格式化 are small buttons.
+    const reqRes = h('div', { class: 'es-split' });
     clear(this.q,
       h('div', { class: 'oh' }, icon('code-x'), h('span', null, '查询'), fieldBtn, egBtn, histBtn, fmt,
         h('span', { class: 'grow' }), barBtn('play', '执行', () => this.run(), 'pri'), h('span', { class: 'kbd' }, 'Ctrl+Enter')),
-      h('div', { class: 'es-split' },
-        h('div', { class: 'es-reqcol' }, h('div', { class: 'es-qbar' }, this.method, this.path), edWrap),
-        h('div', { class: 'es-rescol' }, h('div', { class: 'es-rh' }, viewSeg, h('span', { class: 'grow' }), this.resMeta, barBtn('download', '导出 CSV', () => this.exportCsv(), 'ghost')), this.result)));
+      reqRes);
+    // Request | result divider is draggable (user request 2026-11-30); width remembered, double-click resets.
+    const reqCol = h('div', { class: 'es-reqcol' }, h('div', { class: 'es-qbar' }, this.method, this.path), edWrap);
+    const resCol = h('div', { class: 'es-rescol' }, h('div', { class: 'es-rh' }, viewSeg, h('span', { class: 'grow' }), this.resMeta, barBtn('download', '导出 CSV', () => this.exportCsv(), 'ghost')), this.result);
+    split(reqRes, reqCol, resCol, { axis: 'x', key: 'es.reqres', sized: 'a', def: () => Math.round(reqRes.clientWidth / 2), min: 220, max: () => Math.max(260, reqRes.clientWidth - 220) });
     this.fieldPicker = new EsFieldPicker(edWrap, this.editor, () => this.fields);
     clear(this.result, h('pre', { class: 'es-json d' }, `// 结果显示在这里\n// ${this.conn.readOnly ? '只读连接：只放行 GET 和 _search / _count / _sql 等查询请求' : '删除索引、_delete_by_query、关闭索引、修改集群设置时，需要输入连接名确认'}`));
   }

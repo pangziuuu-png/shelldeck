@@ -67,7 +67,16 @@ export class SqlTab {
   /** The database the list shows; queries run against it (USE / search_path) when it isn't the default. */
   private curDb?: string;
   /** The single query editor (design: no inner tabs) and its entry points. */
-  private q!: { editor: HTMLTextAreaElement; exec: (sql: string) => Promise<void>; set: (sql: string, run?: boolean) => void };
+  private q!: { editor: HTMLTextAreaElement; exec: (sql: string) => Promise<void>; set: (sql: string, run?: boolean) => void; stat: HTMLElement; paint: () => void };
+  /**
+   * Several queries (user request 2026-11-30, 「新增查询」). One editor and one lower area are shared;
+   * each query keeps its own SQL, result node, open table and stat line, swapped in on switch.
+   * The strip of query tabs only shows when there are two or more.
+   */
+  private queries: { id: number; sql: string; results: HTMLElement; tableView?: TableView; selTable?: string; stat: string }[] = [];
+  private curQ = 0;
+  private qSeq = 0;
+  private qTabs = h('div', { class: 'subtabs sq-qtabs', role: 'tablist', 'aria-label': '查询' });
   private status = h('span', { class: 'cb-srv' }, '连接中…');
   private dbs: DbNode[] = [];
   private objs = new Map<string, ObjNode[]>();
@@ -75,7 +84,8 @@ export class SqlTab {
   private filter = '';
   /** Lower half: query results, or the open table's grid. */
   private lower = h('div', { class: 'sq-lower' });
-  private results = h('div', { class: 'results' });
+  /** Result node of the current query (each query has its own; see `queries`). */
+  private results: HTMLElement = h('div', { class: 'results' });
   private tableView?: TableView;
   private treeErr?: string;
   onTitle?: (s: 'ok' | 'off' | 'warn') => void;
@@ -337,7 +347,6 @@ export class SqlTab {
 
   private newQuery(initial = '') {
     const isPg = this.conn.type === 'pg';
-    const results = this.results;
     const stat = h('span', { class: 'd' });
     let running = false;
     const editor = h('textarea', { class: 'in sq-ed', spellcheck: 'false',
@@ -352,15 +361,21 @@ export class SqlTab {
       if (running || !sql) return;
       running = true;
       const t0 = Date.now();
+      // Results go to the query that started the run, even if the user switches queries meanwhile.
+      const results = this.results;
+      const qid = this.queries[this.curQ]?.id;
       clear(results, h('div', { class: 'd', style: { padding: '14px' } }, '执行中…'));
       this.showBelow(null);
       this.selTable = undefined;
       this.drawTree();
+      this.drawQTabs();
       try {
         const sets = await guarded(this.conn.name, sql, (confirm) => call<ResultSet[]>('sqlRun', this.sid, sql, confirm));
         if (!sets) return void clear(results, h('div', { class: 'd', style: { padding: '14px' } }, '已取消'));
         clear(results, sets.map((rs) => this.renderSet(rs)));
-        stat.textContent = `${sets.length} 条语句 · ${Date.now() - t0}ms`;
+        const st = `${sets.length} 条语句 · ${Date.now() - t0}ms`;
+        if (this.queries[this.curQ]?.id === qid) stat.textContent = st;
+        else { const q = this.queries.find((x) => x.id === qid); if (q) q.stat = st; }
         if (sets.some((s) => !s.columns.length) && /^\s*(CREATE|DROP|ALTER|RENAME)\b/im.test(sql)) this.reload();
       } catch (e: any) {
         clear(results, h('div', { class: 'res bad', style: { margin: '12px' } }, icon(e instanceof ApiError && e.guard?.readOnly ? 'ban' : 'x'), ' ', e.message));
@@ -417,16 +432,93 @@ export class SqlTab {
       h('span', { class: 'grow' }),
       stat,
       this.conn.readOnly ? h('span', { class: 'hint' }, '只读连接会自动拦截写 SQL') : null);
-    const top = h('div', { class: 'sq-edbox' }, toolbar, h('div', { class: 'editor' }, gut, editor));
+    toolbar.insertBefore(barBtn('plus', '新增查询', () => this.addQuery(), 'ghost'), toolbar.querySelector('.grow'));
+    const top = h('div', { class: 'sq-edbox' }, this.qTabs, toolbar, h('div', { class: 'editor' }, gut, editor));
     const el = h('div', { class: 'sq-sub' });
     // Default: editor one third, results two thirds.
     split(el, top, this.lower, { axis: 'y', key: 'sql.editor2', sized: 'a', def: () => Math.round(el.clientHeight / 3), min: 90, max: () => Math.max(120, el.clientHeight - 80) });
     this.body.appendChild(el);
-    this.lower.appendChild(results);
-    this.q = { editor, exec, set: setSql };
+    this.q = { editor, exec, set: setSql, stat, paint: paintGut };
+    this.queries = [{ id: ++this.qSeq, sql: initial, results: this.results, stat: '' }];
+    this.curQ = 0;
+    this.lower.appendChild(this.results);
     editor.value = initial;
     paintGut();
+    this.drawQTabs();
     if (initial && /^SELECT\b/i.test(initial.trim())) exec(initial.trim());
+  }
+
+  /** Save the visible editor / lower area into the current query slot. */
+  private stashQuery() {
+    const cur = this.queries[this.curQ];
+    if (!cur) return;
+    cur.sql = this.q.editor.value;
+    cur.results = this.results;
+    cur.tableView = this.tableView;
+    cur.selTable = this.selTable;
+    cur.stat = this.q.stat.textContent ?? '';
+  }
+
+  /** Show query i: its SQL in the editor, its results or table below. Nothing is disposed. */
+  private showQuery(i: number) {
+    this.curQ = i;
+    const t = this.queries[i];
+    this.q.editor.value = t.sql;
+    this.q.paint();
+    this.q.stat.textContent = t.stat;
+    this.results = t.results;
+    this.tableView = t.tableView;
+    this.selTable = t.selTable;
+    clear(this.lower);
+    this.lower.appendChild(t.tableView?.el ?? t.results);
+    this.drawTree();
+    this.drawQTabs();
+    this.q.editor.focus();
+  }
+
+  private switchQuery(i: number) {
+    if (i === this.curQ || !this.queries[i]) return;
+    this.stashQuery();
+    this.showQuery(i);
+  }
+
+  /** 新增查询: a fresh, empty query next to the others; the session (and its USE) is shared. */
+  private addQuery() {
+    this.stashQuery();
+    this.queries.push({ id: ++this.qSeq, sql: '', results: h('div', { class: 'results' }), stat: '' });
+    this.tableView = undefined;
+    this.showQuery(this.queries.length - 1);
+  }
+
+  private async closeQuery(i: number) {
+    if (this.queries.length <= 1) return;
+    if (i === this.curQ) this.stashQuery();
+    const t = this.queries[i];
+    if (t.tableView && !(await t.tableView.confirmDiscard())) return;
+    if (t.sql.trim() && !(await modal('关闭查询？', h('div', null, '编辑器里的 SQL 会丢失（执行过的语句在「历史」里还能找到）。'), [{ label: '取消' }, { label: '关闭', kind: 'dan', value: true }], 400))) return;
+    t.tableView?.dispose();
+    const wasCur = i === this.curQ;
+    this.queries.splice(i, 1);
+    if (wasCur) {
+      // Show the neighbour that took its place (or the new last one).
+      this.tableView = undefined;
+      this.showQuery(Math.min(i, this.queries.length - 1));
+    } else {
+      if (i < this.curQ) this.curQ--;
+      this.drawQTabs();
+    }
+  }
+
+  /** Tab strip above the query bar; hidden while there is a single query (as the design shows). */
+  private drawQTabs() {
+    this.qTabs.hidden = this.queries.length < 2;
+    clear(this.qTabs, ...this.queries.map((t, i) => {
+      const name = t.selTable ?? `查询 ${t.id}`;
+      return h('button', { type: 'button', role: 'tab', class: 'sq-qt', 'aria-selected': String(i === this.curQ), title: name,
+        onclick: () => this.switchQuery(i), onauxclick: (e: MouseEvent) => { if (e.button === 1) this.closeQuery(i); } },
+        icon(t.selTable ? 'table' : 'terminal'), h('span', { class: 'nm' }, name),
+        h('span', { class: 'x', title: '关闭查询', onclick: (e: Event) => { e.stopPropagation(); this.closeQuery(i); } }, icon('x')));
+    }), h('button', { type: 'button', class: 'sq-qt add', title: '新增查询', onclick: () => this.addQuery() }, icon('plus')));
   }
 
   private renderSet(rs: ResultSet) {
@@ -471,6 +563,7 @@ export class SqlTab {
     const tv = new TableView(this, db, table, view);
     this.showBelow(tv.el);
     this.tableView = tv;
+    this.drawQTabs();
   }
 
   /** Used by TableView. */

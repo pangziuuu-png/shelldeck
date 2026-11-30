@@ -120,7 +120,9 @@
 .es-pane .es-q > .oh .grow { flex: 1 1 auto; }
 .es-pane .es-q > .oh .btn.sm { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; font-size: 11.5px; }
 .es-pane .es-q > .oh .btn.sm > svg { inline-size: 12px; block-size: 12px; }
-.es-pane .es-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; background: var(--line); min-height: 0; }
+.es-pane .es-split { min-height: 0; min-width: 0; background: var(--bg-term); }
+.es-pane .es-split > .sd-split { background: var(--line); flex: 0 0 4px; cursor: col-resize; }
+.es-pane .es-split > .sd-split:hover, .es-pane .es-split > .sd-split.on { background: var(--accent); }
 .es-pane .es-reqcol, .es-pane .es-rescol { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; background: var(--bg-term); }
 .es-pane .es-qbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line-2); background: var(--bg-term); }
 .es-pane .es-qbar .es-meth { flex: 0 0 84px; height: 26px; }
@@ -170,6 +172,18 @@
 .conn .dh > .k { min-width: 90px; }
 .conn .kf-main { container-type: inline-size; }
 
+/* SQL: query tabs above the query bar, shown only with two or more queries. */
+.sql-pane2 .sq-qtabs { gap: 0; padding: 0 6px; background: var(--bg-1); }
+.sql-pane2 .sq-qtabs[hidden] { display: none; }
+.sql-pane2 .sq-qt { display: inline-flex !important; align-items: center; gap: 6px; height: 30px !important; padding: 0 10px !important; max-width: 200px; border-right: 1px solid var(--line-2) !important; font-size: 12px !important; }
+.sql-pane2 .sq-qt > svg { inline-size: 13px; block-size: 13px; color: var(--text-3); flex: none; }
+.sql-pane2 .sq-qt[aria-selected="true"] > svg { color: var(--accent); }
+.sql-pane2 .sq-qt .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sql-pane2 .sq-qt .x { display: inline-flex; color: var(--text-3); border-radius: 3px; }
+.sql-pane2 .sq-qt .x:hover { color: var(--red); background: var(--hover-btn); }
+.sql-pane2 .sq-qt .x > svg { inline-size: 10px; block-size: 10px; }
+.sql-pane2 .sq-qt.add { border-right: 0 !important; color: var(--text-3); }
+
 /* Nacos (2026-11-30 design): namespace picker + new config in the header, config list left, editor right. */
 .nacos-pane.conn { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
 .nacos-pane.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
@@ -197,3 +211,8 @@
 .nacos-pane .nc-diff { flex: 1 1 0; min-height: 0; }
 .nacos-pane .nc-ef select.in { height: 26px; padding: 0 6px; line-height: 24px; font-size: 12px; }
 .conn .ctool select.in { padding-top: 0; padding-bottom: 0; line-height: 24px; }
+.sql-pane2 .sq-qtabs { border-bottom: 1px solid var(--line); }
+.sql-pane2 .sq-qt { position: relative; gap: 7px !important; background: transparent !important; border: 0 !important; border-right: 1px solid var(--line-2) !important; border-radius: 0 !important; color: var(--text-2) !important; }
+.sql-pane2 .sq-qt[aria-selected="true"] { color: var(--text-hi) !important; font-weight: 600; }
+.sql-pane2 .sq-qt[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+.sql-pane2 .sq-qt .x { margin-left: 2px; padding: 2px; }
