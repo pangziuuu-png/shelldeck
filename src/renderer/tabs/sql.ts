@@ -3,6 +3,8 @@ import { S, Conn } from '../state';
 import { pickCommand } from '../commandPicker';
 import { split } from '../splitter';
 import { designTable } from '../tableDesigner';
+import { icon, type IconName } from '../icons';
+import { connBar, barIcon, barBtn, roBar } from '../connBar';
 
 interface ResultSet { sql: string; columns: string[]; rows: unknown[][]; affected?: number; ms: number; truncated: boolean }
 interface DbNode { name: string; system: boolean; tables: number; size?: number }
@@ -17,7 +19,10 @@ function csvCell(v: unknown) {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 const wan = (n?: number) => (n === undefined ? '' : n >= 1e8 ? `${(n / 1e8).toFixed(1)} 亿` : n >= 1e4 ? `${Math.round(n / 1e4)} 万` : n.toLocaleString('en-US'));
-const KIND_ICON: Record<string, string> = { table: '▦', view: '👁', function: 'ƒ', procedure: 'ƒ' };
+const KIND_ICON: Record<string, IconName> = { table: 'table', view: 'eye', function: 'fn', procedure: 'fn' };
+/** Tree twisty: line chevron, or an empty slot of the same width. */
+const twisty = (open?: boolean) => h('span', { class: 'tw' }, open === undefined ? null : icon(open ? 'chev-d' : 'chev'));
+const ic = (n: IconName) => h('span', { class: 'ti' }, icon(n));
 
 function downloadCsv(name: string, cols: string[], rows: unknown[][]) {
   // BOM so Excel opens UTF-8 Chinese correctly.
@@ -28,7 +33,7 @@ function downloadCsv(name: string, cols: string[], rows: unknown[][]) {
 }
 
 /** One inner tab: either a SQL query editor or a table view. */
-interface Sub { id: string; title: string; icon: string; el: HTMLElement; focus?: () => void; dispose?: () => void; confirmClose?: () => Promise<boolean> }
+interface Sub { id: string; title: string; icon: IconName; el: HTMLElement; focus?: () => void; dispose?: () => void; confirmClose?: () => Promise<boolean> }
 
 export class SqlTab {
   el: HTMLElement;
@@ -37,7 +42,7 @@ export class SqlTab {
   private treeBox: HTMLElement;
   private bar = h('div', { class: 'sq-tabs' });
   private body = h('div', { class: 'sq-body' });
-  private status = h('div', { class: 'kf-status' });
+  private status = h('span', { class: 'cb-srv' }, '连接中…');
   private dbs: DbNode[] = [];
   private objs = new Map<string, ObjNode[]>();
   private cols = new Map<string, ColInfo[]>();
@@ -52,17 +57,20 @@ export class SqlTab {
   onTitle?: (s: 'ok' | 'off' | 'warn') => void;
 
   constructor(readonly conn: Conn) {
-    const filter = h('input', { class: 'in', placeholder: '⌕ 搜索表、视图、列…', oninput: (e: any) => { this.filter = e.target.value.trim().toLowerCase(); this.drawTree(); } });
+    const filter = h('input', { class: 'in', placeholder: '搜索表、视图、列…', oninput: (e: any) => { this.filter = e.target.value.trim().toLowerCase(); this.drawTree(); } });
     const kindBtn = (k: string, label: string) => h('span', { class: `sq-k on`, onclick: (e: any) => { this.kinds.has(k) ? this.kinds.delete(k) : this.kinds.add(k); e.target.classList.toggle('on'); this.drawTree(); } }, label);
     this.treeBox = h('div', { class: 'sq-left' },
-      h('div', { class: 'sq-lt' }, filter, h('button', { class: 'icon-btn', title: '刷新', onclick: () => this.reload() }, '⟳')),
+      h('div', { class: 'sq-lt' }, filter),
       h('div', { class: 'sq-kinds' }, kindBtn('table', '表'), kindBtn('view', '视图'), kindBtn('function', '函数'), kindBtn('procedure', '过程'),
         h('label', { class: 'sq-sys' }, h('input', { type: 'checkbox', onchange: (e: any) => { this.showSys = e.target.checked; this.drawTree(); } }), '系统库')),
       this.tree);
     const right = h('div', { class: 'sq-right' }, this.bar, this.body);
     const row = h('div', { class: 'sq-main' });
     split(row, this.treeBox, right, { axis: 'x', key: 'sql.tree', sized: 'a', def: 270, min: 160, max: () => Math.max(200, row.clientWidth - 360) });
-    this.el = h('div', { class: 'pane sql-pane2' }, row, this.status);
+    // Header strip (2026-11-30 redesign): connection facts on the left, server version and
+    // 刷新库表 on the right. It replaces the bottom status bar.
+    const bar = connBar(conn, [this.status, barIcon('refresh', '刷新库表', () => this.reload())]);
+    this.el = h('div', { class: 'pane sql-pane2 conn' }, bar, roBar(conn), row);
     clear(this.tree, h('div', { class: 'd', style: { padding: '10px' } }, '连接中…'));
     this.newQuery();
     this.connect();
@@ -82,10 +90,9 @@ export class SqlTab {
       const r = await call<{ sid: string; info: string; hops: string[] }>('openSession', this.conn.id);
       this.sid = r.sid;
       this.onTitle?.('ok');
-      clear(this.status, h('span', { class: 'g' }, '● 已连接'), h('span', null, r.info), r.hops.length ? h('span', null, `经 ${r.hops.join(' → ')}`) : null,
-        this.conn.tls?.enabled ? h('span', null, `TLS · ${this.conn.tls.verify}`) : null,
-        this.conn.readOnly ? h('span', { class: 'y' }, '只读') : null,
-        h('span', { style: { marginLeft: 'auto' }, class: 'd' }, '拖动分隔线调整大小，双击恢复'));
+      // Jump hosts, TLS and read-only are tags in the header strip already; show the server version.
+      clear(this.status, r.info);
+      this.status.title = [r.info, r.hops.length ? `经 ${r.hops.join(' → ')}` : '', this.conn.tls?.enabled ? `TLS · ${this.conn.tls.verify}` : ''].filter(Boolean).join(' · ');
       await this.reload();
     } catch (e: any) {
       this.onTitle?.('warn');
@@ -145,7 +152,7 @@ export class SqlTab {
       if (f && this.objs.has(db.name) && !shown.length && !db.name.toLowerCase().includes(f)) continue;
       const isOpen = this.open.has(dk) || (!!f && shown.length > 0);
       rows.push(h('div', { class: `n ${db.system ? 'd' : ''}`, onclick: () => this.toggle(dk, () => this.loadObjs(db.name)), oncontextmenu: (e: MouseEvent) => this.dbMenu(e, db.name) },
-        h('span', { class: 'tw' }, isOpen ? '▾' : '▸'), h('span', null, this.conn.type === 'pg' ? '🗂' : '🛢'), h('span', { class: 'nm' }, db.name),
+        twisty(isOpen), ic('db'), h('span', { class: 'nm' }, db.name),
         h('small', null, db.system ? '系统' : `${db.tables} 张表${db.size ? ' · ' + fmtBytes(db.size) : ''}`)));
       if (!isOpen) continue;
       if (!this.objs.has(db.name)) { rows.push(h('div', { class: 'n l1 d' }, '加载中…')); continue; }
@@ -159,7 +166,7 @@ export class SqlTab {
         const key = `g:${db.name}:${gk}`;
         const gOpen = !this.open.has(`closed:${key}`);
         rows.push(h('div', { class: 'n l1', onclick: () => { this.open.has(`closed:${key}`) ? this.open.delete(`closed:${key}`) : this.open.add(`closed:${key}`); this.drawTree(); } },
-          h('span', { class: 'tw' }, gOpen ? '▾' : '▸'), h('span', { class: 'nm' }, label), h('small', null, String(list.length))));
+          twisty(gOpen), h('span', { class: 'nm' }, label), h('small', null, String(list.length))));
         if (!gOpen) continue;
         for (const o of list.slice(0, 2000)) {
           const tk = `t:${db.name}.${o.name}`;
@@ -169,11 +176,11 @@ export class SqlTab {
             onclick: () => canOpen && this.toggle(tk, async () => { if (!this.cols.has(`${db.name}.${o.name}`)) this.cols.set(`${db.name}.${o.name}`, await call<ColInfo[]>('sqlColumns', this.sid, db.name, o.name).catch(() => [])); }),
             ondblclick: () => canOpen && this.openTable(db.name, o.name),
             oncontextmenu: (e: MouseEvent) => canOpen && this.tableMenu(e, db.name, o.name) },
-          h('span', { class: 'tw' }, canOpen ? (tOpen ? '▾' : '▸') : ''), h('span', null, KIND_ICON[o.kind]), h('span', { class: 'nm' }, o.name),
+          twisty(canOpen ? tOpen : undefined), ic(KIND_ICON[o.kind] ?? 'table'), h('span', { class: 'nm' }, o.name),
           o.rows !== undefined ? h('small', null, wan(o.rows)) : null));
           if (tOpen) for (const c of this.cols.get(`${db.name}.${o.name}`) ?? []) {
             rows.push(h('div', { class: 'n l3 d', title: c.comment || undefined, ondblclick: () => this.insertText(c.name) },
-              c.key ? h('span', { class: 'pk' }, '🔑') : h('span', { class: 'tw' }), h('span', { class: 'nm' }, `${c.name}`), h('small', null, c.type)));
+              c.key ? h('span', { class: 'pk', title: '主键' }, icon('key')) : twisty(), h('span', { class: 'nm' }, `${c.name}`), h('small', null, c.type)));
           }
         }
         if (list.length > 2000) rows.push(h('div', { class: 'n l2 d' }, `… 还有 ${list.length - 2000} 个，用搜索缩小范围`));
@@ -333,8 +340,8 @@ export class SqlTab {
   private drawBar() {
     clear(this.bar, ...this.subs.map((s) => h('span', { class: `sq-t ${s.id === this.cur ? 'on' : ''}`, title: s.title, onclick: () => this.show(s.id),
       onauxclick: (e: MouseEvent) => { if (e.button === 1) this.closeSub(s.id); } },
-    h('span', null, s.icon), h('span', { class: 'nm' }, s.title), h('span', { class: 'x', onclick: (e: Event) => { e.stopPropagation(); this.closeSub(s.id); } }, '✕'))),
-    h('span', { class: 'sq-t add', onclick: () => this.newQuery() }, '＋ 新查询'));
+    ic(s.icon), h('span', { class: 'nm' }, s.title), h('span', { class: 'x', title: '关闭', onclick: (e: Event) => { e.stopPropagation(); this.closeSub(s.id); } }, icon('x')))),
+    h('span', { class: 'sq-t add', onclick: () => this.newQuery() }, icon('plus'), '新查询'));
   }
 
   private newQuery(initial = '') {
@@ -364,7 +371,7 @@ export class SqlTab {
         stat.textContent = `${sets.length} 条语句 · ${Date.now() - t0}ms`;
         if (sets.some((s) => !s.columns.length) && /^\s*(CREATE|DROP|ALTER|RENAME)\b/im.test(sql)) this.reload();
       } catch (e: any) {
-        clear(results, h('div', { class: 'res bad', style: { margin: '12px' } }, e instanceof ApiError && e.guard?.readOnly ? '⛔ ' : '✗ ', e.message));
+        clear(results, h('div', { class: 'res bad', style: { margin: '12px' } }, icon(e instanceof ApiError && e.guard?.readOnly ? 'ban' : 'x'), ' ', e.message));
       } finally {
         running = false;
       }
@@ -373,32 +380,35 @@ export class SqlTab {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); exec(currentSql()); }
       if (e.key === 'Tab') { e.preventDefault(); editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end'); }
     };
+    // Query bar above the editor (2026-11-30 redesign).
     const toolbar = h('div', { class: 'sqlbar' },
-      h('button', { class: 'btn pri', onclick: () => exec(currentSql()) }, '▶ 执行', h('span', { class: 'kb' }, 'Ctrl+Enter')),
-      h('button', { class: 'btn', onclick: () => { const s = currentSql().replace(/;\s*$/, ''); if (s) exec(`EXPLAIN ${s}`); } }, '执行计划'),
-      h('button', { class: 'btn', onclick: async () => { const c = await pickCommand(['sql']); if (c) { editor.setRangeText(c, editor.selectionStart, editor.selectionEnd, 'end'); editor.focus(); } } }, '⌘ 命令库'),
-      h('button', { class: 'btn', onclick: () => this.showHistory(editor) }, '⏱ 历史'),
-      this.conn.readOnly ? h('span', { class: 'chip ro' }, '只读') : null,
-      h('span', { style: { marginLeft: 'auto' } }, stat));
-    const top = h('div', { class: 'sq-edbox' }, editor, toolbar);
+      barBtn('play', '执行', () => exec(currentSql()), 'pri'),
+      h('span', { class: 'kbd' }, 'Ctrl+Enter'),
+      barBtn('radar', '执行计划', () => { const s = currentSql().replace(/;\s*$/, ''); if (s) exec(`EXPLAIN ${s}`); }, 'ghost'),
+      barBtn('cmdlist', '命令库', async () => { const c = await pickCommand(['sql']); if (c) { editor.setRangeText(c, editor.selectionStart, editor.selectionEnd, 'end'); editor.focus(); } }, 'ghost'),
+      barBtn('history', '历史', () => this.showHistory(editor), 'ghost'),
+      h('span', { class: 'grow' }),
+      stat,
+      this.conn.readOnly ? h('span', { class: 'hint' }, '只读连接会自动拦截写 SQL') : null);
+    const top = h('div', { class: 'sq-edbox' }, toolbar, editor);
     const el = h('div', { class: 'sq-sub' });
     // Default: editor one third, results two thirds.
     split(el, top, results, { axis: 'y', key: 'sql.editor2', sized: 'a', def: () => Math.round(el.clientHeight / 3), min: 90, max: () => Math.max(120, el.clientHeight - 80) });
-    this.add({ id, title: `查询 ${n}`, icon: '⌨', el, focus: () => editor.focus(),
+    this.add({ id, title: `查询 ${n}`, icon: 'terminal', el, focus: () => editor.focus(),
       confirmClose: async () => !editor.value.trim() || !!(await modal('关闭查询？', h('div', null, '编辑器里的 SQL 会丢失（历史记录里还能找到执行过的语句）。'), [{ label: '取消' }, { label: '关闭', kind: 'dan', value: true }], 400)) });
     if (initial && /^SELECT\b/i.test(initial.trim())) exec(initial.trim());
   }
 
   private renderSet(rs: ResultSet) {
     if (!rs.columns.length) {
-      return h('div', { class: 'rs' }, h('div', { class: 'rh' }, h('span', { class: 'g' }, `✓ 影响 ${rs.affected ?? 0} 行`), h('span', null, `${rs.ms}ms`), h('span', { class: 'mono' }, rs.sql.slice(0, 120))));
+      return h('div', { class: 'rs' }, h('div', { class: 'rh' }, h('span', { class: 'g' }, icon('check'), ` 影响 ${rs.affected ?? 0} 行`), h('span', null, `${rs.ms}ms`), h('span', { class: 'mono' }, rs.sql.slice(0, 120))));
     }
     return h('div', { class: 'rs' },
       h('div', { class: 'rh' },
-        h('span', null, `${rs.rows.length} 行${rs.truncated ? '（已截断，仅显示前 2000 行）' : ''}`),
-        h('span', null, `${rs.ms}ms`),
+        h('span', null, h('b', { class: 'pg' }, String(rs.rows.length)), ` 行${rs.truncated ? '（已截断，仅显示前 2000 行）' : ''}`),
+        h('span', { class: 'pg' }, `${rs.ms} ms`),
         h('span', { class: 'mono', style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: '1' } }, rs.sql),
-        h('button', { class: 'icon-btn', onclick: () => downloadCsv(this.conn.name, rs.columns, rs.rows) }, '导出 CSV')),
+        barBtn('download', '导出 CSV', () => downloadCsv(this.conn.name, rs.columns, rs.rows))),
       h('table', null,
         h('tr', null, h('th', { style: { width: '44px' } }, '#'), rs.columns.map((c) => h('th', null, c))),
         rs.rows.map((r, i) => h('tr', null, h('td', { class: 'd' }, i + 1), r.map((v) => (v === null ? h('td', { class: 'null' }, 'NULL') : h('td', { title: String(v) }, String(v))))))));
@@ -464,7 +474,7 @@ class TableView {
     this.el.append(this.head, this.filt, this.grid, this.foot, this.alt);
     // Only one of grid / alt is visible; otherwise both flex and split the height.
     this.alt.style.display = 'none';
-    tab.addSub({ id: `t:${db}.${table}`, title: table, icon: '▦', el: this.el, confirmClose: () => this.confirmDiscard() });
+    tab.addSub({ id: `t:${db}.${table}`, title: table, icon: 'table', el: this.el, confirmClose: () => this.confirmDiscard() });
     this.init();
   }
 
@@ -491,7 +501,7 @@ class TableView {
     clear(this.head, h('span', { class: 'nm mono' }, `${this.db}.${this.table}`),
       h('span', { class: 'd', style: { fontSize: '12px' } }, [this.obj?.kind === 'view' ? '视图' : '', this.obj?.rows !== undefined ? `约 ${wan(this.obj.rows)} 行` : '', this.obj?.size ? fmtBytes(this.obj.size) : '', pk.length ? `主键 ${pk.join(', ')}` : '无主键（只读）'].filter(Boolean).join(' · ')),
       h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '6px' } }, btn('data', '数据'), btn('struct', '结构'), btn('index', '索引'), btn('ddl', 'DDL'),
-        h('button', { class: 'btn', onclick: () => this.exportCsv() }, '⇩ 导出')));
+        barBtn('download', '导出', () => this.exportCsv())));
   }
 
   private async switchView(v: typeof this.view) {
@@ -509,7 +519,7 @@ class TableView {
       if (v === 'struct') {
         clear(this.alt, h('table', null, h('tr', null, ...['#', '列名', '类型', '可空', '默认值', '主键', '其他', '注释'].map((x) => h('th', null, x))),
           ...this.cols.map((c, i) => h('tr', null, h('td', { class: 'd' }, String(i + 1)), h('td', { class: 'mono' }, c.name), h('td', { class: 'mono' }, c.type), h('td', null, c.nullable ? '是' : '否'),
-            h('td', { class: c.default === null ? 'null' : 'mono' }, c.default ?? 'NULL'), h('td', null, c.key ? '🔑' : ''), h('td', { class: 'd' }, c.extra), h('td', null, c.comment)))));
+            h('td', { class: c.default === null ? 'null' : 'mono' }, c.default ?? 'NULL'), h('td', { class: 'pk' }, c.key ? icon('key') : ''), h('td', { class: 'd' }, c.extra), h('td', null, c.comment)))));
       } else if (v === 'index') {
         const idx = await call<IdxInfo[]>('sqlIndexes', this.sid, this.db, this.table);
         clear(this.alt, h('table', null, h('tr', null, ...['索引名', '列', '唯一', '类型'].map((x) => h('th', null, x))),
@@ -564,7 +574,7 @@ class TableView {
           return td;
         }));
     });
-    const addRows = this.added.map((vals, ai) => h('tr', { class: 'add' }, h('td', { class: 'g' }, '＋'),
+    const addRows = this.added.map((vals, ai) => h('tr', { class: 'add' }, h('td', { class: 'g' }, icon('plus')),
       ...p.columns.map((col) => {
         const has = col in vals;
         const td = h('td', { class: `${has ? 'ch' : 'd'}` }, has ? (vals[col] === null ? 'NULL' : String(vals[col])) : typeOf.get(col)?.default != null ? `默认 ${typeOf.get(col)!.default}` : typeOf.get(col)?.extra.includes('auto_increment') || typeOf.get(col)?.extra === 'identity' ? '自动' : '');
@@ -576,7 +586,7 @@ class TableView {
       h('tr', null, h('th', { 'data-col': '#', 'data-max': '70' }, '#'), ...p.columns.map((c) => {
         const ci = typeOf.get(c);
         return h('th', { 'data-col': c, title: ci ? `${ci.type}${ci.comment ? ' · ' + ci.comment : ''}` : undefined, onclick: () => this.sortBy(c) },
-          ci?.key ? h('span', { class: 'pk' }, '🔑') : null, c, ci ? h('small', null, ci.type.replace(/\(.*\)/, '')) : null,
+          ci?.key ? h('span', { class: 'pk', title: '主键' }, icon('key')) : null, c, ci ? h('small', null, ci.type.replace(/\(.*\)/, '')) : null,
           this.order.replace(/\s+/g, ' ').toLowerCase() === `${this.tab.quote(c)} desc`.toLowerCase() ? ' ↓' : this.order.toLowerCase() === this.tab.quote(c).toLowerCase() ? ' ↑' : '');
       })),
       ...rows, ...addRows,
@@ -599,17 +609,17 @@ class TableView {
     const sizeSel = h('select', { class: 'in', style: { width: '90px' }, onchange: async (e: any) => { if (!(await this.confirmDiscard())) { e.target.value = String(this.size); return; } this.size = Number(e.target.value); this.pageNo = 1; this.load(); } },
       ...[50, 200, 500, 1000].map((s) => h('option', { value: String(s), selected: s === this.size || undefined }, `${s} 行/页`))) as HTMLSelectElement;
     clear(this.foot,
-      h('button', { class: 'btn', disabled: p.page <= 1 || undefined, onclick: () => go(p.page - 1) }, '‹'),
-      h('span', null, `第 ${p.page}${pages ? ' / ' + pages : ''} 页`),
-      h('button', { class: 'btn', disabled: (pages ? p.page >= pages : p.rows.length < p.size) || undefined, onclick: () => go(p.page + 1) }, '›'),
+      h('button', { class: 'btn sm', title: '上一页', 'aria-label': '上一页', disabled: p.page <= 1 || undefined, onclick: () => go(p.page - 1) }, icon('chev-l')),
+      h('span', { class: 'pg' }, `${p.page}${pages ? ' / ' + pages : ''}`),
+      h('button', { class: 'btn sm', title: '下一页', 'aria-label': '下一页', disabled: (pages ? p.page >= pages : p.rows.length < p.size) || undefined, onclick: () => go(p.page + 1) }, icon('chev')),
       sizeSel,
       h('span', { class: 'd' }, `${p.total !== undefined ? `共 ${p.total.toLocaleString()} 行` : '行数统计超时'} · ${p.ms}ms`),
-      n ? h('span', { class: 'y' }, `● ${n} 处未提交的修改`) : !this.editable ? h('span', { class: 'd' }, this.conn.readOnly ? '只读连接' : this.obj?.kind === 'view' ? '视图不能编辑' : this.pkIdx().length ? '' : '没有主键，不能直接编辑') : h('span', { class: 'd' }, '双击单元格修改'),
+      n ? h('span', { class: 'tag t-ro' }, `${n} 处修改未提交`) : !this.editable ? h('span', { class: 'd' }, this.conn.readOnly ? '只读连接' : this.obj?.kind === 'view' ? '视图不能编辑' : this.pkIdx().length ? '' : '没有主键，不能直接编辑') : h('span', { class: 'd' }, '双击单元格修改'),
       h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '6px' } },
-        this.editable ? h('button', { class: 'btn', onclick: () => { this.added.push({}); this.drawGrid(); this.grid.scrollTop = this.grid.scrollHeight; } }, '＋ 新增行') : null,
-        n ? h('button', { class: 'btn', onclick: () => { this.edits.clear(); this.added = []; this.deleted.clear(); this.drawGrid(); } }, '撤销修改') : null,
-        n ? h('button', { class: 'btn pri', onclick: () => this.commit() }, '提交修改…') : null,
-        h('button', { class: 'btn', onclick: async () => { if (await this.confirmDiscard()) this.load(); } }, '⟳')));
+        this.editable ? barBtn('plus', '新增行', () => { this.added.push({}); this.drawGrid(); this.grid.scrollTop = this.grid.scrollHeight; }) : null,
+        n ? barBtn('x', '撤销修改', () => { this.edits.clear(); this.added = []; this.deleted.clear(); this.drawGrid(); }, 'ghost') : null,
+        n ? barBtn('check', '提交修改…', () => this.commit(), 'pri') : null,
+        barIcon('refresh', '重新加载', async () => { if (await this.confirmDiscard()) this.load(); })));
   }
 
   private editCell(td: HTMLElement, row: number, col: string, cur: unknown) {

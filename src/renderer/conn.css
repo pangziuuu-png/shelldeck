@@ -1,0 +1,124 @@
+/* 连接标签页通用（2026-11-30 新设计，阶段二）：顶部连接信息条 + 只读提示条 */
+.ctool { display: flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 5px 12px; background: var(--bg-1); border-bottom: 1px solid var(--line); min-width: 0; }
+.ctool .who { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.ctool .who .nm { font-size: 13px; font-weight: 650; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ctool .who .hp { font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ctool .tag { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.ctool .tag .od-icon { --od-icon-size: 10px; }
+.ctool .vsep { inline-size: 1px; block-size: 18px; background: var(--line-3); flex: none; margin: 0 2px; }
+.ctool .r { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
+.ctool .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; }
+.ctool .btn.sm .od-icon { --od-icon-size: 13px; }
+.ctool .btn.sm.dan .od-icon { color: var(--red); }
+.ibtn[aria-pressed="true"] { background: var(--sel, var(--hover-btn)); color: var(--accent); border-color: var(--line-3); }
+.tag.t-ro { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-line); }
+.tag.t-muted { background: var(--bg-3); color: var(--text-2); }
+.ro-bar { display: flex; align-items: center; gap: 8px; flex: none; padding: 6px 12px; background: var(--red-bg); border-bottom: 1px solid var(--red-line); color: var(--red-text); font-size: 12px; }
+.ro-bar .od-icon { --od-icon-size: 13px; flex: none; }
+.ro-bar b { color: var(--red-text); margin-right: 2px; }
+
+/* SSH 分屏格子里：信息条压缩，只读条隐藏 */
+.in-cell > .ctool { min-height: 30px; padding: 2px 8px; }
+.in-cell > .ctool .hp, .in-cell > .ctool .btn.sm, .in-cell > .ctool .vsep { display: none; }
+.in-cell > .ro-bar { display: none; }
+
+/* 连接页通用纵向布局：信息条 / 只读条（可无）/ 内容。.pane.on 是 display:grid，所以用 grid 排：
+   前面的条按内容高，最后一个子元素占满剩余高度。 */
+.conn { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; min-height: 0; min-width: 0; }
+.conn > :last-child { min-height: 0; min-width: 0; }
+.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
+.conn:not(:has(> .ro-bar)) { grid-template-rows: auto minmax(0, 1fr); }
+/* In a split cell the read-only bar is hidden (display:none drops it from the grid), so only two rows. */
+.conn.in-cell { grid-template-rows: auto minmax(0, 1fr) !important; }
+.ctool .cb-srv { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; margin-right: 4px; }
+.kbd { font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; color: var(--text-3); padding: 1px 6px; border: 1px solid var(--line-3); border-radius: 4px; white-space: nowrap; }
+.btn.sm .od-icon, .btn.sm > svg { --od-icon-size: 13px; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { background: var(--hover-btn); }
+
+/* MySQL / PostgreSQL 标签页（阶段二） */
+.sql-pane2.conn { grid-template-rows: auto minmax(0, 1fr); }
+.sql-pane2.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
+.sq-tree .tw { display: inline-flex; align-items: center; justify-content: center; inline-size: 12px; }
+.sq-tree .tw .od-icon, .sq-tree .tw > svg { --od-icon-size: 11px; inline-size: 11px; block-size: 11px; }
+.sq-tree .ti, .sq-t .ti { display: inline-flex; flex: none; color: var(--text-3); }
+.sq-tree .ti > svg, .sq-t .ti > svg { inline-size: 14px; block-size: 14px; }
+.sq-tree .n.sel .ti, .sq-t.on .ti { color: var(--accent); }
+.pk { display: inline-flex; color: var(--yellow); }
+.pk > svg { inline-size: 12px; block-size: 12px; }
+.sq-t .x { display: inline-flex; }
+.sq-t .x > svg { inline-size: 11px; block-size: 11px; }
+.sq-t.add { gap: 4px; }
+.sq-t.add > svg { inline-size: 12px; block-size: 12px; }
+.sqlbar { gap: 6px; padding: 6px 10px; border-top: none; border-bottom: 1px solid var(--line); flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+.sq-edbox { container-type: inline-size; }
+.sqlbar > .btn, .sqlbar > .kbd { flex: none; }
+.sqlbar .grow { flex: 1 1 0; min-width: 0; }
+.sqlbar .hint { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.sqlbar > .d { font-size: 11px; white-space: nowrap; flex: none; }
+/* Narrow: hide the shortcut hint first, then button labels except 执行. */
+@container (max-width: 560px) { .sqlbar > .kbd { display: none; } }
+.rs .rh .pg, .sq-foot .pg { font-family: var(--mono, ui-monospace, Consolas, monospace); }
+.rs .rh .btn.sm { height: 24px; }
+.res.bad > svg { inline-size: 13px; block-size: 13px; vertical-align: -2px; }
+.rs .rh .g > svg { inline-size: 12px; block-size: 12px; vertical-align: -1px; }
+.sq-grid tr.add td.g > svg { inline-size: 12px; block-size: 12px; }
+.sq-foot .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; }
+
+/* 通用二级标签条（下划线式） */
+.subtabs { display: flex; align-items: stretch; gap: 16px; padding: 0 12px; border-bottom: 1px solid var(--line); flex: none; overflow-x: auto; scrollbar-width: none; }
+.subtabs::-webkit-scrollbar { display: none; }
+.subtabs > button { position: relative; display: inline-flex; align-items: center; height: 34px; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.subtabs > button:hover { color: var(--text-hi); }
+.subtabs > button[aria-selected="true"] { color: var(--text-hi); font-weight: 600; }
+.subtabs > button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+/* SSH 侧栏：顶部 文件 / 监控 / 探测 标签，下面是当前面板 */
+.term-pane2 .side-slot { background: var(--bg-2) !important; }
+.term-pane2 .side-slot > .side-tabs { background: var(--bg-2); }
+.term-pane2 .sftp-files { display: flex; flex-direction: column; background: var(--bg-2); }
+.sftp-files > .sftp-path { display: flex; align-items: center; gap: 4px; padding: 8px 10px 6px; flex: none; }
+.sftp-files > .sftp-path .in { flex: 1 1 0; min-width: 0; height: 26px; padding: 0 8px; font-size: 11px; }
+.sftp-files > .sftp-acts { display: flex; align-items: center; gap: 2px; padding: 0 10px 6px; border-bottom: 1px solid var(--line); flex: none; }
+.sftp-files > .sftp-acts .grow { flex: 1 1 auto; }
+.sftp-files > .list { flex: 1 1 0; min-height: 0; }
+.sftp-files .list table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.sftp-files .list th { position: sticky; top: 0; z-index: 1; background: var(--bg-2); color: var(--text-3); font-weight: 500; font-size: 11px; text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+.sftp-files .list td { padding: 4px 6px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.sftp-files .list td.fn { font-family: var(--mono, ui-monospace, Consolas, monospace); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.sftp-files .list td.fn.dir { color: var(--text-hi); }
+.sftp-files .list td.fn .fi { display: inline-flex; vertical-align: -3px; margin-right: 6px; color: var(--text-3); }
+.sftp-files .list td.fn.dir .fi { color: var(--blue); }
+.sftp-files .list td.fn .fi .od-icon { --od-icon-size: 14px; }
+.sftp-files .list td.fs { font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; text-align: right; }
+.sftp-files .list td.fa { visibility: hidden; padding: 1px 4px; }
+.sftp-files .list tr:hover td.fa, .sftp-files .list tr:focus-within td.fa { visibility: visible; }
+.sftp-files .list td.fa .ibtn { inline-size: 22px; block-size: 22px; }
+.sftp-files .list td.fa .ibtn .od-icon { --od-icon-size: 12px; }
+.ibtn.dan:hover { color: var(--red); }
+/* 监控、探测面板自带的头部在新布局里只留说明文字 */
+.side-slot > .mon > .sh, .side-slot > .sftp-probe > .sh { height: 30px; }
+
+/* Redis tab (stage 2): header strip + optional read-only bar, then the old flex column moves into .rp-body */
+.redis-pane.rp.conn { display: grid !important; grid-template-rows: auto minmax(0, 1fr); }
+.redis-pane.rp.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
+.rp > .rp-body { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.rp-body > .rp-mid { flex: 1; min-height: 0; }
+.rp-body > .cons-in { flex: 0 0 36px; height: 36px; border-top: 1px solid var(--line); display: flex !important; align-items: center; gap: 8px !important; padding: 0 10px !important; overflow: visible !important; background: var(--bg-term); }
+.rp-body > .cons-in > .btn { display: inline-flex; align-items: center; gap: 4px; }
+.rp-body > .cons-in > .btn > svg { inline-size: 13px; block-size: 13px; }
+.rp-search { flex: 1 1 0; min-width: 0; display: flex; align-items: center; position: relative; }
+.rp-search > svg { position: absolute; left: 8px; inline-size: 13px; block-size: 13px; color: var(--text-3); pointer-events: none; }
+.rp-col > .rp-top .rp-search .in { flex: 1; padding-left: 26px; }
+.dhd .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; }
+.dhd .btn.sm > svg { inline-size: 13px; block-size: 13px; }
+.dhd .btn.sm.dan > svg { color: var(--red); }
+.rk-acts { white-space: nowrap; }
+.rk-acts .ibtn { inline-size: 22px; block-size: 22px; }
+.rk-acts .ibtn > svg { inline-size: 12px; block-size: 12px; }
+.rk-addrow .btn.sm, .keys .kf .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; }
+.rk-addrow .btn.sm > svg, .keys .kf .btn.sm > svg { inline-size: 12px; block-size: 12px; }
+.cons-oh .btn.sm { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; font-size: 11.5px; }
+.cons-oh .btn.sm > svg { inline-size: 12px; block-size: 12px; }
+.kmeta > .r > svg { inline-size: 12px; block-size: 12px; vertical-align: -1px; }
+.ctool .btn.sm.pri > svg { color: inherit; }

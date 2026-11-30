@@ -10,6 +10,8 @@ import { settings, termTheme, matches, onSettings } from '../settings';
 import { split } from '../splitter';
 import { MonitorPanel } from '../monitorPanel';
 import { netProbeView, type NetProbeOpts } from '../netProbe';
+import { connBar, barIcon, barBtn, roBar } from '../connBar';
+import { icon } from '../icons';
 
 /** Right-hand panel of an SSH tab. */
 type SideKind = 'files' | 'monitor' | 'probe';
@@ -71,6 +73,8 @@ export class ShellTab {
   private loggedSid?: string;
   private logFile?: string;
   private logBtn = h('button', { title: '把终端输出保存到日志文件' }, '● 录制') as HTMLButtonElement;
+  private bar!: HTMLElement;
+  private sideBtn!: HTMLButtonElement;
   private searchBar?: HTMLElement;
   onTitle?: (state: 'ok' | 'off' | 'warn') => void;
   /** Called with raw input so the sync manager can fan it out to peers. */
@@ -183,37 +187,50 @@ export class ShellTab {
     this.off.push(unsub);
 
     const termBox = this.termBox = h('div', { class: 'term-wrap' });
-    const tools = h('div', { class: 'term-tools' },
-      h('button', { onclick: () => navigator.clipboard.readText().then((t) => { if (t) this.paste(t); }), title: '粘贴（也可右键或 Ctrl+Shift+V）' }, '粘贴'),
-      h('button', { onclick: () => this.openPicker() }, '⌘ 命令库'),
-      h('button', { onclick: () => this.showHistory() }, '⏱ 历史'),
-      h('button', { onclick: () => this.toggleSftp(), title: '显示/隐藏文件面板' }, '⇆ 文件'),
-      h('button', { onclick: () => this.openProbe(), title: 'Ping / 端口 / DNS，可以从这台服务器上探测' }, '◎ 探测'),
+    // Header strip (2026-11-30 redesign) instead of buttons floating over the terminal.
+    // 粘贴 / 历史 moved into 「更多」 (user's choice); 探测 is a tab of the side panel.
+    const more = barIcon('more', '更多', () => {
+      const r = more.getBoundingClientRect();
+      contextMenu(r.right - 180, r.bottom + 4, [
+        { label: '粘贴', hint: 'Ctrl+Shift+V', act: () => navigator.clipboard.readText().then((t) => { if (t) this.paste(t); }) },
+        { label: '命令历史', act: () => this.showHistory() },
+        '-',
+        { label: '网络探测（从这台服务器）', act: () => this.openProbe() },
+      ]);
+    });
+    this.logBtn.className = 'btn sm';
+    this.bar = connBar(conn, [
       this.logBtn,
-      h('button', { onclick: () => this.reconnect() }, '⟳ 重连'),
-    );
-    termBox.appendChild(tools);
+      barBtn('cmdlist', '命令库', () => this.openPicker()),
+      h('span', { class: 'vsep' }),
+      barIcon('search', '终端内搜索', () => this.openSearch()),
+      barIcon('refresh', '重新连接', () => this.reconnect()),
+      (this.sideBtn = barIcon('panel', '显示 / 隐藏文件面板', () => this.toggleSftp(), true)),
+      more,
+    ]);
 
     this.pathInput = h('input', { class: 'in mono', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { this.follow = false; this.cd(this.pathInput.value); } } }) as HTMLInputElement;
     this.files = h('div', { class: 'list' });
     this.setupDrop();
-    const followBtn = h('button', { class: 'icon-btn', title: '跟随终端目录' }, '⇆') as HTMLButtonElement;
-    const syncFollow = () => (followBtn.style.color = this.follow ? 'var(--accent)' : '');
+    const followBtn = barIcon('link', '跟随终端目录', () => undefined);
+    const syncFollow = () => followBtn.setAttribute('aria-pressed', String(this.follow));
     followBtn.onclick = () => { this.follow = !this.follow; syncFollow(); if (this.follow) this.cd(this.cwd); };
     syncFollow();
 
-    // Right-hand panel: 文件 (SFTP), 监控 or 探测, switched by the segmented control in its header.
-    const seg = () => h('span', { class: 'sh-seg' },
-      SIDES.map(([k, l]) => h('span', { class: this.side === k ? 'on' : '', onclick: () => this.setSide(k) }, l)));
+    // Right-hand panel: 文件 (SFTP), 监控 or 探测, switched by one tab strip across its top
+    // (2026-11-30 redesign; was a segmented control repeated in each panel's header).
+    const sideTabs = h('div', { class: 'subtabs side-tabs', role: 'tablist', 'aria-label': '侧栏' },
+      SIDES.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'data-side': k, 'aria-selected': String(this.side === k), onclick: () => this.setSide(k) }, l)));
     const sftp = h('div', { class: 'sftp sftp-files' },
-      h('div', { class: 'sh' }, seg(), h('span', { class: 'd', style: { fontSize: '11.5px' } }, 'SFTP · 复用当前 SSH 连接'),
-        h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '2px' } },
-          h('button', { class: 'icon-btn', title: '上传文件', onclick: () => this.pickUpload() }, '⬆'),
-          h('button', { class: 'icon-btn', title: '上传文件夹', onclick: () => this.pickUploadFolder() }, '📁'),
-          h('button', { class: 'icon-btn', title: '新建目录', onclick: () => this.mkdir() }, '＋'),
-          h('button', { class: 'icon-btn', title: '刷新', onclick: () => this.cd(this.pathInput.value) }, '⟳'),
-          followBtn)),
-      h('div', { class: 'path' }, h('button', { class: 'icon-btn', title: '上级目录', onclick: () => { this.follow = false; syncFollow(); this.cd(posix.dirname(this.pathInput.value)); } }, '↑'), this.pathInput),
+      h('div', { class: 'sftp-path' }, followBtn, this.pathInput),
+      h('div', { class: 'sftp-acts' },
+        barIcon('upload', '上传文件', () => this.pickUpload()),
+        barIcon('folder', '上传文件夹', () => this.pickUploadFolder()),
+        barIcon('plus', '新建目录', () => this.mkdir()),
+        h('span', { class: 'd', style: { fontSize: '11px', marginLeft: '6px' } }, 'SFTP · 复用当前 SSH 连接'),
+        h('span', { class: 'grow' }),
+        barIcon('up', '上级目录', () => { this.follow = false; syncFollow(); this.cd(posix.dirname(this.pathInput.value)); }),
+        barIcon('refresh', '刷新', () => this.cd(this.pathInput.value))),
       this.files,
     );
     this.queue = h('div', { class: 'queue' }, h('div', { class: 'qh' }, h('span', { style: { color: 'var(--text-hi)' } }, '传输队列'), h('span', null, '拖入文件到右侧列表即可上传，双击文件下载')));
@@ -223,13 +240,13 @@ export class ShellTab {
     // The right slot holds the file panel and the monitor; only one shows at a time.
     // The splitter sizes the slot, so switching never changes the width.
     this.sftpEl = sftp;
-    this.monitor = new MonitorPanel(() => this.side === 'monitor' && this.el.classList.contains('on') && !this.el.classList.contains('no-sftp'), seg());
+    this.monitor = new MonitorPanel(() => this.side === 'monitor' && this.el.classList.contains('on') && !this.el.classList.contains('no-sftp'), h('span', { class: 'd', style: { fontSize: '11.5px' } }, '只读采样'));
     // 网络探测: built on first use, so an unused panel never polls or holds state.
-    this.probeEl = h('div', { class: 'sftp sftp-probe' }, h('div', { class: 'sh' }, seg(), h('span', { class: 'd', style: { fontSize: '11.5px' } }, '只执行只读命令')));
-    const slot = h('div', { class: 'sftp side-slot' }, sftp, this.monitor.el, this.probeEl);
+    this.probeEl = h('div', { class: 'sftp sftp-probe' }, h('div', { class: 'sh' }, h('span', { class: 'd', style: { fontSize: '11.5px' } }, '从这台服务器探测 · 只执行只读命令')));
+    const slot = h('div', { class: 'sftp side-slot' }, sideTabs, sftp, this.monitor.el, this.probeEl);
     const row = h('div', { class: 'tp-row' });
     split(row, left, slot, { axis: 'x', key: 'shell.sftp', sized: 'b', def: 420, min: 220, max: () => Math.max(260, row.clientWidth - 320) });
-    this.el = h('div', { class: 'pane term-pane2' }, row);
+    this.el = h('div', { class: 'pane term-pane2 conn' }, this.bar, roBar(conn), row);
     this.applySide();
 
     requestAnimationFrame(() => {
@@ -399,8 +416,10 @@ export class ShellTab {
   }
 
   private paintLogBtn() {
-    this.logBtn.textContent = this.loggedSid ? '■ 停止录制' : '● 录制';
-    this.logBtn.style.color = this.loggedSid ? 'var(--red)' : '';
+    const on = !!this.loggedSid;
+    clear(this.logBtn, icon('record'), on ? '录制中' : '录制');
+    this.logBtn.className = `btn sm ${on ? 'dan' : ''}`;
+    this.logBtn.setAttribute('aria-pressed', String(on));
     this.logBtn.title = this.logFile ? `正在录制到：${this.logFile}` : '把终端输出保存到日志文件';
   }
 
@@ -438,8 +457,8 @@ export class ShellTab {
   }
   private applySide() {
     // Every segmented control (one per panel header) must show the current choice.
-    for (const seg of this.el.querySelectorAll('.sh-seg')) {
-      SIDES.forEach(([k], i) => seg.children[i]?.classList.toggle('on', this.side === k));
+    for (const b of this.el.querySelectorAll<HTMLElement>('.side-tabs [data-side]')) {
+      b.setAttribute('aria-selected', String(b.dataset.side === this.side));
     }
     this.sftpEl.style.display = this.side === 'files' ? '' : 'none';
     this.monitor.el.style.display = this.side === 'monitor' ? '' : 'none';
@@ -470,6 +489,7 @@ export class ShellTab {
 
   toggleSftp() {
     this.el.classList.toggle('no-sftp');
+    this.sideBtn?.setAttribute('aria-pressed', String(!this.el.classList.contains('no-sftp')));
     this.monitor?.kick();
     requestAnimationFrame(() => this.resize());
   }
@@ -671,14 +691,14 @@ export class ShellTab {
           ondblclick: () => (f.dir || f.link ? (this.follow = false, this.cd(p)) : this.editRemote(p, f.size)),
           title: f.dir ? '双击进入' : '双击用本地编辑器打开，保存后自动传回服务器',
         },
-          h('td', null, h('span', { style: { marginRight: '6px' } }, f.dir ? '📁' : f.link ? '🔗' : '📄'), f.name),
-          h('td', { class: 'd' }, f.dir ? '—' : fmtBytes(f.size)),
+          h('td', { class: `fn${f.dir ? ' dir' : ''}` }, h('span', { class: 'fi' }, icon(f.dir ? 'folder' : f.link ? 'link' : 'file')), f.name),
+          h('td', { class: 'd fs' }, f.dir ? '—' : fmtBytes(f.size)),
           h('td', { class: 'd' }, fmtTime(f.mtime)),
           h('td', { class: 'd mono', style: { fontSize: '11px' } }, f.mode),
-          h('td', { style: { whiteSpace: 'nowrap' } },
-            h('button', { class: 'icon-btn', title: f.dir ? '下载整个文件夹' : '下载', onclick: () => (f.dir ? this.downloadFolder(p) : this.download(p, f.size)) }, '⬇'),
-            !ro && h('button', { class: 'icon-btn', title: '重命名', onclick: () => this.rename(p, f.name) }, '✎'),
-            !ro && h('button', { class: 'icon-btn', title: '删除', onclick: () => this.remove(p, f.dir) }, '🗑')),
+          h('td', { class: 'fa' },
+            barIcon('download', f.dir ? '下载整个文件夹' : '下载', () => (f.dir ? this.downloadFolder(p) : this.download(p, f.size))),
+            !ro && barIcon('edit', '重命名', () => this.rename(p, f.name)),
+            !ro && h('button', { type: 'button', class: 'ibtn dan', title: '删除', 'aria-label': '删除', onclick: () => this.remove(p, f.dir) }, icon('trash'))),
         );
       })));
   }
