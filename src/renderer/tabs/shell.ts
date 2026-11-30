@@ -66,7 +66,7 @@ export class ShellTab {
   private sftpEl!: HTMLElement;
   private monitor!: MonitorPanel;
   private pathInput: HTMLInputElement;
-  private queue: HTMLElement;
+  private queue: HTMLElement = h('div', { class: 'xfer', hidden: true, 'aria-label': '传输' });
   private jobs = new Map<string, { row: HTMLElement; bar: HTMLElement; txt: HTMLElement }>();
   private search!: SearchAddon;
   /** Session id whose output is being logged (survives reconnects via logMove). */
@@ -77,6 +77,8 @@ export class ShellTab {
   private sideBtn!: HTMLButtonElement;
   private searchBar?: HTMLElement;
   onTitle?: (state: 'ok' | 'off' | 'warn') => void;
+  /** Set by the tab host: open this connection in a split view (header button). */
+  onSplit?: () => void;
   /** Called with raw input so the sync manager can fan it out to peers. */
   onBroadcast?: (data: string) => void;
 
@@ -187,26 +189,18 @@ export class ShellTab {
     this.off.push(unsub);
 
     const termBox = this.termBox = h('div', { class: 'term-wrap' });
-    // Header strip (2026-11-30 redesign) instead of buttons floating over the terminal.
-    // 粘贴 / 历史 moved into 「更多」 (user's choice); 探测 is a tab of the side panel.
-    const more = barIcon('more', '更多', () => {
-      const r = more.getBoundingClientRect();
-      contextMenu(r.right - 180, r.bottom + 4, [
-        { label: '粘贴', hint: 'Ctrl+Shift+V', act: () => navigator.clipboard.readText().then((t) => { if (t) this.paste(t); }) },
-        { label: '命令历史', act: () => this.showHistory() },
-        '-',
-        { label: '网络探测（从这台服务器）', act: () => this.openProbe() },
-      ]);
-    });
+    // Header strip, exactly the design's buttons (2026-11-30): 录制 · 命令库 | 搜索 · 分屏 · 重连 · 侧栏.
+    // 粘贴 and 命令历史 are in the terminal's right-click menu; 探测 is a tab of the side panel.
     this.logBtn.className = 'btn sm';
+    const splitBtn = barIcon('layout-split', '在分屏中打开', () => this.onSplit?.());
     this.bar = connBar(conn, [
       this.logBtn,
       barBtn('cmdlist', '命令库', () => this.openPicker()),
       h('span', { class: 'vsep' }),
-      barIcon('search', '终端内搜索', () => this.openSearch()),
+      barIcon('search', '终端内搜索（Ctrl+F）', () => this.openSearch()),
+      splitBtn,
       barIcon('refresh', '重新连接', () => this.reconnect()),
       (this.sideBtn = barIcon('panel', '显示 / 隐藏文件面板', () => this.toggleSftp(), true)),
-      more,
     ]);
 
     this.pathInput = h('input', { class: 'in mono', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { this.follow = false; this.cd(this.pathInput.value); } } }) as HTMLInputElement;
@@ -227,16 +221,14 @@ export class ShellTab {
         barIcon('upload', '上传文件', () => this.pickUpload()),
         barIcon('folder', '上传文件夹', () => this.pickUploadFolder()),
         barIcon('plus', '新建目录', () => this.mkdir()),
-        h('span', { class: 'd', style: { fontSize: '11px', marginLeft: '6px' } }, 'SFTP · 复用当前 SSH 连接'),
         h('span', { class: 'grow' }),
-        barIcon('up', '上级目录', () => { this.follow = false; syncFollow(); this.cd(posix.dirname(this.pathInput.value)); }),
         barIcon('refresh', '刷新', () => this.cd(this.pathInput.value))),
       this.files,
+      this.queue,
     );
-    this.queue = h('div', { class: 'queue' }, h('div', { class: 'qh' }, h('span', { style: { color: 'var(--text-hi)' } }, '传输队列'), h('span', null, '拖入文件到右侧列表即可上传，双击文件下载')));
-    // Terminal over transfer queue on the left, files on the right; both dividers draggable.
-    const left = h('div', { class: 'tp-left' });
-    split(left, termBox, this.queue, { axis: 'y', key: 'shell.queue', sized: 'b', def: 140, min: 40, max: () => Math.max(60, left.clientHeight - 120) });
+    // Design (2026-11-30): the terminal takes the whole left side; transfers show at the bottom of
+    // the file panel (hidden while empty, see addJob).
+    const left = h('div', { class: 'tp-left' }, termBox);
     // The right slot holds the file panel and the monitor; only one shows at a time.
     // The splitter sizes the slot, so switching never changes the width.
     this.sftpEl = sftp;
@@ -276,6 +268,9 @@ export class ShellTab {
         '-',
         { label: '搜索…', act: () => this.openSearch() },
         { label: '清屏', act: () => this.term.clear() },
+        '-',
+        { label: '命令历史…', act: () => this.showHistory() },
+        { label: '网络探测（从这台服务器）', act: () => this.openProbe() },
       ]);
     });
     this.observeSize();
@@ -296,7 +291,7 @@ export class ShellTab {
       if (ev.type === 'ask') {
         this.term.write(`\r\n\x1b[90m[${ev.kind === 'upload' ? 'rz：请在弹出的窗口中选择要上传的文件' : `sz：选择 ${ev.name} 的保存位置`}]\x1b[0m\r\n`);
       } else if (ev.type === 'progress') {
-        zmJob ??= this.addJob(`${ev.dir === 'up' ? 'rz ↑' : 'sz ↓'} ${ev.name}`, ev.dir);
+        zmJob ??= this.addJob(`${ev.dir === 'up' ? 'rz' : 'sz'} ${ev.name}`, ev.dir);
         this.progress(zmJob, ev.done, ev.total);
       } else if (ev.type === 'done') {
         if (zmJob) this.finishJob(zmJob, ev.ok, ev.ok ? '完成' : '失败');
@@ -683,24 +678,38 @@ export class ShellTab {
 
   private renderFiles(dir: string, items: FileEntry[]) {
     const ro = this.conn.readOnly;
-    clear(this.files, h('table', null,
-      h('tr', null, h('th', null, '名称'), h('th', null, '大小'), h('th', null, '修改时间'), h('th', null, '权限'), h('th', null, '')),
+    // Design (2026-11-30): plain rows of icon / name / size, actions on hover. 修改时间 and 权限 moved
+    // into the row tooltip so they are still one hover away. A ".." row goes up one level.
+    const up = dir !== '/' ? h('div', { class: 'frow dir', role: 'listitem', title: '上级目录（双击）', ondblclick: () => { this.follow = false; this.cd(posix.dirname(dir)); } },
+      h('span', { class: 'fi' }, icon('folder')), h('span', { class: 'fn' }, '..'), h('span', { class: 'fs' })) : null;
+    clear(this.files, h('div', { class: 'flist', role: 'list' }, up,
       items.map((f) => {
         const p = posix.join(dir, f.name);
-        return h('tr', {
-          ondblclick: () => (f.dir || f.link ? (this.follow = false, this.cd(p)) : this.editRemote(p, f.size)),
-          title: f.dir ? '双击进入' : '双击用本地编辑器打开，保存后自动传回服务器',
-        },
-          h('td', { class: `fn${f.dir ? ' dir' : ''}` }, h('span', { class: 'fi' }, icon(f.dir ? 'folder' : f.link ? 'link' : 'file')), f.name),
-          h('td', { class: 'd fs' }, f.dir ? '—' : fmtBytes(f.size)),
-          h('td', { class: 'd' }, fmtTime(f.mtime)),
-          h('td', { class: 'd mono', style: { fontSize: '11px' } }, f.mode),
-          h('td', { class: 'fa' },
-            barIcon('download', f.dir ? '下载整个文件夹' : '下载', () => (f.dir ? this.downloadFolder(p) : this.download(p, f.size))),
-            !ro && barIcon('edit', '重命名', () => this.rename(p, f.name)),
-            !ro && h('button', { type: 'button', class: 'ibtn dan', title: '删除', 'aria-label': '删除', onclick: () => this.remove(p, f.dir) }, icon('trash'))),
+        const tip = [f.name, f.dir ? '' : fmtBytes(f.size), `修改时间 ${fmtTime(f.mtime)}`, `权限 ${f.mode}`, f.dir ? '双击进入' : '双击用本地编辑器打开，保存后自动传回服务器'].filter(Boolean).join('\n');
+        return h('div', { class: `frow${f.dir ? ' dir' : ''}`, role: 'listitem', title: tip, 'data-f': f.name,
+          ondblclick: () => (f.dir || f.link ? (this.follow = false, this.cd(p)) : this.editRemote(p, f.size)) },
+          h('span', { class: 'fi' }, icon(f.dir ? 'folder' : f.link ? 'link' : 'file')),
+          h('span', { class: 'fn' }, f.name),
+          h('span', { class: 'fs' }, f.dir ? '' : fmtBytes(f.size)),
+          h('span', { class: 'fa' },
+            barIcon('download', f.dir ? '下载整个文件夹' : `下载 ${f.name}`, () => (f.dir ? this.downloadFolder(p) : this.download(p, f.size))),
+            !ro && !f.dir && barIcon('edit', `在本地编辑 ${f.name}`, () => this.editRemote(p, f.size)),
+            !ro && barIcon('more', '更多', () => undefined),
+            !ro && h('button', { type: 'button', class: 'ibtn dan', title: `删除 ${f.name}`, 'aria-label': `删除 ${f.name}`, onclick: () => this.remove(p, f.dir) }, icon('trash'))),
         );
       })));
+    // 重命名 lives in the row's 更多 menu and in the right-click menu.
+    for (const row of this.files.querySelectorAll<HTMLElement>('.frow[data-f]')) {
+      const name = row.dataset.f!;
+      const p = posix.join(dir, name);
+      const menu = (x: number, y: number) => contextMenu(x, y, [
+        { label: '重命名…', disabled: ro, act: () => this.rename(p, name) },
+        { label: '复制路径', act: () => navigator.clipboard.writeText(p).then(() => toast('已复制路径', 'ok')) },
+      ]);
+      row.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(e.clientX, e.clientY); });
+      const more = row.querySelector<HTMLElement>('.fa .ibtn[title="更多"]');
+      if (more) more.onclick = (e) => { e.stopPropagation(); const r = more.getBoundingClientRect(); menu(r.right - 140, r.bottom + 2); };
+    }
   }
 
   private setupDrop() {
@@ -742,7 +751,7 @@ export class ShellTab {
     this.downloadDir ??= (await window.sd.dlg.saveDir()) ?? undefined;
     if (!this.downloadDir) return;
     const name = remote.split('/').filter(Boolean).pop() ?? 'root';
-    const id = this.addJob(`📁 ${name}/ → ${this.downloadDir}`, 'down');
+    const id = this.addJob(`${name}/ → ${this.downloadDir}`, 'down');
     try {
       const out = await call<string>('sftpDownloadTree', this.sid, remote, this.downloadDir, id);
       this.finishJob(id, true, '完成');
@@ -757,8 +766,14 @@ export class ShellTab {
     const id = Math.random().toString(36).slice(2);
     const bar = h('i', { style: { width: '0%', background: dir === 'up' ? 'var(--accent)' : 'var(--blue)' } });
     const txt = h('span', { class: 'd' }, '等待中');
-    const row = h('div', { class: 'qr' }, h('span', { class: dir === 'up' ? 'g' : 'b' }, dir === 'up' ? '↑' : '↓'), h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, label), h('div', { class: 'bar' }, bar), txt, h('span'));
-    this.queue.insertBefore(row, this.queue.children[1] ?? null);
+    const row = h('div', { class: 'xf-row', title: label },
+      h('span', { class: 'xf-top' }, h('span', { class: `xf-ic ${dir === 'up' ? 'g' : 'b'}` }, icon(dir === 'up' ? 'upload' : 'download')), h('span', { class: 'xf-nm' }, label), txt,
+        h('button', { type: 'button', class: 'ibtn xf-x', title: '从列表移除', 'aria-label': '从列表移除', onclick: () => { row.remove(); this.jobs.delete(id); this.queue.hidden = !this.queue.children.length; } }, icon('x'))),
+      h('span', { class: 'xf-bar' }, bar));
+    this.queue.prepend(row);
+    this.queue.hidden = false;
+    // Keep the last 5 transfers.
+    while (this.queue.children.length > 5) this.queue.lastElementChild!.remove();
     this.jobs.set(id, { row, bar, txt });
     return id;
   }

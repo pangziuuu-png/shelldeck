@@ -36,6 +36,28 @@
 .btn.ghost { background: transparent; border-color: transparent; }
 .btn.ghost:hover { background: var(--hover-btn); }
 
+/* MySQL / PostgreSQL：左侧库选择 + 平铺表列表（2026-11-30 设计） */
+.sq-left.dbtree { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; background: var(--bg-2); }
+.dbtree > .hd { display: grid; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.dbtree > .hd select, .dbtree > .hd input { height: 28px; min-width: 0; font-size: 12px; padding: 0 8px; line-height: 26px; }
+.dbtree > .lst { overflow: auto; padding: 4px; }
+.sq-tree.lst .li { display: flex; align-items: center; gap: 8px; inline-size: 100%; padding: 6px 10px; border: 0; border-left: 2px solid transparent; background: transparent; color: var(--text); text-align: left; font-size: 12px; cursor: pointer; }
+.sq-tree.lst .li:hover { background: var(--hover); }
+.sq-tree.lst .li[aria-selected="true"] { background: var(--sel); border-left-color: var(--accent); color: var(--text-hi); }
+.sq-tree.lst .li .k { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11.5px; }
+.sq-tree.lst .li .m { flex: none; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10px; color: var(--text-3); }
+.sq-tree.lst .tsec { padding: 10px 8px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .6px; color: var(--text-3); }
+
+/* 单个编辑器：带行号，下面是查询结果或表数据 */
+.sq-edbox > .editor { display: grid; grid-template-columns: 40px minmax(0, 1fr); min-height: 0; background: var(--bg-term); flex: 1 1 0; }
+.sq-edbox > .editor > .gut { padding: 10px 8px 10px 0; text-align: right; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12px; line-height: 1.6; color: var(--text-3); user-select: none; overflow: hidden; border-right: 1px solid var(--line-2); }
+.sq-edbox > .editor > .gut span { display: block; }
+.sq-edbox > .editor > .sq-ed { line-height: 1.6; padding: 10px 12px !important; }
+.sq-lower { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sq-lower > * { flex: 1 1 0; min-height: 0; }
+.sq-lower > .results { overflow: auto; }
+.sq-tv { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+
 /* MySQL / PostgreSQL 标签页（阶段二） */
 .sql-pane2.conn { grid-template-rows: auto minmax(0, 1fr); }
 .sql-pane2.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
@@ -81,20 +103,34 @@
 .sftp-files > .sftp-path .in { flex: 1 1 0; min-width: 0; height: 26px; padding: 0 8px; font-size: 11px; }
 .sftp-files > .sftp-acts { display: flex; align-items: center; gap: 2px; padding: 0 10px 6px; border-bottom: 1px solid var(--line); flex: none; }
 .sftp-files > .sftp-acts .grow { flex: 1 1 auto; }
-.sftp-files > .list { flex: 1 1 0; min-height: 0; }
-.sftp-files .list table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-.sftp-files .list th { position: sticky; top: 0; z-index: 1; background: var(--bg-2); color: var(--text-3); font-weight: 500; font-size: 11px; text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
-.sftp-files .list td { padding: 4px 6px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
-.sftp-files .list td.fn { font-family: var(--mono, ui-monospace, Consolas, monospace); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
-.sftp-files .list td.fn.dir { color: var(--text-hi); }
-.sftp-files .list td.fn .fi { display: inline-flex; vertical-align: -3px; margin-right: 6px; color: var(--text-3); }
-.sftp-files .list td.fn.dir .fi { color: var(--blue); }
-.sftp-files .list td.fn .fi .od-icon { --od-icon-size: 14px; }
-.sftp-files .list td.fs { font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; text-align: right; }
-.sftp-files .list td.fa { visibility: hidden; padding: 1px 4px; }
-.sftp-files .list tr:hover td.fa, .sftp-files .list tr:focus-within td.fa { visibility: visible; }
-.sftp-files .list td.fa .ibtn { inline-size: 22px; block-size: 22px; }
-.sftp-files .list td.fa .ibtn .od-icon { --od-icon-size: 12px; }
+.sftp-files > .list { flex: 1 1 0; min-height: 0; overflow: auto; }
+/* The terminal fills the left column now that the transfer queue moved to the file panel. */
+.term-pane2 .tp-left { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+/* Plain rows, no table chrome (2026-11-30 design). 修改时间 / 权限 are in the row tooltip. */
+.sftp-files .frow { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 12px; border-bottom: 1px solid var(--line-2); min-width: 0; }
+.sftp-files .frow:hover { background: var(--hover); }
+.sftp-files .frow .fi { flex: none; display: inline-flex; color: var(--text-3); }
+.sftp-files .frow .fi .od-icon { --od-icon-size: 15px; }
+.sftp-files .frow.dir .fi { color: var(--blue); }
+.sftp-files .frow .fn { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11.5px; }
+.sftp-files .frow.dir .fn { color: var(--text-hi); }
+.sftp-files .frow .fs { flex: none; inline-size: 58px; text-align: right; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; color: var(--text-3); }
+.sftp-files .frow .fa { flex: none; display: flex; visibility: hidden; }
+.sftp-files .frow:hover .fa, .sftp-files .frow:focus-within .fa { visibility: visible; }
+.sftp-files .frow .fa .ibtn { inline-size: 22px; block-size: 22px; }
+.sftp-files .frow .fa .ibtn .od-icon { --od-icon-size: 12px; }
+/* Transfers: bottom of the file panel, hidden while empty. */
+.sftp-files > .xfer { flex: none; border-top: 1px solid var(--line); padding: 6px 10px; display: grid; gap: 6px; max-height: 40%; overflow: auto; background: var(--bg-2); }
+.xf-row { display: grid; gap: 3px; font-size: 11.5px; }
+.xf-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.xf-ic { flex: none; display: inline-flex; }
+.xf-ic .od-icon { --od-icon-size: 12px; }
+.xf-nm { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; color: var(--text-2); }
+.xf-top > .d, .xf-top > .g, .xf-top > .r { flex: none; font-size: 10.5px; font-family: var(--mono, ui-monospace, Consolas, monospace); }
+.xf-x { inline-size: 18px; block-size: 18px; flex: none; }
+.xf-x .od-icon { --od-icon-size: 10px; }
+.xf-bar { display: block; block-size: 4px; border-radius: 2px; background: var(--bg-4); overflow: hidden; }
+.xf-bar > i { display: block; block-size: 100%; transition: width .2s ease-out; }
 .ibtn.dan:hover { color: var(--red); }
 /* 监控、探测面板自带的头部在新布局里只留说明文字 */
 .side-slot > .mon > .sh, .side-slot > .sftp-probe > .sh { height: 30px; }
@@ -122,3 +158,48 @@
 .cons-oh .btn.sm > svg { inline-size: 12px; block-size: 12px; }
 .kmeta > .r > svg { inline-size: 12px; block-size: 12px; vertical-align: -1px; }
 .ctool .btn.sm.pri > svg { color: inherit; }
+
+/* SQL result bar above the grid (design .rbar) */
+.sq-tv > .sq-foot { order: 0; display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; padding: 6px 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-1); font-size: 11.5px; color: var(--text-2); flex: none; }
+.sq-tv > .sq-foot .r { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; }
+.sq-tv > .sq-foot > span:not(.r) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Narrow results: drop button labels, keep icons. */
+@container (max-width: 720px) { .sq-tv > .sq-foot .btn.sm:not(.pri):not(.keep) { font-size: 0; gap: 0; } .sq-tv > .sq-foot .btn.sm:not(.pri):not(.keep) > svg { inline-size: 14px; block-size: 14px; } }
+.sq-lower { container-type: inline-size; }
+.sq-tv > .sq-foot .pg { font-family: var(--mono, ui-monospace, Consolas, monospace); color: var(--text); }
+.sq-tv > .sq-foot .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; }
+.sq-tv > .sq-foot .btn.sm > svg { inline-size: 13px; block-size: 13px; }
+.sq-tv > .sq-filt { flex: none; }
+.sq-tv > .sq-filt[hidden] { display: none !important; }
+.sq-tv > .sq-grid, .sq-tv > .sq-alt { flex: 1 1 0; min-height: 0; }
+
+/* Redis to design (2026-11-30): pattern box, type chips, key header meta, scanned count footer */
+.keys.rp-col > .kmeta.rp-sub { height: auto; flex: none; display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 12px 8px; border-bottom: 1px solid var(--line); background: var(--bg-1); }
+.kmeta .chip { height: 22px; padding: 0 9px; border-radius: 11px; border: 1px solid var(--line-3); background: transparent; color: var(--text-2); font-size: 11px; cursor: pointer; }
+.kmeta .chip:hover { color: var(--text-hi); }
+.kmeta .chip[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.keys .kl .kt { text-transform: lowercase; }
+.rk-empty { display: grid; gap: 4px; justify-items: center; padding: 32px 12px; font-size: 12px; }
+.keys.rp-col > .kf { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 11.5px; color: var(--text-2); border-top: 1px solid var(--line); }
+.keys.rp-col > .kf .btn.sm { height: 24px; padding: 0 9px; font-size: 11.5px; }
+.dhd .k { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dhd .meta { display: flex; gap: 12px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; flex: none; }
+.dhd .meta b { color: var(--text-hi); font-family: var(--mono, ui-monospace, Consolas, monospace); font-weight: 600; margin-left: 2px; }
+.dhd .r { margin-left: auto; display: flex; gap: 6px; align-items: center; flex: none; }
+.cons-oh > svg { inline-size: 13px; block-size: 13px; color: var(--text-3); }
+.cons-oh > span:not(.mono) { color: var(--text-2); font-size: 12px; }
+.dbody > .rk-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dbody > .rk-tbl th { position: sticky; top: 0; z-index: 1; background: var(--bg-1); color: var(--text-3); font-weight: 500; font-size: 11px; text-align: left; padding: 6px 16px; border-bottom: 1px solid var(--line); }
+.dbody > .rk-tbl td { padding: 7px 16px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: pre-wrap; word-break: break-all; }
+.dbody > .rk-tbl tr:hover td { background: var(--hover); }
+.dbody > .rk-tbl .rn { inline-size: 40px; color: var(--text-3); font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; text-align: right; }
+.dbody > .rk-tbl th.acts, .dbody > .rk-tbl td.rk-acts { inline-size: 64px; text-align: right; white-space: nowrap; }
+.dbody > .rk-tbl td.rk-acts .ibtn { visibility: hidden; }
+.dbody > .rk-tbl tr:hover td.rk-acts .ibtn, .dbody > .rk-tbl tr:focus-within td.rk-acts .ibtn { visibility: visible; }
+/* Key header must never push 删除 / 更多 out: the key name shrinks first, then meta, then labels. */
+.det.rp-col > .rp-top.dhd { container-type: inline-size; overflow: hidden; }
+.det.rp-col > .rp-top.dhd > .k { flex: 0 1 auto; min-width: 60px; }
+.det.rp-col > .rp-top.dhd > .meta { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.det.rp-col > .rp-top.dhd > .r { flex: none; margin-left: auto; }
+@container (max-width: 600px) { .dhd > .r .btn.sm { font-size: 0; gap: 0; padding: 0 7px; } .dhd > .r .btn.sm > svg { inline-size: 14px; block-size: 14px; } }
+@container (max-width: 440px) { .dhd > .meta > span:nth-child(2) { display: none; } }

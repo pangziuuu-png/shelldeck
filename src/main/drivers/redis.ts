@@ -18,6 +18,8 @@ export interface KeyValue {
   value: unknown;
   truncated: boolean;
   size: number;
+  /** MEMORY USAGE in bytes, when the server allows it. */
+  bytes?: number;
 }
 
 const PREVIEW = 500;
@@ -87,7 +89,7 @@ export class RedisSession {
   }
 
   /** One SCAN page. For clusters, scans every master and merges. */
-  async scan(pattern: string, cursor: string, count = 200): Promise<{ cursor: string; keys: KeyInfo[] }> {
+  async scan(pattern: string, cursor: string, count = 200): Promise<{ cursor: string; keys: KeyInfo[]; total?: number }> {
     const match = pattern || '*';
     let keys: string[] = [];
     let next = '0';
@@ -117,7 +119,16 @@ export class RedisSession {
         return { key: k, type, ttl };
       }),
     );
-    return { cursor: next, keys: meta };
+    // Total key count for "已扫描 N / 总数" (design). DBSIZE is O(1); clusters sum the masters.
+    let total: number | undefined;
+    try {
+      total = this.client instanceof Cluster
+        ? (await Promise.all(this.client.nodes('master').map((n) => n.dbsize()))).reduce((a, b) => a + b, 0)
+        : await this.client.dbsize();
+    } catch {
+      /* DBSIZE not permitted */
+    }
+    return { cursor: next, keys: meta, total };
   }
 
   async get(key: string): Promise<KeyValue> {
@@ -169,7 +180,16 @@ export class RedisSession {
       case 'none':
         throw new Error('key 不存在或已过期');
     }
-    return { key, type, ttl, value, truncated, size };
+    // MEMORY USAGE for the 大小 field in the key header. Not available on every build or ACL, and
+    // on a cluster the command must run on the key's node: treat any failure as "unknown".
+    let bytes: number | undefined;
+    try {
+      const n = await (r as any).memory('USAGE', key);
+      if (typeof n === 'number') bytes = n;
+    } catch {
+      /* no MEMORY USAGE permission or not supported */
+    }
+    return { key, type, ttl, value, truncated, size, bytes };
   }
 
   async exists(key: string) {

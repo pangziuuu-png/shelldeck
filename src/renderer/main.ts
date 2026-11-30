@@ -1087,6 +1087,7 @@ function openConn(connId: string, focus = true, at?: number) {
   const env = S.envOf(c);
   const tab = c.type === 'ssh' ? new ShellTab(c) : c.type === 'redis' ? new RedisTab(c) : c.type === 'kafka' ? new KafkaTab(c) : c.type === 'nacos' ? new NacosTab(c) : c.type === 'es' ? new EsTab(c) : c.type === 'zk' ? new ZkTab(c) : new SqlTab(c);
   const dot = h('span', { class: 'dot off' });
+  if (tab instanceof ShellTab) tab.onSplit = () => openSplit([connId]);
   tab.onTitle = (s) => {
     dot.className = `dot ${s === 'ok' ? '' : s === 'warn' ? 'warn' : 'off'}`;
     // The tree shows a green dot for connections with a live tab.

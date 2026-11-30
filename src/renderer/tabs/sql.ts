@@ -32,39 +32,63 @@ function downloadCsv(name: string, cols: string[], rows: unknown[][]) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** One inner tab: either a SQL query editor or a table view. */
-interface Sub { id: string; title: string; icon: IconName; el: HTMLElement; focus?: () => void; dispose?: () => void; confirmClose?: () => Promise<boolean> }
+/**
+ * Light SQL formatter for the 格式化 button: one clause per line, keywords upper-cased. String
+ * literals, quoted identifiers and comments are left untouched.
+ */
+export function formatSql(sql: string): string {
+  const KW = ['select', 'from', 'where', 'and', 'or', 'order by', 'group by', 'having', 'limit', 'offset', 'left join', 'right join', 'inner join', 'join', 'on', 'union all', 'union', 'insert into', 'values', 'update', 'set', 'delete from', 'as', 'desc', 'asc', 'in', 'is', 'null', 'not', 'like', 'between', 'distinct', 'count'];
+  const BREAK = new Set(['from', 'where', 'order by', 'group by', 'having', 'limit', 'left join', 'right join', 'inner join', 'join', 'union', 'union all', 'values', 'set']);
+  const INDENT = new Set(['and', 'or', 'on']);
+  // Split into protected pieces (strings, quoted names, comments) and code.
+  const parts = sql.match(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|--[^\n]*|\/\*[\s\S]*?\*\/|[^'"`-]+|-/g) ?? [sql];
+  const kwRe = new RegExp(`\\b(${KW.map((k) => k.replace(' ', '\\s+')).join('|')})\\b`, 'gi');
+  const out = parts.map((p) => {
+    if (/^['"`]|^--|^\/\*/.test(p)) return p;
+    return p.replace(/\s+/g, ' ').replace(kwRe, (m) => {
+      const k = m.toLowerCase().replace(/\s+/g, ' ');
+      const up = k.toUpperCase();
+      if (BREAK.has(k)) return `\n${up}`;
+      if (INDENT.has(k)) return `\n  ${up}`;
+      return up;
+    });
+  }).join('');
+  return out.replace(/;\s*/g, ';\n').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+}
 
 export class SqlTab {
   el: HTMLElement;
   private sid?: string;
-  private tree = h('div', { class: 'sq-tree' });
+  private tree = h('div', { class: 'sq-tree lst', role: 'listbox', 'aria-label': '表' });
   private treeBox: HTMLElement;
-  private bar = h('div', { class: 'sq-tabs' });
   private body = h('div', { class: 'sq-body' });
+  private dbSel!: HTMLSelectElement;
+  private filterIn!: HTMLInputElement;
+  /** The database the list shows; queries run against it (USE / search_path) when it isn't the default. */
+  private curDb?: string;
+  /** The single query editor (design: no inner tabs) and its entry points. */
+  private q!: { editor: HTMLTextAreaElement; exec: (sql: string) => Promise<void>; set: (sql: string, run?: boolean) => void };
   private status = h('span', { class: 'cb-srv' }, '连接中…');
   private dbs: DbNode[] = [];
   private objs = new Map<string, ObjNode[]>();
   private cols = new Map<string, ColInfo[]>();
-  private open = new Set<string>();
-  private showSys = false;
   private filter = '';
-  private kinds = new Set<string>(['table', 'view', 'function', 'procedure']);
-  private subs: Sub[] = [];
-  private cur?: string;
-  private queryN = 0;
+  /** Lower half: query results, or the open table's grid. */
+  private lower = h('div', { class: 'sq-lower' });
+  private results = h('div', { class: 'results' });
+  private tableView?: TableView;
   private treeErr?: string;
   onTitle?: (s: 'ok' | 'off' | 'warn') => void;
 
   constructor(readonly conn: Conn) {
-    const filter = h('input', { class: 'in', placeholder: '搜索表、视图、列…', oninput: (e: any) => { this.filter = e.target.value.trim().toLowerCase(); this.drawTree(); } });
-    const kindBtn = (k: string, label: string) => h('span', { class: `sq-k on`, onclick: (e: any) => { this.kinds.has(k) ? this.kinds.delete(k) : this.kinds.add(k); e.target.classList.toggle('on'); this.drawTree(); } }, label);
-    this.treeBox = h('div', { class: 'sq-left' },
-      h('div', { class: 'sq-lt' }, filter),
-      h('div', { class: 'sq-kinds' }, kindBtn('table', '表'), kindBtn('view', '视图'), kindBtn('function', '函数'), kindBtn('procedure', '过程'),
-        h('label', { class: 'sq-sys' }, h('input', { type: 'checkbox', onchange: (e: any) => { this.showSys = e.target.checked; this.drawTree(); } }), '系统库')),
+    // Design (2026-11-30): a database picker on top, then a flat list of tables (with row counts),
+    // 视图, 函数 / 过程. A filter box shows only when the list is long.
+    this.dbSel = h('select', { class: 'in', 'aria-label': '数据库', onchange: () => this.pickDb(this.dbSel.value) }) as HTMLSelectElement;
+    this.filterIn = h('input', { class: 'in', placeholder: '筛选表…', hidden: true, oninput: (e: any) => { this.filter = e.target.value.trim().toLowerCase(); this.drawTree(); } }) as HTMLInputElement;
+    this.treeBox = h('div', { class: 'sq-left dbtree' },
+      h('div', { class: 'hd' }, this.dbSel, this.filterIn),
       this.tree);
-    const right = h('div', { class: 'sq-right' }, this.bar, this.body);
+    const right = h('div', { class: 'sq-right' }, this.body);
     const row = h('div', { class: 'sq-main' });
     split(row, this.treeBox, right, { axis: 'x', key: 'sql.tree', sized: 'a', def: 270, min: 160, max: () => Math.max(200, row.clientWidth - 360) });
     // Header strip (2026-11-30 redesign): connection facts on the left, server version and
@@ -77,11 +101,11 @@ export class SqlTab {
   }
 
   focus() {
-    this.subs.find((s) => s.id === this.cur)?.focus?.();
+    this.q?.editor.focus();
   }
 
   dispose() {
-    for (const s of this.subs) s.dispose?.();
+    this.tableView?.dispose();
     if (this.sid) call('closeSession', this.sid);
   }
 
@@ -112,13 +136,40 @@ export class SqlTab {
       this.dbs = [];
       this.treeErr = e.message;
     }
-    if (!this.open.size) {
+    if (!this.curDb || !this.dbs.some((d) => d.name === this.curDb)) {
       const want = this.conn.database || (this.conn.type === 'pg' ? 'public' : undefined);
-      const first = this.dbs.find((d) => d.name === want) ?? this.dbs.filter((d) => !d.system).length === 1 ? this.dbs.find((d) => !d.system) : undefined;
-      if (first) this.open.add(`db:${first.name}`);
+      this.curDb = (this.dbs.find((d) => d.name === want) ?? this.dbs.find((d) => !d.system) ?? this.dbs[0])?.name;
     }
-    for (const k of this.open) if (k.startsWith('db:')) await this.loadObjs(k.slice(3));
+    this.drawDbSel();
+    if (this.curDb) await this.loadObjs(this.curDb);
     this.drawTree();
+  }
+
+  /** Database picker: user databases first, system ones in their own group. */
+  private drawDbSel() {
+    const opt = (d: DbNode) => h('option', { value: d.name, selected: d.name === this.curDb || undefined }, d.system ? d.name : `${d.name}${d.tables ? `（${d.tables} 张表）` : ''}`);
+    const user = this.dbs.filter((d) => !d.system), sys = this.dbs.filter((d) => d.system);
+    clear(this.dbSel, ...user.map(opt), sys.length ? h('optgroup', { label: '系统库' }, ...sys.map(opt)) : null);
+    this.dbSel.title = this.curDb ?? '';
+  }
+
+  private async pickDb(db: string) {
+    if (db === this.curDb) return;
+    this.curDb = db;
+    this.filter = '';
+    this.filterIn.value = '';
+    this.dbSel.title = db;
+    if (!this.objs.has(db)) { clear(this.tree, h('div', { class: 'd', style: { padding: '10px' } }, '加载中…')); await this.loadObjs(db); }
+    this.drawTree();
+    // Queries follow the picked database: switch the session in the background, keep the editor text.
+    if (this.sid && !this.dbs.find((d) => d.name === db)?.system) {
+      await call('sqlRun', this.sid, this.useStmt(db)).catch((e: any) => toast(`切换到 ${db} 失败：${e.message}`, 'err'));
+    }
+  }
+
+  /** Statement that switches the session to `db` (MySQL USE / PostgreSQL search_path). */
+  private useStmt(db: string) {
+    return this.conn.type === 'pg' ? `SET search_path TO ${this.ident(db)};` : `USE ${this.ident(db)};`;
   }
 
   private async loadObjs(db: string) {
@@ -130,66 +181,39 @@ export class SqlTab {
     }
   }
 
-  private async toggle(key: string, load?: () => Promise<void>) {
-    if (this.open.has(key)) this.open.delete(key);
-    else { this.open.add(key); if (load) await load(); }
-    this.drawTree();
-  }
 
   private drawTree() {
     if (this.treeErr) {
       return clear(this.tree, h('div', { class: 'r', style: { padding: '10px', lineHeight: '1.6', fontSize: '12px' } }, this.treeErr),
         h('div', { class: 'd', style: { padding: '0 10px', fontSize: '12px', lineHeight: '1.6' } }, '可以在右侧直接写 SQL。也可以检查这个账号是否有 SHOW DATABASES / 读取 information_schema 的权限。'));
     }
+    const db = this.curDb;
+    if (!db) return clear(this.tree, h('div', { class: 'd', style: { padding: '10px' } }, '没有可访问的库'));
+    const all = this.objs.get(db);
+    if (!all) return clear(this.tree, h('div', { class: 'd', style: { padding: '10px' } }, '加载中…'));
+    // The filter box only shows when there is something to filter.
+    this.filterIn.hidden = all.length <= 12 && !this.filter;
     const f = this.filter;
-    const rows: (HTMLElement | null)[] = [];
-    const dbs = this.dbs.filter((d) => this.showSys || !d.system);
-    for (const db of dbs) {
-      const dk = `db:${db.name}`;
-      const objs = (this.objs.get(db.name) ?? []).filter((o) => this.kinds.has(o.kind));
-      const hit = (o: ObjNode) => !f || o.name.toLowerCase().includes(f) || (this.cols.get(`${db.name}.${o.name}`) ?? []).some((c) => c.name.toLowerCase().includes(f));
-      const shown = objs.filter(hit);
-      if (f && this.objs.has(db.name) && !shown.length && !db.name.toLowerCase().includes(f)) continue;
-      const isOpen = this.open.has(dk) || (!!f && shown.length > 0);
-      rows.push(h('div', { class: `n ${db.system ? 'd' : ''}`, onclick: () => this.toggle(dk, () => this.loadObjs(db.name)), oncontextmenu: (e: MouseEvent) => this.dbMenu(e, db.name) },
-        twisty(isOpen), ic('db'), h('span', { class: 'nm' }, db.name),
-        h('small', null, db.system ? '系统' : `${db.tables} 张表${db.size ? ' · ' + fmtBytes(db.size) : ''}`)));
-      if (!isOpen) continue;
-      if (!this.objs.has(db.name)) { rows.push(h('div', { class: 'n l1 d' }, '加载中…')); continue; }
-      const groups: [string, string, ObjNode[]][] = [
-        ['table', '表', shown.filter((o) => o.kind === 'table')],
-        ['view', '视图', shown.filter((o) => o.kind === 'view')],
-        ['fn', '函数 / 存储过程', shown.filter((o) => o.kind === 'function' || o.kind === 'procedure')],
-      ];
-      for (const [gk, label, list] of groups) {
-        if (!list.length) continue;
-        const key = `g:${db.name}:${gk}`;
-        const gOpen = !this.open.has(`closed:${key}`);
-        rows.push(h('div', { class: 'n l1', onclick: () => { this.open.has(`closed:${key}`) ? this.open.delete(`closed:${key}`) : this.open.add(`closed:${key}`); this.drawTree(); } },
-          twisty(gOpen), h('span', { class: 'nm' }, label), h('small', null, String(list.length))));
-        if (!gOpen) continue;
-        for (const o of list.slice(0, 2000)) {
-          const tk = `t:${db.name}.${o.name}`;
-          const tOpen = this.open.has(tk);
-          const canOpen = o.kind === 'table' || o.kind === 'view';
-          rows.push(h('div', { class: `n l2 ${this.cur === tk ? 'sel' : ''}`, title: o.comment ? `${o.name} · ${o.comment}` : o.name,
-            onclick: () => canOpen && this.toggle(tk, async () => { if (!this.cols.has(`${db.name}.${o.name}`)) this.cols.set(`${db.name}.${o.name}`, await call<ColInfo[]>('sqlColumns', this.sid, db.name, o.name).catch(() => [])); }),
-            ondblclick: () => canOpen && this.openTable(db.name, o.name),
-            oncontextmenu: (e: MouseEvent) => canOpen && this.tableMenu(e, db.name, o.name) },
-          twisty(canOpen ? tOpen : undefined), ic(KIND_ICON[o.kind] ?? 'table'), h('span', { class: 'nm' }, o.name),
-          o.rows !== undefined ? h('small', null, wan(o.rows)) : null));
-          if (tOpen) for (const c of this.cols.get(`${db.name}.${o.name}`) ?? []) {
-            rows.push(h('div', { class: 'n l3 d', title: c.comment || undefined, ondblclick: () => this.insertText(c.name) },
-              c.key ? h('span', { class: 'pk', title: '主键' }, icon('key')) : twisty(), h('span', { class: 'nm' }, `${c.name}`), h('small', null, c.type)));
-          }
-        }
-        if (list.length > 2000) rows.push(h('div', { class: 'n l2 d' }, `… 还有 ${list.length - 2000} 个，用搜索缩小范围`));
-      }
-      if (!shown.length) rows.push(h('div', { class: 'n l1 d' }, f ? '没有匹配' : '没有表'));
-    }
-    if (!dbs.length) rows.push(h('div', { class: 'd', style: { padding: '10px' } }, this.dbs.length ? '只有系统库，勾选上方「系统库」显示' : '没有可访问的库'));
-    clear(this.tree, ...rows);
+    const shown = all.filter((o) => !f || o.name.toLowerCase().includes(f));
+    const item = (o: ObjNode) => {
+      const canOpen = o.kind === 'table' || o.kind === 'view';
+      return h('button', { type: 'button', class: 'li', role: 'option', 'aria-selected': String(this.selTable === o.name), title: o.comment ? `${o.name} · ${o.comment}` : o.name,
+        onclick: () => canOpen && this.openTable(db, o.name),
+        oncontextmenu: (e: MouseEvent) => (canOpen ? this.tableMenu(e, db, o.name) : e.preventDefault()) },
+        ic(KIND_ICON[o.kind] ?? 'table'), h('span', { class: 'k' }, o.name), o.rows !== undefined ? h('span', { class: 'm' }, wan(o.rows)) : null);
+    };
+    const sec = (label: string, list: ObjNode[]) => (list.length ? [h('div', { class: 'tsec' }, label), ...list.slice(0, 2000).map(item)] : []);
+    const tables = shown.filter((o) => o.kind === 'table');
+    clear(this.tree,
+      ...tables.slice(0, 2000).map(item),
+      ...sec('视图', shown.filter((o) => o.kind === 'view')),
+      ...sec('函数 / 存储过程', shown.filter((o) => o.kind === 'function' || o.kind === 'procedure')),
+      shown.length > 2000 ? h('div', { class: 'd', style: { padding: '6px 10px' } }, `只显示前 2000 个，用上面的筛选缩小范围`) : null,
+      !shown.length ? h('div', { class: 'd', style: { padding: '10px' } }, f ? '没有匹配' : '这个库里没有表') : null);
+    this.tree.oncontextmenu = (e) => { if (e.target === this.tree) this.dbMenu(e, db); };
   }
+  /** Table whose rows the result grid shows (highlighted in the list). */
+  private selTable?: string;
 
   private get writable() {
     return !this.conn.readOnly;
@@ -200,7 +224,7 @@ export class SqlTab {
     const sys = this.dbs.find((d) => d.name === db)?.system;
     const w = this.writable && !sys;
     contextMenu(e.clientX, e.clientY, [
-      { label: '新建查询（使用这个库）', act: () => this.newQuery(this.conn.type === 'pg' ? `SET search_path TO ${this.ident(db)};\n` : `USE ${this.ident(db)};\n`) },
+      { label: '在编辑器里写 USE', act: () => this.q.set(`${this.useStmt(db)}\n`) },
       '-',
       { label: '＋ 新建表…', disabled: !w, hint: this.conn.readOnly ? '只读' : sys ? '系统库' : undefined, act: () => this.newTable(db) },
       { label: `新建${this.conn.type === 'pg' ? ' schema' : '库'}…`, disabled: !this.writable, act: () => this.createDb() },
@@ -222,7 +246,7 @@ export class SqlTab {
       { label: '打开表', act: () => this.openTable(db, t) },
       { label: '设计表…', disabled: !w, hint: this.conn.readOnly ? '只读' : isView ? '视图' : undefined, act: () => this.designExisting(db, t) },
       { label: '查看结构', act: () => this.openTable(db, t, 'struct') },
-      { label: '在新查询中 SELECT', act: () => this.newQuery(`SELECT * FROM ${q} LIMIT 100;`) },
+      { label: '在编辑器里写 SELECT', act: () => this.q.set(`SELECT * FROM ${q} LIMIT 100;`) },
       '-',
       { label: '＋ 新建表…', disabled: !w, act: () => this.newTable(db) },
       '-',
@@ -243,18 +267,16 @@ export class SqlTab {
     if (!this.sid) return;
     if (await designTable(this.conn, this.sid, db, t)) {
       this.cols.delete(`${db}.${t}`);
-      // An open tab for this table shows stale columns; close and reopen it.
-      const id = `t:${db}.${t}`;
-      const open = this.subs.find((s) => s.id === id);
+      // The grid for this table shows stale columns; reopen it.
       await this.afterDdl(db);
-      if (open) { open.dispose?.(); open.el.remove(); this.subs.splice(this.subs.indexOf(open), 1); this.openTable(db, t); }
+      if (this.selTable === t) { this.tableView = undefined; this.openTable(db, t); }
     }
   }
 
   private async afterDdl(db: string) {
     const fresh = await call<DbNode[]>('sqlDatabases', this.sid).catch(() => this.dbs);
     this.dbs = fresh;
-    this.open.add(`db:${db}`);
+    this.drawDbSel();
     await this.loadObjs(db);
     this.drawTree();
   }
@@ -276,11 +298,8 @@ export class SqlTab {
       const r = await guarded(this.conn.name, label, (confirm) => call<string>('sqlObjectOp', this.sid, op, db, t, confirm));
       if (r === undefined) return;
       toast('已执行', 'ok');
-      if (op === 'dropTable' && t) {
-        const s = this.subs.find((x) => x.id === `t:${db}.${t}`);
-        if (s) { s.el.remove(); this.subs.splice(this.subs.indexOf(s), 1); if (!this.subs.length) this.newQuery(); else this.show(this.subs[0].id); }
-      }
-      if (op === 'dropDb') { this.open.delete(`db:${db}`); this.objs.delete(db); this.dbs = await call<DbNode[]>('sqlDatabases', this.sid).catch(() => this.dbs); this.drawTree(); }
+      if (op === 'dropTable' && t && this.selTable === t) { this.selTable = undefined; this.showBelow(null); }
+      if (op === 'dropDb') { this.objs.delete(db); if (this.curDb === db) this.curDb = undefined; this.dbs = await call<DbNode[]>('sqlDatabases', this.sid).catch(() => this.dbs); this.drawTree(); }
       else await this.afterDdl(db);
     } catch (e: any) {
       toast(e.message, 'err');
@@ -302,53 +321,23 @@ export class SqlTab {
   }
 
   private insertText(text: string) {
-    const s = this.subs.find((x) => x.id === this.cur);
-    const ta = s?.el.querySelector('textarea') as HTMLTextAreaElement | null;
+    const ta = this.q?.editor;
     if (!ta) return;
     ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
     ta.focus();
   }
 
-  // ---------- inner tabs ----------
-  private add(s: Sub) {
-    this.subs.push(s);
-    this.body.appendChild(s.el);
-    this.show(s.id);
-  }
-
-  private show(id: string) {
-    this.cur = id;
-    for (const s of this.subs) s.el.style.display = s.id === id ? '' : 'none';
-    this.drawBar();
-    this.subs.find((s) => s.id === id)?.focus?.();
-    if (id.startsWith('t:')) this.drawTree();
-  }
-
-  private async closeSub(id: string) {
-    const i = this.subs.findIndex((s) => s.id === id);
-    if (i < 0) return;
-    const s = this.subs[i];
-    if (s.confirmClose && !(await s.confirmClose())) return;
-    s.dispose?.();
-    s.el.remove();
-    this.subs.splice(i, 1);
-    if (!this.subs.length) this.newQuery();
-    else if (this.cur === id) this.show(this.subs[Math.min(i, this.subs.length - 1)].id);
-    else this.drawBar();
-  }
-
-  private drawBar() {
-    clear(this.bar, ...this.subs.map((s) => h('span', { class: `sq-t ${s.id === this.cur ? 'on' : ''}`, title: s.title, onclick: () => this.show(s.id),
-      onauxclick: (e: MouseEvent) => { if (e.button === 1) this.closeSub(s.id); } },
-    ic(s.icon), h('span', { class: 'nm' }, s.title), h('span', { class: 'x', title: '关闭', onclick: (e: Event) => { e.stopPropagation(); this.closeSub(s.id); } }, icon('x')))),
-    h('span', { class: 'sq-t add', onclick: () => this.newQuery() }, icon('plus'), '新查询'));
+  /** Show a table view (or query results) in the lower half; the editor above always stays. */
+  private showBelow(el: HTMLElement | null) {
+    this.tableView?.dispose();
+    this.tableView = undefined;
+    clear(this.lower);
+    this.lower.appendChild(el ?? this.results);
   }
 
   private newQuery(initial = '') {
-    const n = ++this.queryN;
-    const id = `q:${n}`;
     const isPg = this.conn.type === 'pg';
-    const results = h('div', { class: 'results' });
+    const results = this.results;
     const stat = h('span', { class: 'd' });
     let running = false;
     const editor = h('textarea', { class: 'in sq-ed', spellcheck: 'false',
@@ -364,6 +353,9 @@ export class SqlTab {
       running = true;
       const t0 = Date.now();
       clear(results, h('div', { class: 'd', style: { padding: '14px' } }, '执行中…'));
+      this.showBelow(null);
+      this.selTable = undefined;
+      this.drawTree();
       try {
         const sets = await guarded(this.conn.name, sql, (confirm) => call<ResultSet[]>('sqlRun', this.sid, sql, confirm));
         if (!sets) return void clear(results, h('div', { class: 'd', style: { padding: '14px' } }, '已取消'));
@@ -376,26 +368,64 @@ export class SqlTab {
         running = false;
       }
     };
+    // Line-number gutter beside the editor (design), kept in step on input and scroll.
+    const gut = h('div', { class: 'gut', 'aria-hidden': 'true' });
+    const paintGut = () => {
+      const n = Math.max(1, editor.value.split('\n').length);
+      if (gut.childElementCount !== n) clear(gut, ...Array.from({ length: n }, (_, i) => h('span', null, String(i + 1))));
+      gut.scrollTop = editor.scrollTop;
+    };
+    editor.addEventListener('input', paintGut);
+    editor.addEventListener('scroll', () => (gut.scrollTop = editor.scrollTop));
+    const explain = () => { const s = currentSql().replace(/;\s*$/, ''); if (s) exec(`EXPLAIN ${s}`); };
     editor.onkeydown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); exec(currentSql()); }
-      if (e.key === 'Tab') { e.preventDefault(); editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end'); }
+      if (e.key === 'Tab') { e.preventDefault(); editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end'); paintGut(); }
     };
-    // Query bar above the editor (2026-11-30 redesign).
+    // 执行计划 lives in the editor's right-click menu (the design's bar has 格式化 instead).
+    editor.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const sel = editor.selectionStart !== editor.selectionEnd;
+      contextMenu(e.clientX, e.clientY, [
+        { label: sel ? '执行选中部分' : '执行', hint: 'Ctrl+Enter', act: () => exec(currentSql()) },
+        { label: '执行计划（EXPLAIN）', act: explain },
+        { label: '格式化', act: () => format() },
+        '-',
+        { label: '复制', disabled: !sel, act: () => navigator.clipboard.writeText(editor.value.slice(editor.selectionStart, editor.selectionEnd)) },
+        { label: '粘贴', act: () => navigator.clipboard.readText().then((t) => { editor.setRangeText(t, editor.selectionStart, editor.selectionEnd, 'end'); paintGut(); }) },
+        { label: '全选', act: () => editor.select() },
+      ]);
+    });
+    const format = () => {
+      editor.value = formatSql(editor.value);
+      paintGut();
+      editor.focus();
+    };
+    const setSql = (sql: string, run = false) => {
+      editor.value = sql;
+      paintGut();
+      editor.focus();
+      if (run) exec(sql.trim());
+    };
+    // Query bar above the editor, the design's buttons (2026-11-30).
     const toolbar = h('div', { class: 'sqlbar' },
       barBtn('play', '执行', () => exec(currentSql()), 'pri'),
       h('span', { class: 'kbd' }, 'Ctrl+Enter'),
-      barBtn('radar', '执行计划', () => { const s = currentSql().replace(/;\s*$/, ''); if (s) exec(`EXPLAIN ${s}`); }, 'ghost'),
-      barBtn('cmdlist', '命令库', async () => { const c = await pickCommand(['sql']); if (c) { editor.setRangeText(c, editor.selectionStart, editor.selectionEnd, 'end'); editor.focus(); } }, 'ghost'),
+      barBtn('braces', '格式化', format, 'ghost'),
+      barBtn('cmdlist', '命令库', async () => { const c = await pickCommand(['sql']); if (c) { editor.setRangeText(c, editor.selectionStart, editor.selectionEnd, 'end'); paintGut(); editor.focus(); } }, 'ghost'),
       barBtn('history', '历史', () => this.showHistory(editor), 'ghost'),
       h('span', { class: 'grow' }),
       stat,
       this.conn.readOnly ? h('span', { class: 'hint' }, '只读连接会自动拦截写 SQL') : null);
-    const top = h('div', { class: 'sq-edbox' }, toolbar, editor);
+    const top = h('div', { class: 'sq-edbox' }, toolbar, h('div', { class: 'editor' }, gut, editor));
     const el = h('div', { class: 'sq-sub' });
     // Default: editor one third, results two thirds.
-    split(el, top, results, { axis: 'y', key: 'sql.editor2', sized: 'a', def: () => Math.round(el.clientHeight / 3), min: 90, max: () => Math.max(120, el.clientHeight - 80) });
-    this.add({ id, title: `查询 ${n}`, icon: 'terminal', el, focus: () => editor.focus(),
-      confirmClose: async () => !editor.value.trim() || !!(await modal('关闭查询？', h('div', null, '编辑器里的 SQL 会丢失（历史记录里还能找到执行过的语句）。'), [{ label: '取消' }, { label: '关闭', kind: 'dan', value: true }], 400)) });
+    split(el, top, this.lower, { axis: 'y', key: 'sql.editor2', sized: 'a', def: () => Math.round(el.clientHeight / 3), min: 90, max: () => Math.max(120, el.clientHeight - 80) });
+    this.body.appendChild(el);
+    this.lower.appendChild(results);
+    this.q = { editor, exec, set: setSql };
+    editor.value = initial;
+    paintGut();
     if (initial && /^SELECT\b/i.test(initial.trim())) exec(initial.trim());
   }
 
@@ -427,14 +457,23 @@ export class SqlTab {
   }
 
   // ---------- table tab ----------
-  private openTable(db: string, table: string, view: 'data' | 'struct' = 'data') {
-    const id = `t:${db}.${table}`;
-    if (this.subs.find((s) => s.id === id)) return this.show(id);
-    new TableView(this, db, table, view);
+  /**
+   * Design (2026-11-30): clicking a table puts `select * … limit` in the editor and shows the table's
+   * rows under it, paged and editable (the result grid of the design). The grid is the existing
+   * TableView, so 结构 / 索引 / DDL / 筛选 / 提交修改 still work.
+   */
+  private async openTable(db: string, table: string, view: 'data' | 'struct' = 'data') {
+    if (this.tableView && !(await this.tableView.confirmDiscard())) return;
+    const q = `${this.ident(db)}.${this.ident(table)}`;
+    this.q.set(`select *\n  from ${q}\n limit 50;`);
+    this.selTable = table;
+    this.drawTree();
+    const tv = new TableView(this, db, table, view);
+    this.showBelow(tv.el);
+    this.tableView = tv;
   }
 
   /** Used by TableView. */
-  addSub(s: Sub) { this.add(s); }
   get session() { return this.sid; }
   quote(s: string) { return this.ident(s); }
   afterWrite(db: string) { this.loadObjs(db).then(() => this.drawTree()); }
@@ -443,8 +482,8 @@ export class SqlTab {
 type Edits = Map<number, Map<string, unknown>>;
 
 class TableView {
-  private el = h('div', { class: 'sq-sub sq-tv' });
-  private head = h('div', { class: 'sq-th' });
+  readonly el = h('div', { class: 'sq-tv' });
+  dispose() { this.el.remove(); }
   private filt: HTMLElement;
   private grid = h('div', { class: 'sq-grid' });
   private foot = h('div', { class: 'sq-foot' });
@@ -469,12 +508,15 @@ class TableView {
       if (!(await this.confirmDiscard())) return;
       this.where = w.value.trim(); this.order = o.value.trim(); this.pageNo = 1; this.load();
     };
-    this.filt = h('div', { class: 'sq-filt' }, h('span', { class: 'd' }, 'WHERE'), w, h('span', { class: 'd' }, '排序'), o, h('button', { class: 'btn pri', onclick: apply }, '应用'),
-      h('button', { class: 'btn', onclick: () => { w.value = ''; o.value = ''; apply(); } }, '清除'));
-    this.el.append(this.head, this.filt, this.grid, this.foot, this.alt);
+    this.filt = h('div', { class: 'sq-filt' }, h('span', { class: 'd' }, 'WHERE'), w, h('span', { class: 'd' }, '排序'), o, h('button', { class: 'btn sm pri', onclick: apply }, '应用'),
+      h('button', { class: 'btn sm', onclick: () => { w.value = ''; o.value = ''; apply(); } }, '清除'));
+    // Design (2026-11-30): the result bar (rows · ms · hint · pager · CSV · commit) sits right above
+    // the grid. The WHERE filter and 结构 / 索引 / DDL are one click away in the bar (筛选 / 查看).
+    this.filt.hidden = true;
+    this.el.append(this.foot, this.filt, this.grid, this.alt);
     // Only one of grid / alt is visible; otherwise both flex and split the height.
     this.alt.style.display = 'none';
-    tab.addSub({ id: `t:${db}.${table}`, title: table, icon: 'table', el: this.el, confirmClose: () => this.confirmDiscard() });
+    this.size = 50;
     this.init();
   }
 
@@ -495,25 +537,37 @@ class TableView {
     if (this.view === 'data') this.load(); else this.switchView(this.view);
   }
 
+  /** The design has no table header strip; 结构 / 索引 / DDL / 筛选 open from the result bar's 查看 menu. */
   private drawHead() {
-    const btn = (v: typeof this.view, label: string) => h('button', { class: `btn ${this.view === v ? 'on' : ''}`, onclick: () => this.switchView(v) }, label);
-    const pk = this.cols.filter((c) => c.key).map((c) => c.name);
-    clear(this.head, h('span', { class: 'nm mono' }, `${this.db}.${this.table}`),
-      h('span', { class: 'd', style: { fontSize: '12px' } }, [this.obj?.kind === 'view' ? '视图' : '', this.obj?.rows !== undefined ? `约 ${wan(this.obj.rows)} 行` : '', this.obj?.size ? fmtBytes(this.obj.size) : '', pk.length ? `主键 ${pk.join(', ')}` : '无主键（只读）'].filter(Boolean).join(' · ')),
-      h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '6px' } }, btn('data', '数据'), btn('struct', '结构'), btn('index', '索引'), btn('ddl', 'DDL'),
-        barBtn('download', '导出', () => this.exportCsv())));
+    if (this.view !== 'data' && this.page === undefined) this.drawAltBar();
+  }
+  private viewMenu(anchor: HTMLElement) {
+    const r = anchor.getBoundingClientRect();
+    contextMenu(r.left, r.bottom + 4, [
+      { label: '数据', act: () => this.switchView('data') },
+      { label: '结构', act: () => this.switchView('struct') },
+      { label: '索引', act: () => this.switchView('index') },
+      { label: 'DDL', act: () => this.switchView('ddl') },
+      '-',
+      { label: this.filt.hidden ? 'WHERE / 排序筛选…' : '收起筛选', act: () => { this.filt.hidden = !this.filt.hidden; if (!this.filt.hidden) (this.filt.querySelector('input') as HTMLInputElement).focus(); } },
+    ]);
+  }
+  /** Bar shown above 结构 / 索引 / DDL: what it is and the way back to the data. */
+  private drawAltBar() {
+    const label = { data: '数据', struct: '结构', index: '索引', ddl: 'DDL' }[this.view];
+    clear(this.foot, h('span', null, h('b', { class: 'pg' }, `${this.db}.${this.table}`), ` · ${label}`),
+      h('span', { class: 'r' }, barBtn('table', '回到数据', () => this.switchView('data')), barBtn('eye', '查看', () => this.viewMenu(this.foot.querySelector('.r .btn:last-child') as HTMLElement), 'ghost')));
   }
 
   private async switchView(v: typeof this.view) {
     if (v !== 'data' && !(await this.confirmDiscard())) return;
     this.view = v;
-    this.drawHead();
     const data = v === 'data';
     this.filt.style.display = data ? '' : 'none';
     this.grid.style.display = data ? '' : 'none';
-    this.foot.style.display = data ? '' : 'none';
     this.alt.style.display = data ? 'none' : '';
     if (data) return this.load();
+    this.drawAltBar();
     clear(this.alt, h('div', { class: 'd', style: { padding: '12px' } }, '加载中…'));
     try {
       if (v === 'struct') {
@@ -606,20 +660,28 @@ class TableView {
     const pages = p.total !== undefined ? Math.max(1, Math.ceil(p.total / p.size)) : undefined;
     const go = async (n: number) => { if (!(await this.confirmDiscard())) return; this.pageNo = n; this.load(); };
     const n = this.dirty;
-    const sizeSel = h('select', { class: 'in', style: { width: '90px' }, onchange: async (e: any) => { if (!(await this.confirmDiscard())) { e.target.value = String(this.size); return; } this.size = Number(e.target.value); this.pageNo = 1; this.load(); } },
-      ...[50, 200, 500, 1000].map((s) => h('option', { value: String(s), selected: s === this.size || undefined }, `${s} 行/页`))) as HTMLSelectElement;
+    const sizeSel = h('select', { class: 'in', 'aria-label': '每页行数', style: { width: '86px', height: '26px' }, onchange: async (e: any) => { if (!(await this.confirmDiscard())) { e.target.value = String(this.size); return; } this.size = Number(e.target.value); this.pageNo = 1; this.load(); } },
+      ...[20, 50, 100, 200, 500].map((s) => h('option', { value: String(s), selected: s === this.size || undefined }, `${s} 行/页`))) as HTMLSelectElement;
+    const hint = n ? h('span', { class: 'tag t-ro' }, `${n} 处修改未提交`)
+      : !this.editable ? h('span', { class: 'd' }, this.conn.readOnly ? '只读连接' : this.obj?.kind === 'view' ? '视图不能编辑' : this.pkIdx().length ? '' : '没有主键，不能直接编辑')
+      : h('span', { class: 'd' }, '双击单元格可修改');
+    const total = p.total !== undefined ? p.total : p.rows.length;
+    const viewBtn = barBtn('eye', '查看', () => this.viewMenu(viewBtn), 'ghost');
+    viewBtn.title = '结构 / 索引 / DDL / WHERE 筛选';
+    // Result bar as designed: 行数 · 耗时 · 提示 ... 翻页 / 每页 / 导出 CSV / 撤销 / 提交.
     clear(this.foot,
-      h('button', { class: 'btn sm', title: '上一页', 'aria-label': '上一页', disabled: p.page <= 1 || undefined, onclick: () => go(p.page - 1) }, icon('chev-l')),
-      h('span', { class: 'pg' }, `${p.page}${pages ? ' / ' + pages : ''}`),
-      h('button', { class: 'btn sm', title: '下一页', 'aria-label': '下一页', disabled: (pages ? p.page >= pages : p.rows.length < p.size) || undefined, onclick: () => go(p.page + 1) }, icon('chev')),
-      sizeSel,
-      h('span', { class: 'd' }, `${p.total !== undefined ? `共 ${p.total.toLocaleString()} 行` : '行数统计超时'} · ${p.ms}ms`),
-      n ? h('span', { class: 'tag t-ro' }, `${n} 处修改未提交`) : !this.editable ? h('span', { class: 'd' }, this.conn.readOnly ? '只读连接' : this.obj?.kind === 'view' ? '视图不能编辑' : this.pkIdx().length ? '' : '没有主键，不能直接编辑') : h('span', { class: 'd' }, '双击单元格修改'),
-      h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '6px' } },
-        this.editable ? barBtn('plus', '新增行', () => { this.added.push({}); this.drawGrid(); this.grid.scrollTop = this.grid.scrollHeight; }) : null,
-        n ? barBtn('x', '撤销修改', () => { this.edits.clear(); this.added = []; this.deleted.clear(); this.drawGrid(); }, 'ghost') : null,
-        n ? barBtn('check', '提交修改…', () => this.commit(), 'pri') : null,
-        barIcon('refresh', '重新加载', async () => { if (await this.confirmDiscard()) this.load(); })));
+      h('span', null, h('b', { class: 'pg' }, total.toLocaleString()), ' 行 · ', h('span', { class: 'pg' }, `${p.ms} ms`)),
+      hint,
+      h('span', { class: 'r' },
+        viewBtn,
+        this.editable && !n ? barBtn('plus', '新增行', () => { this.added.push({}); this.drawGrid(); this.grid.scrollTop = this.grid.scrollHeight; }, 'ghost') : null,
+        h('button', { class: 'btn sm', title: '上一页', 'aria-label': '上一页', disabled: p.page <= 1 || undefined, onclick: () => go(p.page - 1) }, icon('chev-l')),
+        h('span', { class: 'pg' }, `${p.page}${pages ? ' / ' + pages : ''}`),
+        h('button', { class: 'btn sm', title: '下一页', 'aria-label': '下一页', disabled: (pages ? p.page >= pages : p.rows.length < p.size) || undefined, onclick: () => go(p.page + 1) }, icon('chev')),
+        sizeSel,
+        barBtn('download', '导出 CSV', () => this.exportCsv()),
+        n ? barBtn('x', '撤销修改', () => { this.edits.clear(); this.added = []; this.deleted.clear(); this.drawGrid(); }, 'ghost keep') : null,
+        n ? barBtn('check', '提交修改…', () => this.commit(), 'pri') : null));
   }
 
   private editCell(td: HTMLElement, row: number, col: string, cur: unknown) {
@@ -709,7 +771,7 @@ class TableView {
     }
   }
 
-  private async confirmDiscard() {
+  async confirmDiscard() {
     if (!this.dirty) return true;
     return !!(await modal('放弃未提交的修改？', h('div', null, `${this.table} 有 ${this.dirty} 处修改还没提交。`), [{ label: '返回' }, { label: '放弃修改', kind: 'dan', value: true }], 420));
   }

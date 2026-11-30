@@ -1,14 +1,14 @@
-import { h, clear, call, toast, fmtTtl, guarded, ApiError } from '../util';
+import { h, clear, call, toast, fmtTtl, fmtBytes, guarded, ApiError } from '../util';
 import { split } from '../splitter';
 import { Conn } from '../state';
 import { InlinePicker, placeCommand, selectNextToken, fillSelectedToken, hasToken } from '../inlinePicker';
 import { newRedisKey } from '../redisNewKey';
 import { contextMenu, modal, confirmDelete } from '../util';
 import { icon } from '../icons';
-import { connBar, barBtn, roBar } from '../connBar';
+import { connBar, barBtn, barIcon, roBar } from '../connBar';
 
 interface KeyInfo { key: string; type: string; ttl: number }
-interface KeyValue { key: string; type: string; ttl: number; value: any; truncated: boolean; size: number }
+interface KeyValue { key: string; type: string; ttl: number; value: any; truncated: boolean; size: number; bytes?: number }
 
 /** Pretty-print if the string is JSON; otherwise return as-is. */
 function pretty(s: string): string {
@@ -68,12 +68,13 @@ export class RedisTab {
     // Layout: two columns share the same bands (toolbar 44px, sub bar 28px), so
     // the left and right edges line up. Output and input span the full width below.
     const keys = h('div', { class: 'keys rp-col' },
-      h('div', { class: 'rp-top' }, h('span', { class: 'rp-search' }, icon('search'), pat), h('button', { class: 'btn', onclick: () => { this.pattern = pat.value || '*'; this.scan(true); } }, 'SCAN')),
+      // Design (2026-11-30): pattern box (Enter scans), type chips under it, no SCAN button.
+      h('div', { class: 'rp-top' }, h('span', { class: 'rp-search', title: '回车按这个模式重新 SCAN' }, icon('search'), pat)),
       this.kmeta, this.klist, this.more);
     this.kmeta.classList.add('rp-sub');
     this.toggleBtn = h('button', { class: 'icon-btn', title: '展开 / 收起命令输出', onclick: () => this.setOutput(!this.outOpen) }) as HTMLButtonElement;
     const outBox = h('div', { class: 'cons-out' },
-      h('div', { class: 'cons-oh' }, h('span', { class: 'd' }, '命令输出'), this.outCmd,
+      h('div', { class: 'cons-oh' }, icon('terminal'), h('span', null, '命令'), this.outCmd,
         h('span', { style: { marginLeft: 'auto' } }),
         barBtn('trash', '清空', () => { clear(this.out); this.outCmd.textContent = ''; }, 'ghost'),
         barBtn('chev-d', '收起', () => this.setOutput(false), 'ghost')),
@@ -84,9 +85,8 @@ export class RedisTab {
     this.toggleBtn.classList.add('btn');
     this.toggleBtn.classList.remove('icon-btn');
     const dhd = h('div', { class: 'dhd rp-top' }, h('span', { class: 'd' }, '选择左侧 key 查看'));
-    const dsub = h('div', { class: 'dsub rp-sub' });
     this.detail.classList.add('rp-col');
-    this.detail.append(dhd, dsub, h('div', { class: 'dbody' }));
+    this.detail.append(dhd, h('div', { class: 'dbody' }));
     const cols = h('div', { class: 'rp-cols' });
     split(cols, keys, this.detail, { axis: 'x', key: 'redis.keys', sized: 'a', def: 380, min: 200, max: () => Math.max(240, cols.clientWidth - 360) });
     this.mid = h('div', { class: 'rp-mid' });
@@ -96,7 +96,8 @@ export class RedisTab {
       !conn.readOnly && barBtn('plus', '新建 Key', () => this.newKey(), 'pri'),
       h('button', { type: 'button', class: 'btn sm', title: '命令库（也可以在空输入框里按 /）', onclick: () => this.openPicker() }, icon('cmdlist'), '命令库')]);
     this.el = h('div', { class: 'pane redis-pane rp conn' }, bar, roBar(conn), body);
-    this.setOutput(localStorage.getItem('sd.redis.outOpen') === '1');
+    // The design keeps the command panel open; it can still be collapsed (remembered).
+    this.setOutput(localStorage.getItem('sd.redis.outOpen') !== '0');
     this.connect();
   }
 
@@ -105,17 +106,18 @@ export class RedisTab {
   }
 
   private async connect() {
-    clear(this.kmeta, `正在连接 ${this.conn.host}:${this.conn.port} …`);
+    clear(this.klist, h('div', { class: 'd', style: { padding: '12px' } }, `正在连接 ${this.conn.host}:${this.conn.port} …`));
     try {
       const r = await call<{ sid: string; info: string; hops: string[] }>('openSession', this.conn.id);
       this.sid = r.sid;
       this.connInfo = r.info;
       this.srv.textContent = r.info;
       this.srv.title = [r.info, r.hops.length ? `经 ${r.hops.join(' → ')}` : ''].filter(Boolean).join(' · ');
+      this.print(`已连接 ${this.conn.host}:${this.conn.port} · ${r.info}${r.hops.length ? ` · 经 ${r.hops.join(' → ')}` : ''}`, 'd');
       this.onTitle?.('ok');
       this.scan(true);
     } catch (e: any) {
-      clear(this.kmeta, h('span', { class: 'r' }, icon('x'), ` ${e.message}`));
+      clear(this.klist, h('div', { class: 'r', style: { padding: '12px' } }, icon('x'), ` ${e.message}`));
       this.srv.textContent = '未连接';
       this.onTitle?.('warn');
       clear(this.more, h('button', { class: 'btn', onclick: () => this.connect() }, '重新连接'));
@@ -172,8 +174,9 @@ export class RedisTab {
     }
     clear(this.more, '扫描中…');
     try {
-      const r = await call<{ cursor: string; keys: KeyInfo[] }>('redisScan', this.sid, this.pattern, this.cursor);
+      const r = await call<{ cursor: string; keys: KeyInfo[]; total?: number }>('redisScan', this.sid, this.pattern, this.cursor);
       this.cursor = r.cursor;
+      this.total = r.total;
       const seen = new Set(this.keys.map((k) => k.key));
       this.keys.push(...r.keys.filter((k) => !seen.has(k.key)));
       this.renderKeys();
@@ -183,15 +186,24 @@ export class RedisTab {
   }
 
   private renderKeys() {
-    const sorted = [...this.keys].sort((a, b) => a.key.localeCompare(b.key));
-    clear(this.kmeta, `匹配 ${this.pattern} · 已加载 `, h('b', { class: 'mono' }, String(this.keys.length)), ' 个');
-    clear(this.klist, sorted.map((k) =>
+    // Type chips (design): 全部 / string / hash / list / set / zset, filter the scanned keys.
+    const types = ['all', 'string', 'hash', 'list', 'set', 'zset'];
+    clear(this.kmeta, ...types.map((t) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(this.typeFilter === t), onclick: () => { this.typeFilter = t; this.renderKeys(); } }, t === 'all' ? '全部' : t)));
+    const sorted = [...this.keys].filter((k) => this.typeFilter === 'all' || k.type === this.typeFilter).sort((a, b) => a.key.localeCompare(b.key));
+    clear(this.klist, sorted.length ? sorted.map((k) =>
       h('div', { class: `k ${k.key === this.selected ? 'sel' : ''}`, onclick: () => this.open(k.key), title: k.key, oncontextmenu: (e: MouseEvent) => this.keyMenu(e, k.key) },
-        h('span', { class: `kt kt-${k.type}` }, k.type.toUpperCase().slice(0, 6)),
+        h('span', { class: `kt kt-${k.type}` }, k.type),
         h('span', { class: 'nm' }, k.key),
-        k.ttl >= 0 && h('small', { class: 'd', style: { marginLeft: 'auto', fontSize: '11px' } }, fmtTtl(k.ttl)))));
-    clear(this.more, this.cursor === '0' ? '已扫描完毕 · 使用 SCAN，不会阻塞生产' : barBtn('down', '继续扫描', () => this.scan(false)));
+        k.ttl >= 0 && h('small', { class: 'd', style: { marginLeft: 'auto', fontSize: '11px' } }, fmtTtl(k.ttl))))
+      : h('div', { class: 'rk-empty' }, h('b', null, '没有匹配的 Key'), h('span', { class: 'd' }, this.typeFilter !== 'all' ? `已扫描的里面没有 ${this.typeFilter} 类型` : '换个模式试试，比如 *dict*')));
+    // Footer (design): 已扫描 N / 总数 · 继续扫描.
+    const total = this.total !== undefined ? ` / ${this.total.toLocaleString()}` : '';
+    clear(this.more, h('span', null, '已扫描 ', h('b', { class: 'mono' }, String(this.keys.length)), total),
+      this.cursor === '0' ? h('span', { class: 'd', style: { marginLeft: 'auto' }, title: '使用 SCAN 分批扫描，不会阻塞线上 Redis' }, '已扫完')
+        : h('button', { class: 'btn sm', style: { marginLeft: 'auto' }, onclick: () => this.scan(false) }, '继续扫描'));
   }
+  private typeFilter = 'all';
+  private total?: number;
 
   private async open(key: string) {
     if (!this.sid) return;
@@ -203,20 +215,29 @@ export class RedisTab {
     try {
       const v = await call<KeyValue>('redisGet', this.sid, key);
       const ro = this.conn.readOnly;
+      // Design (2026-11-30): type · key · TTL / 大小 / 元素, then 设置 TTL / 复制 / 删除.
+      // 刷新 and 重命名 are in the 更多 menu and the key's right-click menu.
+      const more = barIcon('more', '更多', () => {
+        const r = more.getBoundingClientRect();
+        contextMenu(r.right - 160, r.bottom + 4, [
+          { label: '刷新', act: () => this.open(key) },
+          { label: '重命名…', disabled: ro, act: () => this.renameKey(key) },
+        ]);
+      });
+      const n = v.truncated && Array.isArray(v.value) ? `${v.size}（显示前 ${v.value.length}）` : String(v.size);
       clear(hd,
-        h('span', { class: `kt kt-${v.type}` }, v.type.toUpperCase()),
-        h('span', { class: 'k mono' }, v.key),
-        h('span', { class: 'd' }, 'TTL ', h('b', { class: 'y' }, fmtTtl(v.ttl))),
-        h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '8px' } },
-          h('button', { class: 'btn sm', title: '刷新', onclick: () => this.open(key) }, icon('refresh'), h('span', { class: 'lbl' }, '刷新')),
-          h('button', { class: 'btn sm', title: '复制 key', onclick: () => navigator.clipboard.writeText(key).then(() => toast('已复制 key', 'ok')) }, icon('copy'), h('span', { class: 'lbl' }, '复制 key')),
-          !ro && h('button', { class: 'btn sm', title: '设置 TTL', onclick: () => this.setTtl(key, v.ttl) }, icon('clock'), h('span', { class: 'lbl' }, '设置 TTL')),
-          !ro && h('button', { class: 'btn sm', title: '重命名', onclick: () => this.renameKey(key) }, icon('edit'), h('span', { class: 'lbl' }, '重命名')),
-          !ro && h('button', { class: 'btn sm dan', title: '删除', onclick: () => this.deleteKey(key, v) }, icon('trash'), h('span', { class: 'lbl' }, '删除'))),
+        h('span', { class: `kt kt-${v.type}` }, v.type),
+        h('span', { class: 'k mono', title: v.key }, v.key),
+        h('span', { class: 'meta' },
+          h('span', null, 'TTL ', h('b', null, v.ttl < 0 ? '永久' : fmtTtl(v.ttl))),
+          v.bytes !== undefined ? h('span', null, '大小 ', h('b', null, fmtBytes(v.bytes))) : null,
+          v.type !== 'string' ? h('span', null, '元素 ', h('b', null, n)) : h('span', null, '长度 ', h('b', null, String((v.value ?? '').length)))),
+        h('span', { class: 'r' },
+          !ro && barBtn('clock', '设置 TTL', () => this.setTtl(key, v.ttl)),
+          barBtn('copy', '复制', () => navigator.clipboard.writeText(key).then(() => toast('已复制 key', 'ok'))),
+          !ro && barBtn('trash', '删除', () => this.deleteKey(key, v), 'dan'),
+          more),
       );
-      const dsub = this.detail.querySelector('.dsub') as HTMLElement;
-      clear(dsub, v.type === 'string' ? `值 · ${(v.value ?? '').length} 字符` : `共 ${v.size} 项${v.truncated ? `（显示前 ${Array.isArray(v.value) ? v.value.length : ''} 项）` : ''}`,
-        !ro && v.type !== 'string' ? h('span', { style: { marginLeft: 'auto' } }, '每行右边可以编辑、删除') : null);
       clear(body, this.renderValue(v));
       if (!ro && v.type !== 'string' && v.type !== 'none') body.appendChild(h('div', { class: 'rk-addrow' }, h('button', { class: 'btn sm', onclick: () => this.addItem(v) }, icon('plus'), `添加${v.type === 'hash' ? '字段' : v.type === 'zset' ? '成员' : v.type === 'stream' ? '消息' : '一项'}`),
         v.type === 'list' ? h('button', { class: 'btn sm', onclick: () => this.addItem(v, true) }, icon('plus'), '加到开头') : null));
@@ -230,9 +251,12 @@ export class RedisTab {
     const acts = (i: number, r: string[]) => ro ? null : h('td', { class: 'rk-acts' },
       v.type !== 'stream' ? h('button', { type: 'button', class: 'ibtn', title: '编辑', 'aria-label': '编辑', onclick: () => this.editItem(v, i, r) }, icon('edit')) : null,
       h('button', { type: 'button', class: 'ibtn dan', title: '删除', 'aria-label': '删除', onclick: () => this.delItem(v, i, r) }, icon('trash')));
+    // Design (2026-11-30): plain field / value table (no row numbers, no grid lines); list keeps
+    // its index because it is the element's position.
+    const idx = v.type === 'list';
     const tbl = (cols: string[], rows: string[][]) =>
-      h('table', null, h('tr', null, h('th', { style: { width: '50px' } }, '#'), cols.map((c) => h('th', null, c)), ro ? null : h('th', { style: { width: '60px' } })),
-        rows.map((r, i) => h('tr', null, h('td', { class: 'd' }, i + 1), r.map((c) => h('td', { class: 'mono', style: { whiteSpace: 'pre-wrap', wordBreak: 'break-all' } }, pretty(c))), acts(i, r))));
+      h('table', { class: 'rk-tbl dg-off' }, h('tr', null, idx ? h('th', { class: 'rn' }, '#') : null, cols.map((c) => h('th', null, c)), ro ? null : h('th', { class: 'acts' })),
+        rows.map((r, i) => h('tr', null, idx ? h('td', { class: 'rn' }, i) : null, r.map((c) => h('td', { class: 'mono' }, pretty(c))), acts(i, r))));
     switch (v.type) {
       case 'string': return ro ? h('pre', { class: 'mono' }, pretty(v.value ?? '')) : this.stringEditor(v);
       case 'hash': return tbl(['字段', '值'], v.value);
