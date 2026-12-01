@@ -273,6 +273,10 @@ export class ShellTab {
     // output moves an old selection, which used to copy (and toast 已复制) with nobody touching it.
     termBox.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
+      // The search bar lives inside termBox too: clicking its ↑ / ↓ selects a match, which is
+      // not the user selecting text. Only presses on the terminal itself count.
+      const t = e.target as Node | null;
+      if (!t || !this.term.element?.contains(t)) return;
       const doc = termBox.ownerDocument;
       const up = () => {
         doc.removeEventListener('mouseup', up, true);
