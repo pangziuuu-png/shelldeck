@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, powerMonitor } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -247,6 +247,10 @@ app.whenReady().then(async () => {
     return r.canceled ? null : r.filePath;
   });
   ipcMain.handle('os:showItem', (_e, p: string) => shell.showItemInFolder(p));
+  // Auto-lock (设置 → 自动锁定): the renderer decides whether to act; main only reports the OS
+  // lock and the system idle time. Both are fixed, argument-free signals.
+  powerMonitor.on('lock-screen', () => win?.webContents.send('sys:lock'));
+  ipcMain.handle('sys:idle', () => powerMonitor.getSystemIdleTime());
   // Custom background image: pick + copy into the data dir; the renderer only ever sees the stored name.
   const look = new Appearance(dataDir());
   ipcMain.handle('bg:pick', async (_e, slot?: unknown) => {

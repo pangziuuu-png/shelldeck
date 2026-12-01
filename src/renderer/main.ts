@@ -257,6 +257,18 @@ setPopCloseKey((e) => matches(e, 'closeTab'));
 // Closing / reloading the main window takes its pop-outs with it (panes come home first).
 window.addEventListener('pagehide', () => closeAllPops());
 
+// ---------------- auto-lock (设置 → 连接与日志 → 自动锁定) ----------------
+// 'os': lock when Windows locks (Win+L, screen saver lock, lid). 'idle': lock after N minutes with
+// no keyboard / mouse input anywhere on the system. Only acts while unlocked (the app is showing).
+const isUnlocked = () => !!document.querySelector('#root .app');
+window.sd.on('sys:lock', () => { if (settings().autoLock === 'os' && isUnlocked()) lock(); });
+setInterval(async () => {
+  const s = settings();
+  if (s.autoLock !== 'idle' || !isUnlocked()) return;
+  const idle = await window.sd.idleSeconds().catch(() => 0);
+  if (idle >= s.autoLockMin * 60 && isUnlocked()) lock();
+}, 15000);
+
 async function lock() {
   closeAllPops();
   for (const v of views) v.dispose?.();

@@ -43,10 +43,12 @@ contextBridge.exposeInMainWorld('sd', {
     read: (name: string) => ipcRenderer.invoke('bg:read', name),
     clear: (slot?: 'bg' | 'lk') => ipcRenderer.invoke('bg:clear', slot),
   },
+  /** Seconds since the last keyboard / mouse input anywhere on the system (auto-lock). */
+  idleSeconds: () => ipcRenderer.invoke('sys:idle') as Promise<number>,
   /** Absolute path of a dropped File (Electron >= 32 removed File.path). */
   pathOf: (f: File) => webUtils.getPathForFile(f),
   on: (channel: string, fn: (...args: unknown[]) => void) => {
-    const allowed = ['shell:data', 'session:closed', 'transfer:progress', 'zm:event', 'edit:event', 'lan:event', 'update:state'];
+    const allowed = ['shell:data', 'session:closed', 'transfer:progress', 'zm:event', 'edit:event', 'lan:event', 'update:state', 'sys:lock'];
     if (!allowed.includes(channel)) throw new Error(`channel not allowed: ${channel}`);
     const h = (_e: unknown, ...args: unknown[]) => fn(...args);
     ipcRenderer.on(channel, h);

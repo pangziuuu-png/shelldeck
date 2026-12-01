@@ -53,6 +53,7 @@ declare global {
         read: (name: string) => Promise<string | null>;
         clear: (slot?: 'bg' | 'lk') => Promise<void>;
       };
+      idleSeconds: () => Promise<number>;
       pathOf: (f: File) => string;
       on: (channel: string, fn: (...args: any[]) => void) => () => void;
     };

@@ -54,6 +54,9 @@ export interface Settings {
   bgTerm: boolean;
   /** Lock screen picture (stored name, 'lk-…'), '' = theme-coloured backdrop. */
   lockBg: string;
+  /** Auto-lock: never, when Windows locks, or after autoLockMin minutes without input. */
+  autoLock: 'off' | 'os' | 'idle';
+  autoLockMin: number;
 }
 
 const DEFAULTS: Settings = {
@@ -73,6 +76,9 @@ const DEFAULTS: Settings = {
   bgFit: 'cover',
   bgTerm: false,
   lockBg: '',
+  // User decision 2026-12-01: lock together with the computer by default.
+  autoLock: 'os',
+  autoLockMin: 10,
 };
 
 const KEY = 'sd.settings';
