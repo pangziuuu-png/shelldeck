@@ -203,7 +203,7 @@ async function start() {
   clear(root, h('div', { class: 'app' },
     (titleEl = h('div', { class: 'title' },
       h('div', { class: 'logo' }, logoMark(), h('span', null, 'Shell', h('b', null, 'Deck'))),
-      h('span', { class: 'ver' }, 'v0.34.0 · 运维交付工具'),
+      h('span', { class: 'ver' }, `v${__APP_VERSION__} · 运维交付工具`),
       h('button', { type: 'button', class: 'gsearch', 'aria-label': '搜索项目和连接', onclick: () => focusSearch() },
         icon('search'), h('span', { class: 'lbl' }, '搜索项目 / 编号 / 名称 / IP'), (searchKbd = h('span', { class: 'kbd' }, settings().keys.findConn))),
       (titleTools = h('div', { class: 'tools' }, themeBtn())))),
@@ -284,6 +284,9 @@ window.addEventListener('pagehide', () => closeAllPops());
 async function lock() {
   closeAllPops();
   for (const v of views) v.dispose?.();
+  // panesEl outlives the lock screen (start() reuses it), so the old panes must go with their
+  // views; otherwise they stay .on under the next session's tabs (设置 drawn over 证书中心).
+  panesEl.replaceChildren();
   views = [];
   active = '';
   await call('lock');
