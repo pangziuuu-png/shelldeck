@@ -10,6 +10,11 @@ export interface Project {
   code: string;
   /** False for codes auto-filled on upgrade until the user confirms them (they can still be edited). */
   codeConfirmed: boolean;
+  /**
+   * Project lock (projectlock.ts): the project has its own password. Its secrets are encrypted with
+   * it inside the vault; this flag only tells the UI to show 🔒 (the secrets are the real lock).
+   */
+  lock?: { autoMin: number };
   note?: string;
   createdAt?: number;
   /** Set when the project is shared with / downloaded from a team (see main/teamitems.ts, teamlock.ts). */
@@ -63,6 +68,11 @@ export interface Connection {
   syncKey?: string;
   /** Never upload to the team (stays on this machine). */
   localOnly?: boolean;
+  /**
+   * Don't store the password: ask for it every time the connection is opened (shared computers).
+   * It's kept in memory only while a session of this connection is open (store.sessionSecret).
+   */
+  askPassword?: boolean;
 }
 
 export interface TlsConfig {
@@ -194,4 +204,9 @@ export interface Vault {
   passwords: Record<string, string>;
   passphrases: Record<string, string>;
   certs: Record<string, string>;
+  /**
+   * Project lock (projectlock.ts): projectId -> that project's secrets, encrypted with the project
+   * password (base64 of crypto.encrypt). Present only for projects that have a lock.
+   */
+  locked?: Record<string, string>;
 }

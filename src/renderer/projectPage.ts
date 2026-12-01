@@ -4,6 +4,7 @@ import { consolesOf, openConsole, editConsole, onConsolesChange } from './consol
 import { KIND_LABEL } from './certCenter';
 import { editConnection } from './connEditor';
 import { exportProjectDialog } from './projectPack';
+import { isLocked, unlockDialog, onLockChange } from './projectLockUi';
 
 /**
  * The project page: one place to configure a project. The tree lives in the global sidebar;
@@ -180,6 +181,15 @@ export function projectPanel(): HTMLElement {
           h('button', { class: 'btn pri', onclick: () => newProjectFn?.() }, '＋ 新建项目')));
       return;
     }
+    // Project lock: the page shows nothing of a locked project but an unlock button.
+    if (isLocked(s.project.id)) {
+      const pid = s.project.id;
+      clear(el, h('div', { class: 'pp-head' }, h('span', { class: 'crumb' }, `${s.project.name} ›`), h('span', { class: 'pj-code big' }, s.project.code)),
+        h('div', { class: 'empty' }, h('b', null, '🔒 这个项目已锁定'),
+          h('div', null, '输入项目密码后才能看到它的连接、控制台和证书'),
+          h('button', { class: 'btn pri', onclick: () => unlockDialog(pid) }, '解锁项目')));
+      return;
+    }
     const conns = s.envIds.flatMap(connsOf).length;
     const cons = s.envIds.flatMap((id) => consolesOf(id)).length;
     const certs = s.envIds.flatMap(certsOf).length;
@@ -215,6 +225,7 @@ export function projectPanel(): HTMLElement {
   onChange(draw);
   onConsolesChange(draw);
   onProjectSel(draw);
+  onLockChange(() => { if (el.isConnected) draw(); });
   draw();
   refreshFw();
   return el;

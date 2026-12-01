@@ -59,3 +59,9 @@
 .side .grp.api-node .api-ic{width:13px;height:13px;color:var(--env-test)}
 .side .grp.api-node.nsel{background:var(--accent-soft);color:var(--accent)}
 .side-sh{font-size:11px;color:var(--text-3);letter-spacing:.5px;margin:12px 8px 6px;font-weight:650}
+
+/* Project lock (projectLockUi.ts): badge after the code; a locked project row is dimmed. */
+.side .grp .pj-lock{display:inline-flex;align-items:center;margin-left:4px;color:var(--text-3);cursor:default}
+.side .grp .pj-lock .od-icon{width:12px;height:12px}
+.side .grp .pj-lock.on{color:var(--yellow);cursor:pointer}
+.side .grp.pj-locked .pj-nm{color:var(--text-2)}

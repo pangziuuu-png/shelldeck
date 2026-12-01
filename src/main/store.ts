@@ -5,6 +5,7 @@ import { AppData, Vault } from './types';
 import { encrypt, decrypt } from './crypto';
 import { builtinCommands } from './commands';
 import { suggestCode } from './projcode';
+import { ProjectSecretLocked, secretIdsOf, isApiVarOf, takeSecrets, putSecrets } from './projectlock';
 
 const HISTORY_LIMIT = 5000;
 
@@ -101,6 +102,8 @@ export class Store {
   }
 
   lock() {
+    for (const pid of [...this.openProjects.keys()]) this.lockProject(pid);
+    this.oneTime.clear();
     this.vault = null;
     this.master = null;
   }
@@ -117,19 +120,112 @@ export class Store {
     atomicWrite(this.dataFile, JSON.stringify(this.data, null, 2));
   }
 
+  /**
+   * Unlocked projects' secrets are in memory next to the normal ones; they must never be written
+   * into the master-password vault in the clear, so they're taken out of the copy that gets saved
+   * (their encrypted blob in `locked` is what's on disk).
+   */
   private saveVault() {
     if (!this.vault || !this.master) return;
-    atomicWrite(this.vaultFile, encrypt(JSON.stringify(this.vault), this.master));
+    const disk: Vault = { passwords: { ...this.vault.passwords }, passphrases: { ...this.vault.passphrases }, certs: { ...this.vault.certs }, locked: { ...(this.vault.locked ?? {}) } };
+    // An open project's blob is re-encrypted from its current secrets, so a password added or
+    // changed while it's unlocked survives a crash before it's locked again.
+    for (const [pid, pw] of this.openProjects) {
+      const own = takeSecrets(disk, this.data, pid);
+      disk.locked![pid] = encrypt(JSON.stringify(own), pw).toString('base64');
+    }
+    if (this.vault.locked) this.vault.locked = { ...disk.locked };
+    atomicWrite(this.vaultFile, encrypt(JSON.stringify(disk), this.master));
+  }
+
+  // ---- project lock (projectlock.ts) ----
+  /** Unlocked locked-projects: projectId -> project password (kept to re-encrypt on change). */
+  private openProjects = new Map<string, string>();
+  /** One-time passwords for 每次连接时输入 connections: connection id -> password, memory only. */
+  private oneTime = new Map<string, string>();
+
+  /** Project that owns a secret id, if that project is locked right now. */
+  private lockedOwner(id: string) {
+    const v = this.vault;
+    if (!v?.locked) return undefined;
+    for (const pid of Object.keys(v.locked)) {
+      if (this.openProjects.has(pid)) continue;
+      if (isApiVarOf(id, pid) || secretIdsOf(this.data, pid).has(id)) return this.data.projects.find((p) => p.id === pid);
+    }
+    return undefined;
+  }
+  projectLocked(projectId: string) {
+    return !!this.vault?.locked?.[projectId] && !this.openProjects.has(projectId);
+  }
+  hasProjectLock(projectId: string) {
+    return !!this.vault?.locked?.[projectId];
+  }
+  /** Set a project password: move its secrets into their own encrypted blob. Stays unlocked. */
+  setProjectLock(projectId: string, password: string) {
+    const v = this.requireVault();
+    if (v.locked?.[projectId]) throw new Error('这个项目已经设置了项目锁');
+    if (!password || password.length < 4) throw new Error('项目密码至少 4 位');
+    const own = takeSecrets(v, this.data, projectId);
+    v.locked = { ...(v.locked ?? {}), [projectId]: encrypt(JSON.stringify(own), password).toString('base64') };
+    putSecrets(v, own); // still unlocked: keep them readable in memory
+    this.openProjects.set(projectId, password);
+    this.saveVault();
+  }
+  unlockProject(projectId: string, password: string) {
+    const v = this.requireVault();
+    const blob = v.locked?.[projectId];
+    if (!blob) return;
+    if (this.openProjects.has(projectId)) return;
+    let s: Vault;
+    try { s = JSON.parse(decrypt(Buffer.from(blob, 'base64'), password)); } catch { throw new Error('项目密码错误'); }
+    putSecrets(v, s);
+    this.openProjects.set(projectId, password);
+  }
+  /** Lock again: re-encrypt current secrets (they may have changed while open), drop them from memory. */
+  lockProject(projectId: string) {
+    const v = this.vault;
+    const pw = this.openProjects.get(projectId);
+    if (!v || !v.locked?.[projectId] || pw === undefined) return;
+    const own = takeSecrets(v, this.data, projectId);
+    v.locked[projectId] = encrypt(JSON.stringify(own), pw).toString('base64');
+    this.openProjects.delete(projectId);
+    this.saveVault();
+  }
+  /** Remove the project lock (must be unlocked): secrets go back into the normal vault. */
+  removeProjectLock(projectId: string, password: string) {
+    const v = this.requireVault();
+    if (!v.locked?.[projectId]) return;
+    this.unlockProject(projectId, password);
+    if (this.openProjects.get(projectId) !== password) throw new Error('项目密码错误');
+    delete v.locked[projectId];
+    this.openProjects.delete(projectId);
+    this.saveVault();
+  }
+  /** Project deleted: forget its lock entry. */
+  dropProjectLock(projectId: string) {
+    if (this.vault?.locked?.[projectId]) { delete this.vault.locked[projectId]; this.openProjects.delete(projectId); this.saveVault(); }
+  }
+  setOneTime(id: string, password: string | undefined) {
+    if (password === undefined) this.oneTime.delete(id); else this.oneTime.set(id, password);
   }
 
   getSecret(kind: keyof Vault, id: string): string | undefined {
-    return this.requireVault()[kind][id];
+    if (kind === 'locked') return undefined;
+    const v = this.requireVault();
+    if (kind === 'passwords' && this.oneTime.has(id)) return this.oneTime.get(id);
+    const p = this.lockedOwner(id);
+    if (p) throw new ProjectSecretLocked(p.id, p.name);
+    return (v[kind] as Record<string, string>)[id];
   }
 
   setSecret(kind: keyof Vault, id: string, value: string | undefined) {
+    if (kind === 'locked') return;
     const v = this.requireVault();
-    if (value === undefined || value === '') delete v[kind][id];
-    else v[kind][id] = value;
+    const p = this.lockedOwner(id);
+    if (p) throw new ProjectSecretLocked(p.id, p.name);
+    const m = v[kind] as Record<string, string>;
+    if (value === undefined || value === '') delete m[id];
+    else m[id] = value;
     this.saveVault();
   }
 
@@ -138,6 +234,7 @@ export class Store {
     delete v.passwords[id];
     delete v.passphrases[id];
     delete v.certs[id];
+    this.oneTime.delete(id);
     this.saveVault();
   }
 

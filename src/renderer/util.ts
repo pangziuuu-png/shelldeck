@@ -19,6 +19,10 @@ export interface CallResult<T> {
   value?: T;
   error?: string;
   guard?: { readOnly: boolean; reason?: string };
+  /** The call needs this locked project's password first. */
+  projectLocked?: string;
+  /** openSession of a 每次连接时输入 connection without the password. */
+  needPassword?: boolean;
 }
 
 declare global {
@@ -66,8 +70,29 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Project lock / 每次连接时输入密码 (main/projectlock.ts). Set by main.ts: shows the password
+ * prompt, resolves true once unlocked / with the password, false if the user cancels.
+ */
+let unlockPrompt: ((projectId: string) => Promise<boolean>) | undefined;
+let connPasswordPrompt: ((connId: string) => Promise<string | undefined>) | undefined;
+export function setLockPrompts(p: { project: (projectId: string) => Promise<boolean>; conn: (connId: string) => Promise<string | undefined> }) {
+  unlockPrompt = p.project;
+  connPasswordPrompt = p.conn;
+}
+
 export async function call<T = any>(method: string, ...args: unknown[]): Promise<T> {
-  const r = await window.sd.call<T>(method, ...args);
+  let r = await window.sd.call<T>(method, ...args);
+  // A locked project: ask for its password once, then retry the same call.
+  if (!r.ok && r.projectLocked && unlockPrompt && method !== 'unlockProject') {
+    if (await unlockPrompt(r.projectLocked)) r = await window.sd.call<T>(method, ...args);
+  }
+  // A connection that asks for its password every time: openSession(connId, cols, rows, password).
+  if (!r.ok && r.needPassword && connPasswordPrompt && method === 'openSession') {
+    const pw = await connPasswordPrompt(String(args[0]));
+    if (pw !== undefined) r = await window.sd.call<T>(method, args[0], args[1] ?? 120, args[2] ?? 32, pw);
+    else r = { ok: false, error: '已取消' };
+  }
   if (!r.ok) throw new ApiError(r.error ?? '未知错误', r.guard);
   return r.value as T;
 }

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { Store } from './store';
 import { Api, GuardBlocked } from './api';
 import { Appearance, isSlot } from './appearance';
+import { ProjectSecretLocked, NeedPassword } from './projectlock';
 import { Updater } from './updater';
 import { TeamClient } from './team';
 import iconv from 'iconv-lite';
@@ -159,6 +160,9 @@ app.whenReady().then(async () => {
         if (e instanceof GuardBlocked) {
           return { ok: false, error: e.message, guard: { readOnly: e.readOnly, reason: e.verdict.reason } };
         }
+        // Project lock / ask-password: the UI shows the right password prompt and retries.
+        if (e instanceof ProjectSecretLocked) return { ok: false, error: e.message, projectLocked: e.projectId };
+        if (e instanceof NeedPassword) return { ok: false, error: e.message, needPassword: true };
         return { ok: false, error: e?.message ?? String(e) };
       }
     });

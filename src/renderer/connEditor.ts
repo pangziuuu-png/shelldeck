@@ -1,3 +1,4 @@
+import { connPasswordDialog } from './projectLockUi';
 import { h, clear, modal, call, toast } from './util';
 import { S, Conn, ConnType, DEFAULT_PORT } from './state';
 import { certPlace } from './certCenter';
@@ -146,7 +147,12 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
       t === 'ssh' && row('认证方式', radio([['password', '密码'], ['key', '私钥']], c.authMethod ?? 'password', (v) => { c.authMethod = v; draw(); })),
       t === 'ssh' && c.authMethod === 'key'
         ? row('私钥', certSelect(c.envId, ['ssh-key', 'client-key'], c.keyId, (v) => (c.keyId = v)))
-        : t === 'kafka' && c.kafka?.sasl === 'none' ? null : t === 'es' && c.es?.auth === 'none' ? null : row(t === 'es' && c.es?.auth === 'apikey' ? 'API Key' : '密码', pw),
+        : t === 'kafka' && c.kafka?.sasl === 'none' ? null : t === 'es' && c.es?.auth === 'none' ? null : row(t === 'es' && c.es?.auth === 'apikey' ? 'API Key' : '密码',
+          h('div', null,
+            c.askPassword ? h('div', { class: 'd', style: { fontSize: '12px', padding: '6px 0' } }, '不保存，每次连接时弹窗输入') : pw,
+            // Shared computers (2026-12-01): nothing stored, so an unlocked ShellDeck can't open this server.
+            h('label', { class: 'chk', style: { marginTop: '6px' } }, h('input', { type: 'checkbox', checked: !!c.askPassword, onchange: (e: any) => { c.askPassword = e.target.checked || undefined; if (c.askPassword) password = undefined; draw(); } }),
+              '不保存密码，每次连接时输入（公用电脑上用）'))),
       t === 'ssh' && row('主机指纹', hostKeyBox),
       h('div', { class: 'sec' }, '网络路径', h('small', null, '经 SSH 跳板自动建立隧道，无需手动端口转发')),
       chainBox,
@@ -180,8 +186,14 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
         label: '测试连接',
         act: async () => {
           validate();
+          // 不保存密码: test with a password asked for just this once (never saved).
+          let testPw = password;
+          if (c.askPassword && c.authMethod !== 'key') {
+            testPw = await connPasswordDialog(c.id || '');
+            if (testPw === undefined) return undefined;
+          }
           clear(result, h('div', { class: 'res' }, '⏳ 正在连接…'));
-          const r = await call<any>('testConnection', c, password);
+          const r = await call<any>('testConnection', c, testPw);
           clear(
             result,
             r.ok

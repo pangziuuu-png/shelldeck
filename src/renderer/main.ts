@@ -27,6 +27,7 @@ import { ApiTab } from './tabs/apiTab';
 import { popOut, isPopped, focusPop, dropPop, dockPop, closeAllPops, onPopReturn, setPopCloseKey } from './popout';
 import { icon, type IconName } from './icons';
 import { lockScreen } from './lockScreen';
+import { initProjectLock, lockMenuItems, isLocked, hasLock, onLockChange, unlockDialog, refreshLocks } from './projectLockUi';
 import { consolePanel, consolesOf, openConsole, editConsole, onConsolesChange, reloadConsoles } from './consoles';
 
 /** Small copy of the app icon (build/icon.svg, simplified 16 px version) for the title bar. */
@@ -206,6 +207,8 @@ async function start() {
   onSettings(() => { searchKbd.textContent = settings().keys.findConn; });
   refreshRailBadges();
   setInterval(refreshRailBadges, 30000);
+  initProjectLock((pid) => closeProjectTabs(pid));
+  onLockChange(() => drawSide());
   // Every data table inside a tab gets gridlines and resizable columns.
   autoGrid(panesEl);
   // Dropping a .sdpack anywhere (that doesn't handle the drop itself) opens it for import.
@@ -268,6 +271,14 @@ setInterval(async () => {
   const idle = await window.sd.idleSeconds().catch(() => 0);
   if (idle >= s.autoLockMin * 60 && isUnlocked()) lock();
 }, 15000);
+
+/** Close the tabs of a project's connections (its sessions were closed by lockProject). */
+function closeProjectTabs(projectId: string) {
+  const envIds = new Set(S.data.envs.filter((e) => e.projectId === projectId).map((e) => e.id));
+  const ids = new Set(S.data.connections.filter((c) => envIds.has(c.envId)).map((c) => c.id));
+  for (const v of views.filter((v) => v.connId && ids.has(v.connId))) closeView(v.id);
+  drawSide();
+}
 
 async function lock() {
   closeAllPops();
@@ -382,9 +393,10 @@ function drawSide() {
       const envs = d.envs.filter((e) => e.projectId === p.id);
       // While searching, hide projects with no hits; otherwise respect the user's folding.
       if (searching && !projHit.has(p.id) && !envs.some((e) => d.connections.some((c) => c.envId === e.id && hitConn(c)) || consolesOf(e.id).some(hitCons))) return null;
-      const open = searching || expanded.has(p.id);
+      const open = !isLocked(p.id) && (searching || expanded.has(p.id));
       return [header,
-        h('div', { class: `grp ${psel?.kind === 'project' && psel.id === p.id ? 'nsel' : ''}`, onclick: () => { selectNode({ kind: 'project', id: p.id }); openPanel('projects'); toggle(p.id); }, oncontextmenu: (e: MouseEvent) => { e.preventDefault(); projectMenu(p.id, p.name, e.clientX, e.clientY); } }, twisty(open), h('span', { class: 'pj-nm' }, hl(p.name, ts)), h('span', { class: `pj-code ${p.codeConfirmed ? '' : 'unc'}`, title: p.codeConfirmed ? `项目编号 ${p.code}` : `项目编号 ${p.code}（自动生成，还没确认）` }, hl(p.code, ts)), p.team && teamBadge(p),
+        h('div', { class: `grp ${psel?.kind === 'project' && psel.id === p.id ? 'nsel' : ''} ${isLocked(p.id) ? 'pj-locked' : ''}`, onclick: async () => { if (isLocked(p.id) && !(await unlockDialog(p.id))) return; selectNode({ kind: 'project', id: p.id }); openPanel('projects'); toggle(p.id); }, oncontextmenu: (e: MouseEvent) => { e.preventDefault(); projectMenu(p.id, p.name, e.clientX, e.clientY); } }, twisty(open), h('span', { class: 'pj-nm' }, hl(p.name, ts)), h('span', { class: `pj-code ${p.codeConfirmed ? '' : 'unc'}`, title: p.codeConfirmed ? `项目编号 ${p.code}` : `项目编号 ${p.code}（自动生成，还没确认）` }, hl(p.code, ts)), p.team && teamBadge(p),
+          hasLock(p.id) && h('span', { class: `pj-lock ${isLocked(p.id) ? 'on' : ''}`, title: isLocked(p.id) ? '已锁定：点项目输入项目密码解锁' : '项目锁已解锁：右键可立即锁定', onclick: async (e: Event) => { e.stopPropagation(); if (isLocked(p.id)) await unlockDialog(p.id); } }, icon(isLocked(p.id) ? 'lock' : 'unlock')),
           h('span', { class: 'acts' },
             h('span', { title: '导出项目（给同事导入）', onclick: (e: Event) => { e.stopPropagation(); exportProjectDialog(p.id); } }, '⇪'),
             h('span', { title: '重命名', onclick: (e: Event) => { e.stopPropagation(); renameProject(p.id, p.name); } }, '✎'),
@@ -606,6 +618,8 @@ async function projectMenu(id: string, name: string, x: number, y: number) {
       { label: '⇪ 导出离线包…', act: () => exportProjectDialog(id) },
       { label: '⇩ 导入项目包…', act: () => importPack() },
       '-',
+      ...lockMenuItems(id),
+      '-',
       { label: '✎ 重命名', act: () => renameProject(id, name) },
       { label: '🗑 删除项目', danger: true, act: () => deleteProject(id, name) });
     return contextMenu(x, y, items);
@@ -637,6 +651,9 @@ async function projectMenu(id: string, name: string, x: number, y: number) {
     '-',
     ro ? { label: '✎ 重命名', disabled: true, hint: revoked ? '已锁定' : '团队项目只读' } : { label: '✎ 重命名', act: () => renameProject(id, name) },
     ro ? { label: '⇄ 转为我的项目', disabled: true, hint: revoked ? '已失去权限' : '只读不能转' } : { label: '⇄ 转为我的项目', act: () => detachDialog(id) },
+    '-',
+    ...lockMenuItems(id),
+    '-',
     { label: '⊘ 从本机移除', danger: true, act: () => deleteProject(id, name, true) },
   ]);
 }

@@ -1,3 +1,4 @@
+import { ProjectSecretLocked, NeedPassword } from './projectlock';
 import { randomUUID } from 'node:crypto';
 import { Store } from './store';
 import { Connection, CertKind, CommandItem, ConsoleEntry, ConsoleTemplate, Environment, Project, Vault, TreeGroup, TREE_GROUPS } from './types';
@@ -114,8 +115,26 @@ export class Api {
     this.store.lock();
     return this.state();
   }
+  /**
+   * Everything the UI shows. A locked project (projectlock.ts) is sent with its name and code only:
+   * its connections, consoles, certificates, history and API requests stay in the main process, so
+   * no page (tree, search, home, history, cert center) can list them until it's unlocked.
+   */
   data() {
-    return this.store.data;
+    const d = this.store.data;
+    const locked = new Set(d.projects.filter((p) => this.store.projectLocked(p.id)).map((p) => p.id));
+    if (!locked.size) return d;
+    const envs = new Set(d.envs.filter((e) => locked.has(e.projectId)).map((e) => e.id));
+    const conns = new Set(d.connections.filter((c) => envs.has(c.envId)).map((c) => c.id));
+    return {
+      ...d,
+      envs: d.envs.filter((e) => !envs.has(e.id)),
+      connections: d.connections.filter((c) => !conns.has(c.id)),
+      certs: d.certs.filter((c) => !c.envId || !envs.has(c.envId)),
+      consoles: (d.consoles ?? []).filter((c) => !envs.has(c.envId)),
+      history: d.history.filter((h) => !conns.has(h.connId)),
+      apiRequests: (d as any).apiRequests?.filter?.((r: any) => !locked.has(r.projectId)) ?? (d as any).apiRequests,
+    };
   }
 
   // ---- projects / envs ----
@@ -206,6 +225,7 @@ export class Api {
     d.envs = d.envs.filter((e) => e.projectId !== id);
     pruneConsoles(d);
     d.projects = d.projects.filter((p) => p.id !== id);
+    this.store.dropProjectLock(id);
     this.store.save();
     return d;
   }
@@ -271,12 +291,75 @@ export class Api {
     if (isNew && env.kind === 'prod') conn.readOnly = conn.readOnly ?? true;
     if (isNew) d.connections.push(conn);
     else Object.assign(d.connections.find((x) => x.id === conn.id)!, conn);
-    if (password !== undefined) this.store.setSecret('passwords', conn.id, password);
+    if (conn.askPassword) this.store.setSecret('passwords', conn.id, undefined);
+    else if (password !== undefined) this.store.setSecret('passwords', conn.id, password);
     this.store.save();
     return conn;
   }
   hasPassword(id: string) {
-    return !!this.store.getSecret('passwords', id);
+    try { return !!this.store.getSecret('passwords', id); } catch (e) { if (e instanceof ProjectSecretLocked) return false; throw e; }
+  }
+
+  // ---- 每次连接时输入密码 ----
+  /** One-time password: used for this connection's sessions, never saved, dropped on close. */
+  private oneTimeFor(c: Connection, pw: string | undefined) {
+    if (!c.askPassword) return;
+    if (pw === undefined) {
+      // Another open session of the same connection already holds it (duplicate tab, split, SFTP).
+      if (this.store.getSecret('passwords', c.id) !== undefined && this.oneTimeRefs.get(c.id)) { this.oneTimeRefs.set(c.id, this.oneTimeRefs.get(c.id)! + 1); return; }
+      throw new NeedPassword(c.name);
+    }
+    this.store.setOneTime(c.id, pw);
+    this.oneTimeRefs.set(c.id, (this.oneTimeRefs.get(c.id) ?? 0) + 1);
+  }
+  private oneTimeRefs = new Map<string, number>();
+  private forgetOneTime(connId: string | undefined) {
+    if (!connId || !this.oneTimeRefs.has(connId)) return;
+    const n = this.oneTimeRefs.get(connId)! - 1;
+    if (n > 0) { this.oneTimeRefs.set(connId, n); return; }
+    this.oneTimeRefs.delete(connId);
+    this.store.setOneTime(connId, undefined);
+  }
+
+  // ---- 项目锁 ----
+  projectLockState() {
+    const d = this.store.data;
+    return Object.fromEntries(d.projects.filter((p) => this.store.hasProjectLock(p.id)).map((p) => [p.id, { locked: this.store.projectLocked(p.id), autoMin: p.lock?.autoMin ?? 10 }]));
+  }
+  setProjectLock(projectId: string, password: string, autoMin = 10) {
+    const p = this.store.data.projects.find((x) => x.id === projectId);
+    if (!p) throw new Error('项目不存在');
+    this.editable(p);
+    this.store.setProjectLock(projectId, password);
+    p.lock = { autoMin: Math.max(1, Math.min(240, Number(autoMin) || 10)) };
+    this.store.save();
+    return this.projectLockState();
+  }
+  unlockProject(projectId: string, password: string) {
+    this.store.unlockProject(projectId, password);
+    return this.projectLockState();
+  }
+  /** Lock now: close every session of the project first, so nothing keeps using its secrets. */
+  lockProject(projectId: string) {
+    const d = this.store.data;
+    const envIds = new Set(d.envs.filter((e) => e.projectId === projectId).map((e) => e.id));
+    for (const [sid, s] of [...this.sessions]) {
+      const c = (s as unknown as { conn?: Connection }).conn;
+      if (c && envIds.has(c.envId)) this.closeSession(sid);
+    }
+    for (const f of this.forwards.list().rules) {
+      if (f.via.some((id) => envIds.has(d.connections.find((c) => c.id === id)?.envId ?? ''))) this.forwards.stop(f.id);
+    }
+    this.store.lockProject(projectId);
+    return this.projectLockState();
+  }
+  removeProjectLock(projectId: string, password: string) {
+    const p = this.store.data.projects.find((x) => x.id === projectId);
+    if (!p) throw new Error('项目不存在');
+    this.store.removeProjectLock(projectId, password);
+    delete p.lock;
+    this.store.save();
+    return this.projectLockState();
   }
   deleteConnection(id: string) {
     this.editable(projectOfConn(this.store.data, id));
@@ -347,6 +430,11 @@ export class Api {
   private editable(p: Project | undefined) {
     const b = editBlock(p);
     if (b) throw b;
+    this.notLocked(p);
+  }
+  /** Project lock: refuse while the project is locked (projectlock.ts). */
+  private notLocked(p: Project | undefined) {
+    if (p && this.store.projectLocked(p.id)) throw new ProjectSecretLocked(p.id, p.name);
   }
 
   /**
@@ -367,10 +455,12 @@ export class Api {
   }
 
   // ---- sessions ----
-  async openSession(connId: string, cols = 120, rows = 32) {
+  async openSession(connId: string, cols = 120, rows = 32, oneTimePassword?: string) {
     const c = this.conn(connId);
     const blocked = useBlock(projectOfConn(this.store.data, connId));
     if (blocked) throw blocked;
+    this.notLocked(projectOfConn(this.store.data, connId));
+    this.oneTimeFor(c, oneTimePassword);
     const sid = randomUUID();
     const s = this.make(c);
     if (s instanceof ShellSession) {
@@ -422,6 +512,7 @@ export class Api {
     // Delete first so the shell's close callback sees it's user-initiated.
     const s = this.sessions.get(sid);
     this.sessions.delete(sid);
+    if (s) this.forgetOneTime((s as unknown as { conn?: Connection }).conn?.id);
     this.monPrev.delete(sid);
     s?.close();
     this.logStop(sid);

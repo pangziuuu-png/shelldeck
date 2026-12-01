@@ -23,6 +23,8 @@ export interface Conn {
   database?: string; createdAt: number; lastUsedAt?: number;
   group?: TreeGroup;
   syncKey?: string; localOnly?: boolean;
+  /** Don't store the password; ask for it every time (main/types.ts). */
+  askPassword?: boolean;
 }
 export type TreeGroup = 'server' | 'database' | 'cache' | 'middleware' | 'console' | 'other';
 export const TREE_GROUPS: [TreeGroup, string][] = [['server', '服务器'], ['database', '数据库'], ['cache', '缓存'], ['middleware', '中间件'], ['console', '控制台'], ['other', '其他']];
