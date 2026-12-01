@@ -1,4 +1,5 @@
 import net from 'node:net';
+import { createHash } from 'node:crypto';
 import { Client, ConnectConfig } from 'ssh2';
 import type { Duplex } from 'node:stream';
 import { Connection } from './types';
@@ -38,13 +39,64 @@ export function sshAuth(store: Store, c: Connection): Partial<ConnectConfig> {
   return { password: store.getSecret('passwords', c.id) ?? '' };
 }
 
-function connectClient(cfg: ConnectConfig, label: string): Promise<Client> {
+/** SHA256 fingerprint of an SSH public key blob, in OpenSSH's form (base64 without padding). */
+export function keyFingerprint(key: Buffer): string {
+  return createHash('sha256').update(key).digest('base64').replace(/=+$/, '');
+}
+/** Key type from the blob header, e.g. "ssh-ed25519". */
+export function keyAlgorithm(key: Buffer): string {
+  if (key.length < 4) return 'unknown';
+  const n = key.readUInt32BE(0);
+  return n > 0 && n < 64 && key.length >= 4 + n ? key.subarray(4, 4 + n).toString('latin1') : 'unknown';
+}
+
+export class HostKeyChanged extends Error {
+  constructor(readonly hostPort: string, readonly expected: string, readonly got: string) {
+    super(`主机密钥和上次不一样，已拒绝连接（可能有人冒充服务器，也可能服务器重装过）。` +
+      `\n上次：SHA256:${expected}\n这次：SHA256:${got}` +
+      `\n先向服务器管理员核对指纹；确认是服务器重装后，在连接编辑里点「重置主机指纹」再连。`);
+  }
+}
+
+/**
+ * Trust on first use, like OpenSSH known_hosts: the first key for host:port is recorded; a different
+ * key later is refused. Keyed by the address actually dialled (jump hops by their own host:port).
+ */
+export function hostVerifierFor(store: Store, host: string, port: number, onReject: (e: HostKeyChanged) => void) {
+  const id = `${host.toLowerCase()}:${port}`;
+  return (key: Buffer): boolean => {
+    const fp = keyFingerprint(key);
+    const known = (store.data.knownHosts ??= {});
+    const cur = known[id];
+    if (!cur) {
+      known[id] = { fp, alg: keyAlgorithm(key), at: Date.now() };
+      store.save();
+      return true;
+    }
+    if (cur.fp === fp) return true;
+    onReject(new HostKeyChanged(id, cur.fp, fp));
+    return false;
+  };
+}
+
+/** Forget a recorded host key (after the user confirmed the server was reinstalled). */
+export function forgetHostKey(store: Store, host: string, port: number): boolean {
+  const id = `${host.toLowerCase()}:${port}`;
+  if (!store.data.knownHosts?.[id]) return false;
+  delete store.data.knownHosts[id];
+  store.save();
+  return true;
+}
+
+function connectClient(cfg: ConnectConfig, label: string, hk?: { store: Store; host: string; port: number }): Promise<Client> {
   return new Promise((resolve, reject) => {
     const cl = new Client();
+    let changed: HostKeyChanged | undefined;
     const fail = (e: any) => {
       cl.end();
-      reject(new StepError(label, explain(e)));
+      reject(changed ? new StepError(label, changed.message) : new StepError(label, explain(e)));
     };
+    if (hk) cfg = { ...cfg, hostVerifier: hostVerifierFor(hk.store, hk.host, hk.port, (e) => (changed = e)) };
     cl.once('ready', () => {
       cl.removeListener('error', fail);
       resolve(cl);
@@ -88,6 +140,7 @@ export async function connectChain(store: Store, hops: Connection[]): Promise<Ss
         await connectClient(
           { host: hop.host, port: hop.port, username: hop.username, sock, ...sshAuth(store, hop) },
           `SSH ${hop.name}`,
+          { store, host: hop.host, port: hop.port },
         ),
       );
     }

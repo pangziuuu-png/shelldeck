@@ -50,6 +50,24 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
 
   const form = h('div');
   const result = h('div');
+  // SSH host key recorded on first connect (trust on first use). Shown so it can be checked against
+  // the server (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub), and reset after a reinstall.
+  const hostKeyBox = h('div', { class: 'hk-box' });
+  const paintHostKey = async () => {
+    if (c.type !== 'ssh' || !c.host.trim()) return clear(hostKeyBox, h('span', { class: 'd' }, '填好地址后，第一次连接时记录'));
+    const k = await call<{ fp: string; alg: string; at: number } | null>('sshHostKey', c.host, c.port).catch(() => null);
+    if (!k) return clear(hostKeyBox, h('span', { class: 'd' }, '还没连接过，第一次连接时记录；之后服务器密钥变了会拒绝连接'));
+    clear(hostKeyBox, h('span', { class: 'mono', title: `${k.alg} · 记录于 ${new Date(k.at).toLocaleString()}` }, k.fp),
+      h('button', { type: 'button', class: 'btn sm', style: { marginLeft: '8px' }, title: '服务器重装、换了密钥后使用：清掉记录，下次连接重新记录',
+        onclick: async () => {
+          const ok = await modal('重置主机指纹？', h('div', null, `会清掉 ${c.host}:${c.port} 的指纹记录，下次连接时信任服务器给出的新密钥。`, h('br'),
+            '请先向服务器管理员核对新指纹，确认是服务器重装或换了密钥，而不是被人冒充。'), [{ label: '取消' }, { label: '重置', kind: 'dan', value: true }], 460);
+          if (!ok) return;
+          await call('sshForgetHostKey', c.host, c.port);
+          toast('已重置，下次连接时重新记录', 'ok');
+          paintHostKey();
+        } }, '重置主机指纹'));
+  };
 
   const draw = () => {
     const t = c.type;
@@ -129,6 +147,7 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
       t === 'ssh' && c.authMethod === 'key'
         ? row('私钥', certSelect(c.envId, ['ssh-key', 'client-key'], c.keyId, (v) => (c.keyId = v)))
         : t === 'kafka' && c.kafka?.sasl === 'none' ? null : t === 'es' && c.es?.auth === 'none' ? null : row(t === 'es' && c.es?.auth === 'apikey' ? 'API Key' : '密码', pw),
+      t === 'ssh' && row('主机指纹', hostKeyBox),
       h('div', { class: 'sec' }, '网络路径', h('small', null, '经 SSH 跳板自动建立隧道，无需手动端口转发')),
       chainBox,
       t !== 'ssh' && [h('div', { class: 'sec' }, 'TLS 证书'), tlsBox],
@@ -141,6 +160,7 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
     );
   };
   draw();
+  paintHostKey();
 
   const validate = () => {
     if (!c.name.trim()) throw new Error('请填写名称');

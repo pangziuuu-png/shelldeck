@@ -14,7 +14,7 @@ import { pingOnce, probePorts, resolveHost, localListen } from './net';
 import { editBlock, useBlock, linkOf, projectOfEnv, projectOfConn } from './teamlock';
 import { ApiRequest, ApiVar, HistoryEntry, Built, build, cleanRequest, fromCurl, toCurl, prettyJson, historySnapshot, runExtract, WRITE_METHODS, HISTORY_LIMIT, RESPONSE_SHOW_LIMIT } from './apiclient';
 import { httpSend, isNetworkError, HttpResult } from './httpsend';
-import { connectChain, resolveJumps, Tunnel } from './ssh';
+import { connectChain, resolveJumps, Tunnel, forgetHostKey } from './ssh';
 import {
   BUILTIN_TEMPLATES, templates as consoleTemplates, saveTemplate as saveConsoleTemplate, deleteTemplate as deleteConsoleTemplate,
   resetTemplates as resetConsoleTemplates, resolve as resolveConsole, saveEntry as saveConsole, deleteEntry as deleteConsole,
@@ -292,6 +292,16 @@ export class Api {
     this.store.removeSecrets(id);
     this.store.save();
     return d;
+  }
+
+  /** Recorded SSH host key of host:port (null = never connected), for the connection editor. */
+  sshHostKey(host: string, port: number) {
+    const k = this.store.data.knownHosts?.[`${String(host).trim().toLowerCase()}:${Number(port)}`];
+    return k ? { fp: `SHA256:${k.fp}`, alg: k.alg, at: k.at } : null;
+  }
+  /** Forget a recorded SSH host key; the next connection records the new one. */
+  sshForgetHostKey(host: string, port: number) {
+    return forgetHostKey(this.store, String(host).trim(), Number(port));
   }
 
   async testConnection(c: Connection, password?: string) {

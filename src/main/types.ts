@@ -182,6 +182,11 @@ export interface AppData {
   lanSaveDir?: string;
   lanLastTarget?: { ip: string; port: number };
   lanReceived?: { name: string; first: string; from: string; total: number; at: number; kind: 'files' | 'pack' }[];
+  /**
+   * SSH host keys seen so far, like OpenSSH known_hosts: "host:port" → SHA256 fingerprint (base64,
+   * no padding) and when it was first trusted. A changed key refuses the connection.
+   */
+  knownHosts?: Record<string, { fp: string; alg: string; at: number }>;
 }
 
 /** Encrypted on disk. */

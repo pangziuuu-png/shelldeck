@@ -45,7 +45,44 @@ function normalizeSql(stmt: string): string {
     .toUpperCase();
 }
 
-const SQL_READ = /^(SELECT|SHOW|DESC|DESCRIBE|EXPLAIN|WITH|USE|SET|VALUES|TABLE)\b/;
+const SQL_READ = /^(SELECT|SHOW|DESC|DESCRIBE|EXPLAIN|WITH|USE|VALUES|TABLE)\b/;
+
+/**
+ * Session variables that only change how this session reads or displays data. Anything else under
+ * SET is treated as a write, so the list stays short on purpose.
+ */
+const SET_SAFE = new Set([
+  // MySQL
+  'NAMES', 'CHARACTER', 'CHARSET', 'CHARACTER_SET_CLIENT', 'CHARACTER_SET_RESULTS', 'CHARACTER_SET_CONNECTION', 'COLLATION_CONNECTION',
+  'TIME_ZONE', 'SQL_SELECT_LIMIT', 'MAX_EXECUTION_TIME', 'NET_READ_TIMEOUT', 'NET_WRITE_TIMEOUT', 'GROUP_CONCAT_MAX_LEN',
+  'PROFILING', 'SQL_MODE', 'OPTIMIZER_SWITCH', 'LC_TIME_NAMES', 'DIV_PRECISION_INCREMENT',
+  // PostgreSQL
+  'SEARCH_PATH', 'SCHEMA', 'TIMEZONE', 'TIME ZONE', 'DATESTYLE', 'INTERVALSTYLE', 'CLIENT_ENCODING', 'STATEMENT_TIMEOUT',
+  'LOCK_TIMEOUT', 'IDLE_IN_TRANSACTION_SESSION_TIMEOUT', 'EXTRA_FLOAT_DIGITS', 'BYTEA_OUTPUT', 'APPLICATION_NAME', 'WORK_MEM', 'ENABLE_SEQSCAN',
+]);
+
+function checkSet(s: string): Verdict {
+  const deny = (reason: string): Verdict => ({ write: true, danger: true, reason });
+  if (/^SET\s+(GLOBAL|PERSIST|PERSIST_ONLY)\b|@@(GLOBAL|PERSIST|PERSIST_ONLY)\./.test(s)) return deny('SET GLOBAL / PERSIST 会修改整个数据库实例的配置');
+  if (/^SET\s+(SESSION\s+|LOCAL\s+)?(TRANSACTION|CHARACTERISTICS)\b/.test(s) || /\bTRANSACTION_READ_ONLY\b|\bTX_READ_ONLY\b|\bDEFAULT_TRANSACTION_READ_ONLY\b|\bTRANSACTION_READ_ONLY\b/.test(s)) {
+    return deny('修改事务属性可能把只读会话改回可写');
+  }
+  if (/^SET\s+(SESSION\s+|LOCAL\s+)?(ROLE|SESSION\s+AUTHORIZATION|DEFAULT\s+ROLE|PASSWORD)\b/.test(s)) return deny('切换角色或修改密码会改变权限');
+  // MySQL user variables (SET @x = …) only live in this session.
+  const body = s.replace(/^SET\s+(SESSION\s+|LOCAL\s+)?/, '');
+  const names = body.split(',').map((p) => p.trim().replace(/^@@(SESSION\.|LOCAL\.)?/, '').split(/\s*(=|:=|\bTO\b)\s*/)[0].trim());
+  if (names.every((n) => n.startsWith('@') || SET_SAFE.has(n) || /^(NAMES|CHARACTER SET|TIME ZONE)\b/.test(n))) return SAFE;
+  return { write: true, danger: false, reason: `SET ${names.find((n) => !n.startsWith('@') && !SET_SAFE.has(n)) ?? ''} 会修改会话设置` };
+}
+
+/** SELECT forms with side effects: [pattern, reason, danger]. Checked on the normalized statement. */
+const SELECT_EFFECT: [RegExp, string, boolean][] = [
+  [/\bFOR\s+(UPDATE|SHARE|NO\s+KEY\s+UPDATE|KEY\s+SHARE)\b|\bLOCK\s+IN\s+SHARE\s+MODE\b/, 'SELECT ... FOR UPDATE 会锁住行', false],
+  [/\bINTO\s+@|\bINTO\s+(TEMP|TEMPORARY|UNLOGGED)?\s*(TABLE\s+)?[A-Z_"`]/, 'SELECT ... INTO 会写入变量或新表', false],
+  [/\b(LOAD_FILE|PG_READ_FILE|PG_READ_BINARY_FILE|PG_LS_DIR|PG_STAT_FILE|LO_IMPORT|LO_EXPORT|LO_FROM_BYTEA|LO_PUT)\s*\(/, '读写数据库服务器上的文件', true],
+  [/\b(PG_TERMINATE_BACKEND|PG_CANCEL_BACKEND|PG_RELOAD_CONF|PG_ROTATE_LOGFILE|PG_PROMOTE|PG_SWITCH_WAL|PG_CREATE_RESTORE_POINT)\s*\(/, '会终止其他会话或改变服务器状态', true],
+  [/\b(SET_CONFIG|NEXTVAL|SETVAL|PG_ADVISORY_LOCK|PG_ADVISORY_XACT_LOCK|PG_TRY_ADVISORY_LOCK|GET_LOCK|RELEASE_LOCK|RELEASE_ALL_LOCKS|DBLINK|DBLINK_EXEC)\s*\(/, '调用会改状态或加锁的函数', false],
+];
 
 export function checkSql(sql: string): Verdict {
   let result: Verdict = SAFE;
@@ -64,7 +101,16 @@ function checkOneSql(s: string): Verdict {
   if (/^WITH\b/.test(s) && /\b(DELETE|UPDATE|INSERT|MERGE)\b/.test(s)) {
     return checkOneSql(s.replace(/^WITH\b[\s\S]*?\)\s*(?=DELETE|UPDATE|INSERT|MERGE)/, ''));
   }
-  if (/\bINTO\s+OUTFILE\b/.test(s)) return { write: true, danger: false, reason: '写出文件' };
+  if (/\bINTO\s+(OUTFILE|DUMPFILE)\b/.test(s)) return { write: true, danger: true, reason: '在数据库服务器上写文件' };
+  // SET: only session-local display / lookup settings count as reads. GLOBAL / PERSIST change the
+  // server for everyone; SET TRANSACTION / SESSION CHARACTERISTICS can turn a read-only session
+  // back into read-write; SET ROLE / AUTHORIZATION change privileges.
+  if (/^SET\b/.test(s)) return checkSet(s);
+  // SELECT that writes or interferes: row locks, sequences, server file access, killing sessions.
+  if (/^(SELECT|WITH|VALUES|TABLE)\b/.test(s)) {
+    const fx = SELECT_EFFECT.find(([re]) => re.test(s));
+    if (fx) return { write: true, danger: fx[2], reason: fx[1] };
+  }
   if (SQL_READ.test(s)) return SAFE;
   if (/^DROP\b/.test(s)) return { write: true, danger: true, reason: 'DROP 会删除对象及其全部数据' };
   if (/^TRUNCATE\b/.test(s)) return { write: true, danger: true, reason: 'TRUNCATE 会清空整张表' };
