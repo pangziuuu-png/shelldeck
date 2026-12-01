@@ -2,6 +2,7 @@ import { connPasswordDialog } from './projectLockUi';
 import { h, clear, modal, call, toast } from './util';
 import { S, Conn, ConnType, DEFAULT_PORT } from './state';
 import { certPlace } from './certCenter';
+import { icon } from './icons';
 
 function radio<T extends string>(opts: [T, string][], value: T, onPick: (v: T) => void) {
   const box = h('div', { class: 'rad' });
@@ -17,7 +18,16 @@ function radio<T extends string>(opts: [T, string][], value: T, onPick: (v: T) =
 }
 
 function row(label: string, ...el: (Node | string)[]) {
-  return h('div', { class: 'row' }, h('label', null, label), h('div', null, ...el));
+  return field(label, ...el);
+}
+
+/** Design field: small bold label above the control, optional hint below. */
+function field(label: string, ...el: (Node | string | null | false | undefined)[]) {
+  return h('div', { class: 'cf-field' }, h('label', { class: 'cf-fl' }, label), ...el);
+}
+const req = (label: string) => h('span', null, label, ' ', h('span', { class: 'cf-req' }, '*'));
+function grid(cols: string, ...el: (Node | null | false | undefined)[]) {
+  return h('div', { class: 'cf-grid', style: { gridTemplateColumns: cols } }, ...el);
 }
 
 /** Cert dropdown grouped by place: this connection's environment, then 通用, then other environments. */
@@ -70,8 +80,27 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
         } }, '重置主机指纹'));
   };
 
+  const pickType = (v: ConnType) => {
+    if (c.port === DEFAULT_PORT[c.type]) c.port = DEFAULT_PORT[v];
+    if (v === 'pg' && (!c.username || c.username === 'root')) c.username = 'postgres';
+    if (v === 'mysql' && (!c.username || c.username === 'postgres')) c.username = 'root';
+    if (v === 'redis' || v === 'kafka') c.username = '';
+    if (v === 'kafka' && !c.kafka) c.kafka = { sasl: 'none' };
+    if (v === 'nacos' && !c.nacos) c.nacos = { contextPath: '/nacos' };
+    if (v === 'es' && !c.es) c.es = { auth: 'basic' };
+    if (v === 'es' && (!c.username || c.username === 'root' || c.username === 'postgres' || c.username === 'nacos')) c.username = 'elastic';
+    if (v === 'zk') { if (!c.zk) c.zk = {}; c.username = ''; }
+    if (v === 'nacos' && (!c.username || c.username === 'root' || c.username === 'postgres')) c.username = 'nacos';
+    // Redis / Kafka / ZK clear the user; coming back to SSH must refill it (SSH needs one).
+    if (v === 'ssh' && (!c.username || ['postgres', 'nacos', 'elastic'].includes(c.username))) c.username = 'root';
+    c.type = v;
+    draw();
+  };
   const draw = () => {
     const t = c.type;
+    const hasUser = (t !== 'kafka' || c.kafka?.sasl !== 'none') && !(t === 'es' && c.es?.auth !== 'basic');
+    const userLabel = t === 'redis' ? 'ACL 用户' : t === 'kafka' ? 'SASL 用户' : t === 'zk' ? 'digest 用户' : '用户名';
+    const userPh = t === 'redis' ? '可选，Redis 6+' : t === 'nacos' ? '未开启鉴权可留空' : t === 'zk' ? '可选，未设置 ACL 可留空' : '';
     const inp = (key: keyof Conn, ph = '', type = 'text') =>
       h('input', { class: 'in', type, value: (c as any)[key] ?? '', placeholder: ph, oninput: (e: any) => ((c as any)[key] = type === 'number' ? Number(e.target.value) : e.target.value) });
 
@@ -116,22 +145,16 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
 
     clear(
       form,
-      row('类型', radio<ConnType>([['ssh', 'SSH / SFTP'], ['redis', 'Redis'], ['mysql', 'MySQL'], ['pg', 'PostgreSQL'], ['kafka', 'Kafka'], ['nacos', 'Nacos'], ['es', 'Elasticsearch'], ['zk', 'ZooKeeper']], t, (v) => {
-        if (c.port === DEFAULT_PORT[c.type]) c.port = DEFAULT_PORT[v];
-        if (v === 'pg' && (!c.username || c.username === 'root')) c.username = 'postgres';
-        if (v === 'mysql' && (!c.username || c.username === 'postgres')) c.username = 'root';
-        if (v === 'redis' || v === 'kafka') c.username = '';
-        if (v === 'kafka' && !c.kafka) c.kafka = { sasl: 'none' };
-        if (v === 'nacos' && !c.nacos) c.nacos = { contextPath: '/nacos' };
-        if (v === 'es' && !c.es) c.es = { auth: 'basic' };
-        if (v === 'es' && (!c.username || c.username === 'root' || c.username === 'postgres' || c.username === 'nacos')) c.username = 'elastic';
-        if (v === 'zk') { if (!c.zk) c.zk = {}; c.username = ''; }
-        if (v === 'nacos' && (!c.username || c.username === 'root' || c.username === 'postgres')) c.username = 'nacos';
-        c.type = v;
-        draw();
-      })),
-      row('名称', inp('name', '如 redis-prod')),
-      row('地址', h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 100px', gap: '8px' } }, inp('host', '主机名或 IP'), inp('port', '', 'number'))),
+      grid('minmax(0,1fr) minmax(0,1fr)',
+        field('类型', h('select', { class: 'in', onchange: (e: any) => pickType(e.target.value as ConnType) },
+          TYPES.map(([v, l]) => h('option', { value: v, selected: v === t ? true : undefined }, l)))),
+        field('环境', h('select', { class: 'in', disabled: !!existing, title: existing ? '移动到别的环境：在项目树里拖动' : undefined, onchange: (e: any) => { c.envId = e.target.value; const k = S.data.envs.find((x) => x.id === c.envId)?.kind; if (!existing && k === 'prod') c.readOnly = true; draw(); } },
+          S.data.envs.map((e) => h('option', { value: e.id, selected: e.id === c.envId ? true : undefined }, `${S.data.projects.find((p) => p.id === e.projectId)?.name ?? ''} · ${e.name}`))))),
+      h('div', { class: 'cf-field' }, h('label', { class: 'cf-fl' }, req('名称')), inp('name', t === 'ssh' ? '如 172.16.28.131-ssh' : `如 172.16.28.58-${t}`)),
+      grid(hasUser ? 'minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr)' : 'minmax(0,2fr) minmax(0,1fr)',
+        h('div', { class: 'cf-field' }, h('label', { class: 'cf-fl' }, req('主机')), inp('host', 'IP 或域名')),
+        field('端口', inp('port', '', 'number')),
+        hasUser && field(userLabel, inp('username', userPh))),
       t === 'redis' && row('模式', radio([['standalone', '单机'], ['cluster', '集群']], c.redis!.mode, (v) => { c.redis!.mode = v; draw(); })),
       t === 'redis' && c.redis!.mode === 'cluster' &&
         row('集群节点', h('textarea', { class: 'in', rows: 3, placeholder: '每行一个 host:port，可只填部分节点', value: (c.redis!.nodes ?? []).join('\n'), oninput: (e: any) => (c.redis!.nodes = e.target.value.split(/\s+/).filter(Boolean)) })),
@@ -143,7 +166,7 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
       t === 'zk' && row('Chroot', h('input', { class: 'in mono', placeholder: '可选，如 /kafka', value: c.zk?.chroot ?? '', oninput: (e: any) => (c.zk = { ...c.zk, chroot: e.target.value.trim() || undefined }) })),
       t === 'nacos' && row('上下文路径', h('input', { class: 'in mono', value: c.nacos?.contextPath ?? '/nacos', oninput: (e: any) => (c.nacos = { ...c.nacos, contextPath: e.target.value }) })),
       (t === 'mysql' || t === 'pg') && row('数据库', inp('database', t === 'pg' ? 'postgres' : '可选')),
-      (t !== 'kafka' || c.kafka?.sasl !== 'none') && !(t === 'es' && c.es?.auth !== 'basic') && row(t === 'redis' ? 'ACL 用户' : t === 'kafka' ? 'SASL 用户' : t === 'zk' ? 'digest 用户' : '用户名', inp('username', t === 'redis' ? '可选，Redis 6+' : t === 'nacos' ? '未开启鉴权可留空' : t === 'zk' ? '可选，未设置 ACL 可留空' : '')),
+
       t === 'ssh' && row('认证方式', radio([['password', '密码'], ['key', '私钥']], c.authMethod ?? 'password', (v) => { c.authMethod = v; draw(); })),
       t === 'ssh' && c.authMethod === 'key'
         ? row('私钥', certSelect(c.envId, ['ssh-key', 'client-key'], c.keyId, (v) => (c.keyId = v)))
@@ -154,14 +177,16 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
             h('label', { class: 'chk', style: { marginTop: '6px' } }, h('input', { type: 'checkbox', checked: !!c.askPassword, onchange: (e: any) => { c.askPassword = e.target.checked || undefined; if (c.askPassword) password = undefined; draw(); } }),
               '不保存密码，每次连接时输入（公用电脑上用）'))),
       t === 'ssh' && row('主机指纹', hostKeyBox),
-      h('div', { class: 'sec' }, '网络路径', h('small', null, '经 SSH 跳板自动建立隧道，无需手动端口转发')),
-      chainBox,
-      t !== 'ssh' && [h('div', { class: 'sec' }, 'TLS 证书'), tlsBox],
-      h('div', { class: 'sec' }, '安全'),
-      h('div', { style: { display: 'flex', gap: '20px' } },
-        h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: c.readOnly, onchange: (e: any) => (c.readOnly = e.target.checked) }), t === 'ssh' ? '只读（禁止删除、重命名文件）' : '只读（禁止写入）'),
-        h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: c.confirmDanger, onchange: (e: any) => (c.confirmDanger = e.target.checked) }), '危险操作需输入连接名确认'),
-      ),
+      field('跳板机', chainBox, h('span', { class: 'cf-fh' }, '内网连不通时，先经这台 SSH 再连目标；可以继续添加多级')),
+      t !== 'ssh' && field('TLS 证书', tlsBox),
+      grid('minmax(0,1fr) minmax(0,1fr)',
+        h('label', { class: 'cf-card' }, h('span', { class: 'cf-ct' }, h('input', { type: 'checkbox', checked: c.readOnly, onchange: (e: any) => (c.readOnly = e.target.checked) }), h('b', null, '只读')),
+          h('span', { class: 'cf-cd' }, t === 'ssh' ? '拦截写入命令，禁止删除、重命名文件；生产环境建议开启' : '拦截写入命令和写 SQL；生产环境建议开启')),
+        h('label', { class: 'cf-card' }, h('span', { class: 'cf-ct' }, h('input', { type: 'checkbox', checked: c.confirmDanger, onchange: (e: any) => (c.confirmDanger = e.target.checked) }), h('b', null, '危险命令要确认')),
+          h('span', { class: 'cf-cd' }, 'rm -rf、FLUSHALL、DROP 等需输入连接名才能执行'))),
+      h('div', { class: 'cf-hint' }, icon('shield'), c.askPassword
+        ? ' 这个连接不保存密码，每次连接时输入，关闭连接后就忘掉。'
+        : ' 密码和私钥加密保存在本机保险库，不会写进项目包，除非导出时你选了带上。'),
       result,
     );
   };
@@ -179,9 +204,10 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
   };
 
   return modal<Conn>(
-    existing ? `编辑连接 · ${env.name}` : `新建连接 · ${env.name}`,
+    existing ? '编辑连接' : '新建连接',
     form,
     [
+      { label: '取消' },
       {
         label: '测试连接',
         act: async () => {
@@ -203,9 +229,8 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
           return undefined;
         },
       },
-      { label: '取消' },
       {
-        label: '保存',
+        label: existing ? '保存' : '保存并打开',
         kind: 'pri',
         act: async () => {
           validate();
@@ -216,6 +241,8 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
         },
       },
     ],
-    640,
+    600,
   );
 }
+
+const TYPES: [ConnType, string][] = [['ssh', 'SSH 服务器'], ['redis', 'Redis'], ['mysql', 'MySQL'], ['pg', 'PostgreSQL'], ['kafka', 'Kafka'], ['nacos', 'Nacos'], ['es', 'Elasticsearch'], ['zk', 'ZooKeeper']];
