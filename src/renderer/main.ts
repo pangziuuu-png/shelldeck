@@ -100,8 +100,9 @@ async function boot() {
       ? '输入主密码解锁。所有密码、私钥和证书都用它加密保存在本机。'
       : '首次使用，请设置主密码。所有密码、私钥和证书都会用它加密保存在本机。主密码无法找回，请牢记。'),
     pw, !st.hasVault && pw2, err,
-    h('button', { class: 'btn pri', style: { width: '100%', justifyContent: 'center', marginTop: '6px', padding: '8px' }, onclick: go }, st.hasVault ? '解锁' : '创建并进入'),
-    h('p', { style: { marginTop: '14px', marginBottom: '0', wordBreak: 'break-all' } }, `数据目录：${st.dir}`))));
+    h('button', { class: 'btn pri', style: { width: '100%', justifyContent: 'center', marginTop: '6px', padding: '8px' }, onclick: go }, st.hasVault ? '解锁' : '创建并进入'))));
+  // The data directory is in 设置 → 连接与日志 (user request 2026-12-01); the tooltip keeps it findable here.
+  root.querySelector<HTMLElement>('.lock .box')!.title = `数据目录：${st.dir}`;
   pw.focus();
 }
 

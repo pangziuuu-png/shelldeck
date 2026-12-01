@@ -100,7 +100,10 @@
 .es-pane .kf-main { grid-template-rows: auto auto minmax(0, 1fr) !important; }
 .es-pane .kf-main > .subtabs { align-items: center; }
 .es-pane .kf-main > .subtabs .es-sum { margin-left: auto; font-size: 11px; white-space: nowrap; }
-.es-pane .es-fbar { display: flex; align-items: center; gap: 6px; padding: 6px 16px; border-bottom: 1px solid var(--line-2); font-size: 12px; }
+/* The filter bar stays put while the index table scrolls under it (user request 2026-12-01); the
+   table header then sticks right below the bar. */
+.es-pane .es-fbar { display: flex; align-items: center; gap: 6px; padding: 6px 16px; border-bottom: 1px solid var(--line-2); font-size: 12px; position: sticky; top: 0; z-index: 3; background: var(--bg); height: 40px; box-sizing: border-box; }
+.es-pane .es-fbar + .tbl th { top: 40px; }
 .es-pane .es-fbar .searchbox { flex: 0 1 280px; }
 .es-pane .es-fbar .chip { height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line-3); background: transparent; color: var(--text-2); font-size: 11px; cursor: pointer; }
 .es-pane .es-fbar .chip[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); font-weight: 600; }

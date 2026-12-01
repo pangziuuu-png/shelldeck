@@ -1,4 +1,4 @@
-import { h, clear, toast } from './util';
+import { h, clear, toast, call } from './util';
 import { updateSection } from './updateSettings';
 import { ACTIONS, Action, DEFAULT_KEYS, RESERVED, comboOf, conflicts, settings, update, ThemeMode, type Settings } from './settings';
 
@@ -71,6 +71,11 @@ export function settingsPanel(): HTMLElement {
       h('div', { class: section === 'keys' ? 'on' : '', onclick: () => { section = 'keys'; draw(); } }, '快捷键'),
       h('div', { class: section === 'update' ? 'on' : '', onclick: () => { section = 'update'; draw(); } }, '升级与服务器'));
 
+  // Data directory, read once from the main process (same value the lock screen used to show).
+  let dataDir = '';
+  const dataDirEl = h('span', { class: 'd mono', style: { fontSize: '11.5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: '1' } }, '…');
+  call<{ dir: string }>('state').then((r) => { dataDir = r.dir; dataDirEl.textContent = dataDir; dataDirEl.title = dataDir; }).catch(() => undefined);
+
   const radio = <T extends string>(name: string, value: T, cur: T, label: string, onPick: (v: T) => void) =>
     h('label', null, h('input', { type: 'radio', name, checked: value === cur, onchange: () => onPick(value) }), label);
 
@@ -103,6 +108,13 @@ export function settingsPanel(): HTMLElement {
           radio('rc', 'menu', s.rightClick, '弹出菜单（复制 / 粘贴 / 搜索…）', () => update({ rightClick: 'menu' })))),
       h('div', { class: 'd', style: { fontSize: '12px' } }, '无论哪种设置，Ctrl+Insert 复制、Shift+Insert 粘贴都始终可用。'),
       h('div', { class: 'sec', style: { marginTop: '24px' } }, '连接与日志'),
+      // Data directory (moved here from the lock screen, user request 2026-12-01).
+      h('div', { class: 'mc', style: { marginBottom: '10px' } }, h('b', null, '数据目录'),
+        h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', marginTop: '6px' } },
+          dataDirEl,
+          h('button', { class: 'btn', onclick: () => dataDir && window.sd.dlg.showItem(dataDir + '\\data.json') }, '打开目录'),
+          h('button', { class: 'btn', onclick: () => dataDir && navigator.clipboard.writeText(dataDir).then(() => toast('已复制路径', 'ok')) }, '复制路径')),
+        h('div', { class: 'd', style: { fontSize: '11.5px', marginTop: '4px' } }, '连接、命令库、历史和加密后的密码都存在这里；免安装版就在程序旁边，整个文件夹拷走就能带到别的电脑')),
       h('div', { class: 'mouse' },
         h('div', { class: 'mc' }, h('b', null, '断线自动重连'),
           h('label', null, h('input', { type: 'checkbox', checked: s.autoReconnect, onchange: (e: any) => update({ autoReconnect: e.target.checked }) }), '网络断开后自动重连，并回到原来的目录'),
