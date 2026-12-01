@@ -106,12 +106,6 @@ export class ShellTab {
 
   /** Handlers that live on the xterm instance itself (re-attached when it's rebuilt). */
   private wireTerm() {
-    // Copy-on-select (configurable).
-    this.term.onSelectionChange(() => {
-      if (!settings().copyOnSelect) return;
-      const sel = this.term.getSelection();
-      if (sel) navigator.clipboard.writeText(sel).then(() => flash('已复制'));
-    });
     // OSC 7 cwd marker emitted by the prompt hook installed on connect.
     this.term.parser.registerOscHandler(7, (data) => {
       if (data.startsWith('sd:')) {
@@ -274,6 +268,23 @@ export class ShellTab {
       ]);
     });
     this.observeSize();
+    // Copy-on-select (configurable): only when the user finishes a mouse selection in the terminal.
+    // xterm's onSelectionChange also fires when search ↑/↓ selects a match and while streaming
+    // output moves an old selection, which used to copy (and toast 已复制) with nobody touching it.
+    termBox.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      const doc = termBox.ownerDocument;
+      const up = () => {
+        doc.removeEventListener('mouseup', up, true);
+        // xterm finalises the selection in its own mouseup handler; read it after that.
+        setTimeout(() => {
+          if (!settings().copyOnSelect) return;
+          const sel = this.term.getSelection();
+          if (sel) navigator.clipboard.writeText(sel).then(() => flash('已复制'));
+        });
+      };
+      doc.addEventListener('mouseup', up, true);
+    });
 
     this.wireTerm();
     this.off.push(window.sd.on('shell:data', (sid: string, d: string) => sid === this.sid && this.term.write(d)));
