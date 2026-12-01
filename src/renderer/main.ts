@@ -26,6 +26,7 @@ import { projectPanel, selectNode, projectSel, onProjectSel, wireProjectPage } f
 import { ApiTab } from './tabs/apiTab';
 import { popOut, isPopped, focusPop, dropPop, dockPop, closeAllPops, onPopReturn, setPopCloseKey } from './popout';
 import { icon, type IconName } from './icons';
+import { lockScreen } from './lockScreen';
 import { consolePanel, consolesOf, openConsole, editConsole, onConsolesChange, reloadConsoles } from './consoles';
 
 /** Small copy of the app icon (build/icon.svg, simplified 16 px version) for the title bar. */
@@ -77,33 +78,8 @@ const saveExpanded = () => localStorage.setItem('sd.expanded', JSON.stringify([.
 async function boot() {
   const st = await call<{ hasVault: boolean; unlocked: boolean; dir: string }>('state');
   if (st.unlocked) return start();
-  const pw = h('input', { class: 'in', type: 'password', placeholder: st.hasVault ? '主密码' : '设置主密码（至少 6 位）' }) as HTMLInputElement;
-  const pw2 = h('input', { class: 'in', type: 'password', placeholder: '再次输入主密码', style: { marginTop: '8px' } }) as HTMLInputElement;
-  const err = h('div', { class: 'r', style: { fontSize: '12px', minHeight: '18px', marginTop: '8px' } });
-  const go = async () => {
-    if (!st.hasVault && pw.value !== pw2.value) return (err.textContent = '两次输入不一致');
-    try {
-      await call('unlock', pw.value);
-      start();
-    } catch (e: any) {
-      err.textContent = e.message;
-      pw.select();
-    }
-  };
-  // Use a statement body: an arrow returning false from onkeydown cancels the keystroke.
-  const onEnter = (e: KeyboardEvent) => { if (e.key === 'Enter') go(); };
-  pw.onkeydown = onEnter;
-  pw2.onkeydown = onEnter;
-  clear(root, h('div', { class: 'lock' }, h('div', { class: 'box' },
-    h('div', { class: 'logo' }, logoMark(), h('span', null, 'Shell', h('b', null, 'Deck'))),
-    h('p', null, st.hasVault
-      ? '输入主密码解锁。所有密码、私钥和证书都用它加密保存在本机。'
-      : '首次使用，请设置主密码。所有密码、私钥和证书都会用它加密保存在本机。主密码无法找回，请牢记。'),
-    pw, !st.hasVault && pw2, err,
-    h('button', { class: 'btn pri', style: { width: '100%', justifyContent: 'center', marginTop: '6px', padding: '8px' }, onclick: go }, st.hasVault ? '解锁' : '创建并进入'))));
-  // The data directory is in 设置 → 连接与日志 (user request 2026-12-01); the tooltip keeps it findable here.
-  root.querySelector<HTMLElement>('.lock .box')!.title = `数据目录：${st.dir}`;
-  pw.focus();
+  // Reference design 2026-12-01 (lockScreen.ts); the backdrop follows the theme or 设置 → 锁屏背景图.
+  lockScreen(root, st, logoMark, () => start());
 }
 
 // ---------------- main layout ----------------

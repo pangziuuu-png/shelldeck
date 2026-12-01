@@ -9,7 +9,10 @@ import crypto from 'node:crypto';
  * Not part of the vault, project packs or LAN transfer: it is a per-machine preference.
  */
 export const MAX_BYTES = 30 * 1024 * 1024;
-const NAME = /^bg-[0-9a-f]{12}\.(png|jpg|webp|gif|bmp)$/;
+const NAME = /^(bg|lk)-[0-9a-f]{12}\.(png|jpg|webp|gif|bmp)$/;
+/** Which picture: the app background ('bg') or the lock screen's ('lk'). Each keeps one file. */
+export type Slot = 'bg' | 'lk';
+export const isSlot = (x: unknown): x is Slot => x === 'bg' || x === 'lk';
 
 /** Image type from magic bytes (the extension alone isn't trusted). */
 export function sniff(b: Buffer): 'png' | 'jpg' | 'webp' | 'gif' | 'bmp' | null {
@@ -28,17 +31,17 @@ export class Appearance {
   private get dir() { return path.join(this.dataDir, 'appearance'); }
 
   /** Copy an image in; removes older backgrounds. Returns the stored name. */
-  importImage(src: string): string {
+  importImage(src: string, slot: Slot = 'bg'): string {
     const st = fs.statSync(src);
     if (!st.isFile()) throw new Error('不是文件');
     if (st.size > MAX_BYTES) throw new Error(`图片太大（${(st.size / 1048576).toFixed(1)} MB），最多 30 MB`);
     const buf = fs.readFileSync(src);
     const kind = sniff(buf);
     if (!kind) throw new Error('不是支持的图片格式（png / jpg / webp / gif / bmp）');
-    const name = `bg-${crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12)}.${kind}`;
+    const name = `${slot}-${crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12)}.${kind}`;
     fs.mkdirSync(this.dir, { recursive: true });
     fs.writeFileSync(path.join(this.dir, name), buf);
-    this.cleanup(name);
+    this.cleanup(name, slot);
     return name;
   }
 
@@ -50,9 +53,9 @@ export class Appearance {
     return { mime: MIME[kind], data: fs.readFileSync(p) };
   }
 
-  /** Delete stored backgrounds except `keep`. */
-  cleanup(keep = '') {
+  /** Delete the slot's stored images except `keep`; the other slot's image is left alone. */
+  cleanup(keep = '', slot: Slot = 'bg') {
     if (!fs.existsSync(this.dir)) return;
-    for (const f of fs.readdirSync(this.dir)) if (NAME.test(f) && f !== keep) fs.rmSync(path.join(this.dir, f), { force: true });
+    for (const f of fs.readdirSync(this.dir)) if (NAME.test(f) && f.startsWith(`${slot}-`) && f !== keep) fs.rmSync(path.join(this.dir, f), { force: true });
   }
 }

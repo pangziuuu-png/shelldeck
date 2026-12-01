@@ -47,3 +47,22 @@ test('read only accepts stored names (no path traversal)', () => {
   const a = new Appearance(path.join(d, 'data'));
   for (const bad of ['../secret.png', '..\\secret.png', 'C:\\Windows\\win.ini', 'bg-../../x.png', 'bg-0123456789ab.svg']) assert.equal(a.read(bad), null);
 });
+
+test('lock screen picture has its own slot: replacing or clearing one never touches the other', () => {
+  const d = tmp(), p1 = path.join(d, 'a.png'), p2 = path.join(d, 'b.jpg');
+  fs.writeFileSync(p1, PNG);
+  fs.writeFileSync(p2, JPG);
+  const a = new Appearance(path.join(d, 'data'));
+  const bg = a.importImage(p1);
+  const lk = a.importImage(p2, 'lk');
+  assert.match(lk, /^lk-[0-9a-f]{12}\.jpg$/);
+  assert.ok(a.read(bg) && a.read(lk));
+  const lk2 = a.importImage(p1, 'lk');
+  assert.equal(a.read(lk), null, 'old lock picture replaced');
+  assert.ok(a.read(bg), 'workbench background kept');
+  a.cleanup('', 'lk');
+  assert.equal(a.read(lk2), null);
+  assert.ok(a.read(bg));
+  a.cleanup();
+  assert.equal(a.read(bg), null);
+});

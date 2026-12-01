@@ -49,9 +49,9 @@ declare global {
         resetServer: () => Promise<UpdateInfoT>;
       };
       bg: {
-        pick: () => Promise<CallResult<string | null>>;
+        pick: (slot?: 'bg' | 'lk') => Promise<CallResult<string | null>>;
         read: (name: string) => Promise<string | null>;
-        clear: () => Promise<void>;
+        clear: (slot?: 'bg' | 'lk') => Promise<void>;
       };
       pathOf: (f: File) => string;
       on: (channel: string, fn: (...args: any[]) => void) => () => void;

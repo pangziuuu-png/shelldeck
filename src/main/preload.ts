@@ -39,9 +39,9 @@ contextBridge.exposeInMainWorld('sd', {
     resetServer: () => ipcRenderer.invoke('update:resetServer'),
   },
   bg: {
-    pick: () => ipcRenderer.invoke('bg:pick'),
+    pick: (slot?: 'bg' | 'lk') => ipcRenderer.invoke('bg:pick', slot),
     read: (name: string) => ipcRenderer.invoke('bg:read', name),
-    clear: () => ipcRenderer.invoke('bg:clear'),
+    clear: (slot?: 'bg' | 'lk') => ipcRenderer.invoke('bg:clear', slot),
   },
   /** Absolute path of a dropped File (Electron >= 32 removed File.path). */
   pathOf: (f: File) => webUtils.getPathForFile(f),

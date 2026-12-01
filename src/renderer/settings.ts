@@ -52,6 +52,8 @@ export interface Settings {
   bgFit: 'cover' | 'contain' | 'tile';
   /** Let the image show through terminals too (off by default for readability). */
   bgTerm: boolean;
+  /** Lock screen picture (stored name, 'lk-…'), '' = theme-coloured backdrop. */
+  lockBg: string;
 }
 
 const DEFAULTS: Settings = {
@@ -70,6 +72,7 @@ const DEFAULTS: Settings = {
   bgBlur: 0,
   bgFit: 'cover',
   bgTerm: false,
+  lockBg: '',
 };
 
 const KEY = 'sd.settings';

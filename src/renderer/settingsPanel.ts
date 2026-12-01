@@ -59,6 +59,30 @@ function bgSection(s: Settings, redraw: () => void) {
       h('div', { class: 'd', style: { fontSize: '11.5px' } }, '主题配色不变；弹窗和菜单保持不透明。图片只存在本机，不会进项目导出包或局域网传输。')));
 }
 
+/**
+ * Lock screen picture (2026-12-01): separate from the workbench background above. Without one, the
+ * lock screen uses a soft theme-coloured backdrop that follows the 主题 setting (incl. 跟随系统).
+ */
+function lockBgSection(s: Settings, redraw: () => void) {
+  const pvw = h('div', { class: 'pvw' }, s.lockBg ? '' : '未设置（使用主题配色）');
+  if (s.lockBg) window.sd.bg.read(s.lockBg).then((u) => { if (u) pvw.style.backgroundImage = `url("${u}")`; else pvw.textContent = '图片丢失，请重新选择'; });
+  const pick = async () => {
+    const r = await window.sd.bg.pick('lk');
+    if (!r.ok) return toast(r.error ?? '选择失败', 'err');
+    if (!r.value) return;
+    update({ lockBg: r.value });
+    redraw();
+  };
+  return h('div', { class: 'bgset' },
+    pvw,
+    h('div', { class: 'ctl' },
+      h('div', { class: 'bgr' },
+        h('button', { class: 'btn pri', onclick: pick }, s.lockBg ? '更换图片' : '选择图片'),
+        s.lockBg && h('button', { class: 'btn', onclick: async () => { update({ lockBg: '' }); await window.sd.bg.clear('lk'); redraw(); } }, '移除'),
+        h('span', { class: 'd', style: { fontSize: '11.5px', width: 'auto' } }, 'png / jpg / webp，最大 30 MB')),
+      h('div', { class: 'd', style: { fontSize: '11.5px' } }, '只用于锁屏界面，和上面的工作台背景图互不影响。锁屏上的文字会按图片自动加一层主题色遮罩，保证看得清。')));
+}
+
 export function settingsPanel(): HTMLElement {
   let section: 'look' | 'keys' | 'update' = 'look';
   let recording: Action | null = null;
@@ -90,6 +114,8 @@ export function settingsPanel(): HTMLElement {
             swatch(m), h('div', { class: 'l' }, h('input', { type: 'radio', checked: s.theme === m, style: { accentColor: 'var(--accent-strong)' } }), l)))),
       h('div', { class: 'sec' }, '背景图'),
       bgSection(s, draw),
+      h('div', { class: 'sec' }, '锁屏背景图'),
+      lockBgSection(s, draw),
       h('div', { class: 'sec' }, '终端字体'),
       h('div', { style: { display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' } },
         h('select', { class: 'in', style: { width: '280px' }, onchange: (e: any) => update({ fontFamily: e.target.value }) },

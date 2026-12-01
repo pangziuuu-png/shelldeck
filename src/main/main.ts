@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Store } from './store';
 import { Api, GuardBlocked } from './api';
-import { Appearance } from './appearance';
+import { Appearance, isSlot } from './appearance';
 import { Updater } from './updater';
 import { TeamClient } from './team';
 import iconv from 'iconv-lite';
@@ -249,16 +249,17 @@ app.whenReady().then(async () => {
   ipcMain.handle('os:showItem', (_e, p: string) => shell.showItemInFolder(p));
   // Custom background image: pick + copy into the data dir; the renderer only ever sees the stored name.
   const look = new Appearance(dataDir());
-  ipcMain.handle('bg:pick', async () => {
-    const r = await dialog.showOpenDialog(win!, { title: '选择背景图', properties: ['openFile'], filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }] });
+  ipcMain.handle('bg:pick', async (_e, slot?: unknown) => {
+    const sl = isSlot(slot) ? slot : 'bg';
+    const r = await dialog.showOpenDialog(win!, { title: sl === 'lk' ? '选择锁屏背景图' : '选择背景图', properties: ['openFile'], filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }] });
     if (r.canceled || !r.filePaths[0]) return { ok: true, value: null };
-    try { return { ok: true, value: look.importImage(r.filePaths[0]) }; } catch (e: any) { return { ok: false, error: e.message }; }
+    try { return { ok: true, value: look.importImage(r.filePaths[0], sl) }; } catch (e: any) { return { ok: false, error: e.message }; }
   });
   ipcMain.handle('bg:read', (_e, name: string) => {
     const f = look.read(String(name));
     return f ? `data:${f.mime};base64,${f.data.toString('base64')}` : null;
   });
-  ipcMain.handle('bg:clear', () => look.cleanup());
+  ipcMain.handle('bg:clear', (_e, slot?: unknown) => look.cleanup('', isSlot(slot) ? slot : 'bg'));
 
   // ---- updates (see updater.ts). The renderer can only trigger fixed actions; URLs come from config.
   updater = new Updater(dataDir(), (s) => win?.webContents.send('update:state', s), isPortable());

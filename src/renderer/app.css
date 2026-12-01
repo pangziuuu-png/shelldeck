@@ -62,10 +62,6 @@ html,body,#root{height:100%}
 .toast.ok{border-color:var(--accent-line);color:var(--accent-text)}.toast.err{border-color:var(--red-line);color:var(--red-text)}
 
 /* lock screen */
-.lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#16211b,var(--bg) 60%)}
-.lock .box{width:380px;padding:30px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
-.lock .logo{font-size:22px;margin-bottom:6px}
-.lock p{color:var(--text-3);font-size:12px;line-height:1.7;margin-bottom:16px}
 
 /* terminal */
 .term-pane{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);grid-template-rows:1fr 140px}
