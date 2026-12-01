@@ -4,7 +4,7 @@ import { renderBody } from './commandPicker';
 
 export { certPanel } from './certCenter';
 
-const CATS: [string, string][] = [['all', '全部'], ['fav', '★ 收藏'], ['linux', 'Linux'], ['tcpdump', '抓包'], ['redis', 'Redis'], ['sql', 'SQL'], ['kafka', 'Kafka'], ['es', 'ES'], ['zk', 'ZK']];
+const CATS: [string, string][] = [['all', '全部'], ['fav', '★ 收藏'], ['linux', 'Linux'], ['docker', 'Docker'], ['k8s', 'K8s'], ['k3s', 'K3s'], ['tcpdump', '抓包'], ['redis', 'Redis'], ['sql', 'SQL'], ['kafka', 'Kafka'], ['es', 'ES'], ['zk', 'ZK']];
 
 export function commandPanel(): HTMLElement {
   let cat = 'all';
@@ -44,7 +44,7 @@ async function editCmd(c?: Cmd) {
   const form = h('div', null,
     h('div', { class: 'row' }, h('label', null, '标题'), h('input', { class: 'in', value: cur.title, oninput: (e: any) => (cur.title = e.target.value) })),
     h('div', { class: 'row' }, h('label', null, '分类'), h('select', { class: 'in', onchange: (e: any) => (cur.category = e.target.value) },
-      [['linux', 'Linux'], ['tcpdump', '抓包'], ['redis', 'Redis'], ['sql', 'SQL'], ['kafka', 'Kafka'], ['es', 'ES'], ['zk', 'ZK']].map(([k, l]) => h('option', { value: k, selected: k === cur.category ? true : undefined }, l)))),
+      [['linux', 'Linux'], ['docker', 'Docker'], ['k8s', 'K8s'], ['k3s', 'K3s'], ['tcpdump', '抓包'], ['redis', 'Redis'], ['sql', 'SQL'], ['kafka', 'Kafka'], ['es', 'ES'], ['zk', 'ZK']].map(([k, l]) => h('option', { value: k, selected: k === cur.category ? true : undefined }, l)))),
     h('div', { class: 'row' }, h('label', null, '命令'), h('textarea', { class: 'in', rows: 5, value: cur.body, placeholder: '如：tail -f -n 200 ${file}', oninput: (e: any) => (cur.body = e.target.value) })));
   await modal(c ? '编辑命令' : '新建命令', form, [
     { label: '取消' },

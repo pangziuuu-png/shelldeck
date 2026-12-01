@@ -143,7 +143,7 @@ export interface CertMeta {
 export interface CommandItem {
   id: string;
   title: string;
-  category: 'linux' | 'tcpdump' | 'redis' | 'sql' | 'kafka' | 'es' | 'zk' | 'nacos';
+  category: 'linux' | 'tcpdump' | 'docker' | 'k8s' | 'k3s' | 'redis' | 'sql' | 'kafka' | 'es' | 'zk' | 'nacos';
   body: string;
   favorite: boolean;
   builtin: boolean;
