@@ -65,9 +65,18 @@ export class Store {
     if (changed && this.data.projects.length) atomicWrite(this.dataFile, JSON.stringify(this.data, null, 2));
   }
 
+  /**
+   * Built-in commands always come from the current version: new ones are added, changed ones are
+   * updated (only the user's ★ is kept, built-ins can't be edited), and ones a newer version
+   * dropped are removed. Before 0.38.4 only new ids were added, so a corrected built-in never
+   * reached existing users. User commands are never touched.
+   */
   private mergeBuiltinCommands() {
-    const have = new Set(this.data.commands.map((c) => c.id));
-    for (const c of builtinCommands()) if (!have.has(c.id)) this.data.commands.push(c);
+    const fresh = builtinCommands();
+    const ids = new Set(fresh.map((c) => c.id));
+    const fav = new Map(this.data.commands.filter((c) => c.builtin).map((c) => [c.id, c.favorite]));
+    const user = this.data.commands.filter((c) => !c.builtin && !ids.has(c.id));
+    this.data.commands = [...fresh.map((c) => ({ ...c, favorite: fav.get(c.id) ?? false })), ...user];
   }
 
   get hasVault() {
