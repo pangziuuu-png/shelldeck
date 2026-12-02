@@ -23,6 +23,9 @@ contextBridge.exposeInMainWorld('sd', {
   },
   team: Object.fromEntries(['status', 'login', 'logout', 'overview', 'localState', 'share', 'download', 'preview', 'sync', 'detach']
     .map((m) => [m, (...a: unknown[]) => ipcRenderer.invoke(`team:${m}`, ...a)])),
+  // 工具包 (main/pkgs.ts): fixed channel names only.
+  pkg: Object.fromEntries(['list', 'download', 'pause', 'cancel', 'cleanOld', 'openDir', 'show', 'open', 'toServer']
+    .map((m) => [m, (...a: unknown[]) => ipcRenderer.invoke(`pkg:${m}`, ...a)])),
   update: {
     info: () => ipcRenderer.invoke('update:info'),
     check: () => ipcRenderer.invoke('update:check'),
@@ -48,7 +51,7 @@ contextBridge.exposeInMainWorld('sd', {
   /** Absolute path of a dropped File (Electron >= 32 removed File.path). */
   pathOf: (f: File) => webUtils.getPathForFile(f),
   on: (channel: string, fn: (...args: unknown[]) => void) => {
-    const allowed = ['shell:data', 'session:closed', 'transfer:progress', 'zm:event', 'edit:event', 'lan:event', 'update:state', 'sys:lock'];
+    const allowed = ['shell:data', 'session:closed', 'transfer:progress', 'zm:event', 'edit:event', 'lan:event', 'update:state', 'sys:lock', 'pkg:event'];
     if (!allowed.includes(channel)) throw new Error(`channel not allowed: ${channel}`);
     const h = (_e: unknown, ...args: unknown[]) => fn(...args);
     ipcRenderer.on(channel, h);

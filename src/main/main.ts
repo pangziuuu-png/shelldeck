@@ -6,6 +6,7 @@ import { Store } from './store';
 import { Api, GuardBlocked } from './api';
 import { Appearance, isSlot } from './appearance';
 import { ProjectSecretLocked, NeedPassword } from './projectlock';
+import { PackageClient } from './pkgs';
 import { Updater } from './updater';
 import { TeamClient } from './team';
 import iconv from 'iconv-lite';
@@ -326,6 +327,34 @@ app.whenReady().then(async () => {
   ipcMain.handle('team:preview', T((pid: string, res?: Record<string, 'mine' | 'theirs'>) => team.preview(String(pid), res)));
   ipcMain.handle('team:sync', T((pid: string, res: Record<string, 'mine' | 'theirs'>, prod: boolean) => team.sync(String(pid), res ?? {}, !!prod)));
   ipcMain.handle('team:detach', T((pid: string) => team.detach(String(pid))));
+
+  // ---- 工具包 (pkgs.ts): download from the server with the team account, resume, verify SHA-256.
+  const pkgs = new PackageClient(path.join(dataDir(), 'packages'), {
+    server: () => { const s = up.config().server; if (!s) throw new Error('还没有配置服务器地址（设置 → 升级与服务器）'); return s; },
+    token: () => (api.store.unlocked ? api.store.getSecret('passwords', 'account:token') : undefined),
+    partition: up.apiPartition,
+    deviceId: () => up.config().deviceId,
+    trust: () => up.pinNow(),
+  }, (id, st) => win?.webContents.send('pkg:event', id, st));
+  ipcMain.handle('pkg:list', T(() => pkgs.list()));
+  ipcMain.handle('pkg:download', T((id: string) => { pkgs.download(String(id)).catch(() => undefined); return true; }));
+  ipcMain.handle('pkg:pause', T((id: string) => pkgs.pause(String(id))));
+  ipcMain.handle('pkg:cancel', T((id: string) => pkgs.cancel(String(id))));
+  ipcMain.handle('pkg:cleanOld', T(() => pkgs.cleanOld()));
+  ipcMain.handle('pkg:openDir', T(() => shell.openPath(pkgs.dir)));
+  ipcMain.handle('pkg:show', T((id: string) => shell.showItemInFolder(pkgs.local(String(id)).file)));
+  // 安装: hand the file to Windows (UAC / SmartScreen apply as for a double-click). Only verified
+  // files from the package folder, only on an explicit click.
+  ipcMain.handle('pkg:open', T(async (id: string) => {
+    const l = pkgs.local(String(id));
+    if (!path.resolve(l.file).startsWith(path.resolve(pkgs.dir) + path.sep)) throw new Error('文件不在工具包目录里');
+    const e = await shell.openPath(l.file);
+    if (e) throw new Error(e);
+    return true;
+  }));
+  // 传到服务器: upload through the normal SFTP path of an open-able SSH connection.
+  ipcMain.handle('pkg:toServer', T((id: string, connId: string, dir: string, postCmd: string | null, pw?: string) =>
+    api.pkgToServer(pkgs.local(String(id)), String(connId), String(dir), postCmd ? String(postCmd) : null, typeof pw === 'string' ? pw : undefined)));
   // Team-project exports ask the server first (permission + audit). Personal projects never do.
   api.exportCheck = (tid, tpid, n) => team.exportCheck(tid, tpid, n);
   // Consoles open arbitrary http(s) addresses; the URL is built in the main process from stored config,

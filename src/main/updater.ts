@@ -51,6 +51,9 @@ export class Updater {
   private set(s: UpdateState) { this.state = s; this.emit(s); }
 
   /** Install the pinning verifier on both partitions (idempotent; re-read config on every call). */
+  /** Pinned session for other clients of the same server (工具包 downloads, pkgs.ts). */
+  get apiPartition() { return API_PARTITION; }
+  pinNow() { this.trust(); }
   private trust() {
     for (const name of [FEED_PARTITION, API_PARTITION]) {
       if (this.pinnedHosts.has(name)) continue;

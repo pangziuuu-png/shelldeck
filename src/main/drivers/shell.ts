@@ -50,6 +50,13 @@ export class ShellSession {
   /** Set by the API layer before open(); handles rz/sz and receives decoded text. */
   zm?: ZmodemBridge;
 
+  /** SSH (through jump hosts) without a terminal: for exec / SFTP only (工具包 → 传到服务器). */
+  async connectOnly() {
+    const jumps = resolveJumps(this.store, this.conn);
+    this.hops = jumps.map((j) => j.name);
+    this.chain = await connectChain(this.store, [...jumps, this.conn]);
+  }
+
   async open(cols: number, rows: number, onData: (d: string) => void, onClose: () => void) {
     const jumps = resolveJumps(this.store, this.conn);
     this.hops = jumps.map((j) => j.name);

@@ -698,6 +698,49 @@ export class Api {
   busyState() {
     return { sessions: this.sessions.size, transfers: this.activeTransfers };
   }
+  /**
+   * 工具包 → 传到服务器 (design/v40-pkgs.html 图 3): own SSH session (jump hosts included), mkdir -p,
+   * SFTP upload, sha256sum on the server compared with the verified local hash, then optionally the
+   * package's suggested command, shown to the user first and checked by the same dangerous-command
+   * guard as the terminal. Progress goes out as transfer:progress with jobId = 'pkg:<connId>'.
+   */
+  async pkgToServer(l: { file: string; sha256: string; size: number }, connId: string, dir: string, postCmd: string | null, oneTimePassword?: string) {
+    const c = this.conn(connId);
+    if (c.type !== 'ssh') throw new Error('只能传到 SSH 连接');
+    const blocked = useBlock(projectOfConn(this.store.data, connId));
+    if (blocked) throw blocked;
+    this.notLocked(projectOfConn(this.store.data, connId));
+    const target = dir.trim();
+    if (!/^\/[^\0\n'`$\\]*$/.test(target)) throw new Error('目标目录要写绝对路径（以 / 开头），不能含引号、$、反引号');
+    if (c.readOnly) throw new Error('这个连接是只读的，不能上传文件');
+    if (postCmd) {
+      const v = checkShell(postCmd);
+      if (v.danger) throw new Error(`上传后的命令被拦截：${v.reason}`);
+    }
+    const s = new ShellSession(this.store, c);
+    const job = `pkg:${connId}`;
+    // Same one-time password handling as openSession (counted, dropped when this upload ends).
+    this.oneTimeFor(c, oneTimePassword);
+    try {
+      await s.connectOnly();
+      const q = (p: string) => `'${p.replace(/'/g, `'\\''`)}'`;
+      await s.exec(`mkdir -p ${q(target)}`, 15000);
+      const remote = await this.tracked(() => s.upload(l.file, target, (done, total) => this.emit('transfer:progress', job, done, total)));
+      const sum = await s.exec(`sha256sum ${q(remote)} 2>/dev/null || shasum -a 256 ${q(remote)}`, 10 * 60000);
+      const got = /^([0-9a-f]{64})/.exec(sum.stdout.trim())?.[1];
+      if (!got) throw new Error('上传完成，但服务器上算不出 SHA-256（没有 sha256sum），请手动核对');
+      if (got !== l.sha256) throw new Error(`服务器上的文件校验不一致（${got.slice(0, 12)}…），请重新上传`);
+      let out: string | undefined;
+      if (postCmd) {
+        const r = await s.exec(postCmd, 30 * 60000, 4 * 1024 * 1024);
+        out = r.stdout;
+        if (r.code) throw new Error(`文件已上传并校验通过，但上传后的命令失败（退出码 ${r.code}）：\n${r.stdout.slice(-2000)}`);
+      }
+      this.store.addHistory({ connId, kind: 'shell', text: `[工具包] 上传 ${path.basename(l.file)} → ${remote}${postCmd ? `；${postCmd}` : ''}` });
+      return { remote, sha256: got, output: out };
+    } finally { s.close(); if (c.askPassword) this.forgetOneTime(c.id); }
+  }
+
   async sftpUpload(sid: string, local: string, remoteDir: string, jobId: string) {
     const s = this.session(sid, ShellSession);
     await this.tracked(() => s.upload(local, remoteDir, (done, total) => this.emit('transfer:progress', jobId, done, total)));
