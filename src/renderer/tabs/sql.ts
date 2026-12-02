@@ -372,7 +372,9 @@ export class SqlTab {
       try {
         const sets = await guarded(this.conn.name, sql, (confirm) => call<ResultSet[]>('sqlRun', this.sid, sql, confirm));
         if (!sets) return void clear(results, h('div', { class: 'd', style: { padding: '14px' } }, '已取消'));
-        clear(results, sets.map((rs) => this.renderSet(rs)));
+        // One statement: its result as before. Several: Navicat-style tabs 信息 · 结果 1 · 结果 2 …
+        // (one tab per statement that returns rows; 信息 lists every statement, rows / affected, time).
+        clear(results, sets.length > 1 ? this.renderSets(sets) : sets.map((rs) => this.renderSet(rs)));
         const st = `${sets.length} 条语句 · ${Date.now() - t0}ms`;
         if (this.queries[this.curQ]?.id === qid) stat.textContent = st;
         else { const q = this.queries.find((x) => x.id === qid); if (q) q.stat = st; }
@@ -423,8 +425,21 @@ export class SqlTab {
       if (run) exec(sql.trim());
     };
     // Query bar above the editor, the design's buttons (2026-11-30).
+    // 执行 becomes 执行选中 while text is selected in the editor (it then runs only the selection).
+    const runBtn = barBtn('play', '执行', () => exec(currentSql()), 'pri');
+    const syncRun = () => {
+      const sel = editor.selectionStart !== editor.selectionEnd && editor.value.slice(editor.selectionStart, editor.selectionEnd).trim() !== '';
+      const label = sel ? '执行选中' : '执行';
+      // barBtn = <svg icon> + one text node.
+      const textNode = [...runBtn.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
+      if (textNode) textNode.textContent = label;
+      runBtn.title = sel ? '只执行选中的 SQL（Ctrl+Enter）' : '执行全部（Ctrl+Enter）';
+      runBtn.classList.toggle('sel', sel);
+    };
+    for (const ev of ['select', 'keyup', 'mouseup', 'input', 'focus', 'blur']) editor.addEventListener(ev, syncRun);
+    editor.ownerDocument.addEventListener('selectionchange', () => { if (editor.isConnected) syncRun(); });
     const toolbar = h('div', { class: 'sqlbar' },
-      barBtn('play', '执行', () => exec(currentSql()), 'pri'),
+      runBtn,
       h('span', { class: 'kbd' }, 'Ctrl+Enter'),
       barBtn('braces', '格式化', format, 'ghost'),
       barBtn('cmdlist', '命令库', async () => { const c = await pickCommand(['sql']); if (c) { editor.setRangeText(c, editor.selectionStart, editor.selectionEnd, 'end'); paintGut(); editor.focus(); } }, 'ghost'),
@@ -519,6 +534,31 @@ export class SqlTab {
         icon(t.selTable ? 'table' : 'terminal'), h('span', { class: 'nm' }, name),
         h('span', { class: 'x', title: '关闭查询', onclick: (e: Event) => { e.stopPropagation(); this.closeQuery(i); } }, icon('x')));
     }), h('button', { type: 'button', class: 'sq-qt add', title: '新增查询', onclick: () => this.addQuery() }, icon('plus')));
+  }
+
+  /** Several statements: tabs 信息 + 结果 N, like Navicat. The first result tab is open. */
+  private renderSets(sets: ResultSet[]) {
+    const tabs = h('div', { class: 'sq-rtabs', role: 'tablist' });
+    const body = h('div', { class: 'sq-rbody' });
+    const withRows = sets.map((rs, i) => ({ rs, i })).filter((x) => x.rs.columns.length);
+    const info = () => h('div', { class: 'sq-info' },
+      h('table', { class: 'dg-off' },
+        h('tr', null, h('th', null, '#'), h('th', null, '语句'), h('th', null, '结果'), h('th', null, '耗时')),
+        sets.map((rs, i) => {
+          const n = withRows.findIndex((x) => x.i === i);
+          return h('tr', null, h('td', { class: 'd' }, String(i + 1)), h('td', { class: 'mono' }, rs.sql),
+            h('td', null, rs.columns.length ? h('span', { class: 'link', onclick: () => pick(n + 1) }, `结果 ${n + 1} · ${rs.rows.length} 行${rs.truncated ? '（已截断）' : ''}`) : h('span', { class: 'g' }, `影响 ${rs.affected ?? 0} 行`)),
+            h('td', { class: 'd' }, `${rs.ms} ms`));
+        })));
+    const labels = ['信息', ...withRows.map((_x, k) => `结果 ${k + 1}`)];
+    const pick = (k: number) => {
+      [...tabs.children].forEach((t, j) => { t.classList.toggle('on', j === k); t.setAttribute('aria-selected', String(j === k)); });
+      clear(body, k === 0 ? info() : this.renderSet(withRows[k - 1].rs));
+    };
+    labels.forEach((l, k) => tabs.appendChild(h('button', { type: 'button', role: 'tab', class: 'sq-rt', title: k ? withRows[k - 1].rs.sql : '每条语句的执行情况', onclick: () => pick(k) },
+      l, k ? h('small', null, String(withRows[k - 1].rs.rows.length)) : null)));
+    pick(withRows.length ? 1 : 0);
+    return h('div', { class: 'sq-multi' }, tabs, body);
   }
 
   private renderSet(rs: ResultSet) {
@@ -664,9 +704,14 @@ class TableView {
     clear(this.alt, h('div', { class: 'd', style: { padding: '12px' } }, '加载中…'));
     try {
       if (v === 'struct') {
-        clear(this.alt, h('table', null, h('tr', null, ...['#', '列名', '类型', '可空', '默认值', '主键', '其他', '注释'].map((x) => h('th', null, x))),
+        // Column widths: the grid fits each column to its text, but 主键 is an icon (no text) and 可空
+        // is one character, so they came out at the minimum and the 默认值 text ran under them
+        // (2026-12-02 screenshot). Give every column a width that fits its header and content.
+        const W = [44, 0, 0, 64, 0, 64, 0, 0];
+        clear(this.alt, h('table', { class: 'sq-struct', 'data-grid-key': 'sql:struct' },
+          h('tr', null, ...['#', '列名', '类型', '可空', '默认值', '主键', '其他', '注释'].map((x, i) => h('th', W[i] ? { 'data-max': String(W[i]), style: { width: `${W[i]}px` } } : null, x))),
           ...this.cols.map((c, i) => h('tr', null, h('td', { class: 'd' }, String(i + 1)), h('td', { class: 'mono' }, c.name), h('td', { class: 'mono' }, c.type), h('td', null, c.nullable ? '是' : '否'),
-            h('td', { class: c.default === null ? 'null' : 'mono' }, c.default ?? 'NULL'), h('td', { class: 'pk' }, c.key ? icon('key') : ''), h('td', { class: 'd' }, c.extra), h('td', null, c.comment)))));
+            h('td', { class: c.default === null ? 'null' : 'mono' }, c.default ?? 'NULL'), h('td', { class: 'sq-pkc', title: c.key ? '主键' : undefined }, c.key ? h('span', { class: 'pk' }, icon('key'), ' 是') : ''), h('td', { class: 'd' }, c.extra), h('td', null, c.comment)))));
       } else if (v === 'index') {
         const idx = await call<IdxInfo[]>('sqlIndexes', this.sid, this.db, this.table);
         clear(this.alt, h('table', null, h('tr', null, ...['索引名', '列', '唯一', '类型'].map((x) => h('th', null, x))),

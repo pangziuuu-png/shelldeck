@@ -319,7 +319,10 @@ export class EsTab {
       reqRes);
     // Request | result divider is draggable (user request 2026-11-30); width remembered, double-click resets.
     const reqCol = h('div', { class: 'es-reqcol' }, h('div', { class: 'es-qbar' }, this.method, this.path), edWrap);
-    const resCol = h('div', { class: 'es-rescol' }, h('div', { class: 'es-rh' }, viewSeg, h('span', { class: 'grow' }), this.resMeta, barBtn('download', '导出 CSV', () => this.exportCsv(), 'ghost')), this.result);
+    // 复制 JSON (2026-12-02): the whole response, formatted, whichever view is showing.
+    const copyJson = barBtn('copy', '复制 JSON', () => this.copyJson(), 'ghost');
+    copyJson.title = '把完整的响应 JSON（格式化后）复制到剪贴板';
+    const resCol = h('div', { class: 'es-rescol' }, h('div', { class: 'es-rh' }, viewSeg, h('span', { class: 'grow' }), this.resMeta, copyJson, barBtn('download', '导出 CSV', () => this.exportCsv(), 'ghost')), this.result);
     split(reqRes, reqCol, resCol, { axis: 'x', key: 'es.reqres', sized: 'a', def: () => Math.round(reqRes.clientWidth / 2), min: 220, max: () => Math.max(260, reqRes.clientWidth - 220) });
     this.fieldPicker = new EsFieldPicker(edWrap, this.editor, () => this.fields);
     clear(this.result, h('pre', { class: 'es-json d' }, `// 结果显示在这里\n// ${this.conn.readOnly ? '只读连接：只放行 GET 和 _search / _count / _sql 等查询请求' : '删除索引、_delete_by_query、关闭索引、修改集群设置时，需要输入连接名确认'}`));
@@ -431,6 +434,14 @@ export class EsTab {
       const text = r.body !== undefined ? JSON.stringify(r.body, null, 2) : r.text;
       clear(this.result, h('pre', { class: `es-json ${r.status >= 400 ? 'r' : ''}` }, text.length > 2_000_000 ? text.slice(0, 2_000_000) + '\n…（结果太大，只显示前 2MB）' : text));
     }
+  }
+
+  private copyJson() {
+    if (!this.last) return toast('还没有结果，先执行一次查询', 'info');
+    const r = this.last;
+    const text = r.body !== undefined ? JSON.stringify(r.body, null, 2) : (r.text ?? '');
+    if (!text) return toast('这次响应是空的', 'info');
+    navigator.clipboard.writeText(text).then(() => toast(`已复制 JSON（${text.length > 1048576 ? `${(text.length / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(text.length / 1024))} KB`}）`, 'ok'));
   }
 
   private exportCsv() {

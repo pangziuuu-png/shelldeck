@@ -1,0 +1,21 @@
+/* SQL tab: several statements give result tabs (like Navicat), 2026-12-02 */
+.sq-multi{display:flex;flex-direction:column;min-height:0;height:100%}
+.sq-rtabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--line);background:var(--bg-1);flex:none;overflow-x:auto}
+.sq-rt{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;background:none;color:var(--text-2);font-size:12px;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.sq-rt:hover{color:var(--text)}
+.sq-rt.on{background:var(--bg);border-color:var(--line);color:var(--text-hi);font-weight:600}
+.sq-rt small{font-size:10.5px;color:var(--text-3);font-weight:400}
+.sq-rbody{flex:1;min-height:0;overflow:auto}
+.sq-info{padding:10px 12px}
+.sq-info table{width:100%;border-collapse:collapse;font-size:12px}
+.sq-info th{text-align:left;color:var(--text-3);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+.sq-info td{padding:6px 8px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.sq-info td.mono{white-space:pre-wrap;word-break:break-all;max-width:none}
+.sq-info .g{color:var(--accent-text)}
+.sq-info .link{color:var(--accent-text);cursor:pointer}
+.sq-info .link:hover{text-decoration:underline}
+.sqlbar .btn.pri.sel{box-shadow:0 0 0 2px var(--accent-soft)}
+/* Structure view: the key column shows the key icon + text, never overlapped by the default value */
+.sq-struct td.sq-pkc{text-align:left;white-space:nowrap}
+.sq-struct td.sq-pkc .pk{gap:3px;font-size:12px;align-items:center}
+.sq-struct td,.sq-struct th{overflow:hidden;text-overflow:ellipsis}

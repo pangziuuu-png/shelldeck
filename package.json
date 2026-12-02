@@ -1,6 +1,6 @@
 {
   "name": "shelldeck",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "ShellDeck - ops delivery toolkit",
   "main": "dist/main/main.js",
   "author": "ShellDeck",
