@@ -76,26 +76,26 @@ export function lockScreen(root: HTMLElement, st: LockState, logo: () => Node, o
   tick();
   const clock = setInterval(() => { if (!el.isConnected) return clearInterval(clock); tick(); }, 1000);
 
+  // 2026-12-02 (user): the unlock screen shows only clock, date and the password field — no
+  // 「ShellDeck · 保险库已锁定」 line, no 「为什么要主密码？」, no connection / certificate count
+  // (on a shared computer that count also tells a passer-by what's inside). First run keeps the
+  // 首次使用 line and the note: it explains what the master password is for.
   const who = h('div', { class: 'lk-who' },
-    h('div', { class: 'lk-id', id: 'lkT' }, logo(), h('span', { class: 'nm' }, 'ShellDeck'),
-      h('span', { class: 'st' }, icon(first ? 'shield' : 'lock'), first ? '首次使用' : '保险库已锁定')),
+    first && h('div', { class: 'lk-id', id: 'lkT' }, logo(), h('span', { class: 'nm' }, 'ShellDeck'),
+      h('span', { class: 'st' }, icon('shield'), '首次使用')),
+    !first && h('span', { class: 'sr-only', id: 'lkT' }, 'ShellDeck 已锁定'),
     h('p', { class: 'sr-only', id: 'lkD' }, first
       ? '首次使用，请设置主密码。所有密码、私钥和证书都会用它加密保存在本机。主密码无法找回，请牢记。'
-      : '输入主密码解锁。所有密码、私钥和证书都用它加密保存在本机。'),
+      : '输入主密码解锁。'),
     form,
-    h('details', { class: 'lk-more' }, h('summary', null, icon('chev'), '为什么要主密码？'),
+    first && h('details', { class: 'lk-more' }, h('summary', null, icon('chev'), '为什么要主密码？'),
       h('div', { class: 'lk-body' }, '连接密码、SSH 私钥和证书都用主密码加密后保存在这台电脑上，不会上传。没有主密码，谁也读不出来，包括 ShellDeck 自己。',
         h('dl', null, h('dt', null, '加密'), h('dd', null, 'AES-256-GCM'), h('dt', null, '密钥派生'), h('dd', null, 'scrypt（N=32768）'),
           h('dt', null, '数据目录'), h('dd', null, st.dir)))));
 
-  const count = h('span', { class: 'r' });
-  call<{ connections: unknown[]; certs: unknown[] }>('data').then((d) => {
-    if (d.connections.length || d.certs.length) count.replaceChildren(icon('shield'), `${d.connections.length} 个连接 · ${d.certs.length} 张证书已加密保存`);
-  }).catch(() => undefined);
-
   el.append(bg,
     h('div', { class: 'lk-main' }, h('div', { class: 'lk-clock', 'aria-hidden': 'true' }, time, date), who),
-    h('div', { class: 'lk-foot' }, h('span', { class: 'hint' }, `v${__APP_VERSION__}`), count));
+    h('div', { class: 'lk-foot' }, h('span', { class: 'hint' }, `v${__APP_VERSION__}`)));
 
   // ---- behaviour ----
   const caps = (e: KeyboardEvent) => {

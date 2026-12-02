@@ -556,7 +556,7 @@ export class SqlTab {
       clear(body, k === 0 ? info() : this.renderSet(withRows[k - 1].rs));
     };
     labels.forEach((l, k) => tabs.appendChild(h('button', { type: 'button', role: 'tab', class: 'sq-rt', title: k ? withRows[k - 1].rs.sql : '每条语句的执行情况', onclick: () => pick(k) },
-      l, k ? h('small', null, String(withRows[k - 1].rs.rows.length)) : null)));
+      l)));
     pick(withRows.length ? 1 : 0);
     return h('div', { class: 'sq-multi' }, tabs, body);
   }
