@@ -1,6 +1,6 @@
 import { h, clear, call, toast, modal, typeTag, ENV_CLASS, fmtTime, contextMenu, MenuItem } from './util';
 import { S, Conn, onChange, TreeGroup, TREE_GROUPS, autoGroup } from './state';
-import { editConnection } from './connEditor';
+import { editConnection, defaultEnvId, setCreateProjectHook } from './connEditor';
 import { certPanel, commandPanel, historyPanel } from './panels';
 import { settingsPanel } from './settingsPanel';
 import { initUpdateUi } from './updateUi';
@@ -198,6 +198,7 @@ async function start() {
   });
   // The SSH tab's 探测 panel can hand its result to the toolbox.
   setProbeOpener((prefill) => openToolbox('net', prefill));
+  setCreateProjectHook(() => projectDialog());
   wireProjectPage({ openConn: (id) => openConn(id), newConn: (envId) => newConn(envId), deleteConn: (c) => deleteConn(c), newProject: () => newProject(), openPanel: (k) => openPanel(k), editProject: (id) => projectDialog(id) });
   drawSide();
   reloadConsoles().catch(() => undefined);
@@ -715,7 +716,7 @@ function toggle(id: string) {
 
 async function prompt(title: string, value = ''): Promise<string | undefined> {
   const input = h('input', { class: 'in', value }) as HTMLInputElement;
-  input.onkeydown = (e) => { if (e.key === 'Enter') (document.querySelector('.mask .btn.pri') as HTMLElement)?.click(); };
+  input.onkeydown = (e) => { if (e.key === 'Enter') ([...document.querySelectorAll('.mask')].pop()?.querySelector('.btn.pri') as HTMLElement | null)?.click(); };
   return modal<string>(title, input, [{ label: '取消' }, { label: '确定', kind: 'pri', act: () => input.value.trim() || undefined }], 420);
 }
 
@@ -1241,7 +1242,7 @@ function ago(t: number): string {
 async function quickNewConn() {
   const d = S.data;
   if (!d.envs.length) { await newProject(); return; }
-  await newConn(d.envs[0].id);
+  await newConn(defaultEnvId() ?? d.envs[0].id);
 }
 
 function drawStatus() {

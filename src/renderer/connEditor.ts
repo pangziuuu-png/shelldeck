@@ -1,4 +1,4 @@
-import { connPasswordDialog } from './projectLockUi';
+import { connPasswordDialog, isLocked } from './projectLockUi';
 import { h, clear, modal, call, toast } from './util';
 import { S, Conn, ConnType, DEFAULT_PORT } from './state';
 import { certPlace } from './certCenter';
@@ -96,7 +96,88 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
     c.type = v;
     draw();
   };
+  // ---- 项目 + 环境 (方案 A, 2026-12-02) ----
+  const origEnvId = existing?.id ? existing.envId : undefined;
+  let prodNote = !existing && env.kind === 'prod';
+  const pickEnv = (envId: string) => {
+    const kind = S.data.envs.find((x) => x.id === envId)?.kind;
+    const changed = envId !== c.envId;
+    c.envId = envId;
+    // Same rule as creating in / dragging into 生产: read-only turns on, never off silently.
+    if (kind === 'prod' && changed && envId !== origEnvId && !c.readOnly) { c.readOnly = true; prodNote = true; }
+    if (kind !== 'prod') prodNote = false;
+    draw();
+  };
+  const pickProject = (pid: string) => {
+    const envs = envsOf(pid);
+    const kind = S.data.envs.find((x) => x.id === c.envId)?.kind;
+    const e = envs.find((x) => x.kind === kind) ?? envs.find((x) => x.kind === 'test') ?? envs[0];
+    if (e) pickEnv(e.id);
+  };
+  let closePop: (() => void) | undefined;
+  const projectField = () => {
+    const cur = S.data.projects.find((p) => p.id === S.data.envs.find((e) => e.id === c.envId)?.projectId);
+    const list = pickableProjects(cur?.id);
+    const one = list.length <= 1;
+    const btn = h('button', { type: 'button', class: `in cf-proj${one ? ' one' : ''}`, title: one ? '只有这一个项目' : undefined,
+      onclick: () => { if (one) return; if (closePop) closePop(); else openPop(); } },
+      h('span', { class: 'cf-pn' }, cur?.name ?? '选择项目'),
+      cur?.code ? h('span', { class: 'cf-code' }, cur.code) : null,
+      cur?.team ? h('span', { class: 'cf-flag', title: '团队项目' }, '⚑') : null,
+      !one && h('span', { class: 'cf-ch' }, '▾'));
+    const box = h('div', { class: 'cf-field cf-pf' }, h('label', { class: 'cf-fl' }, '项目'), btn);
+    const openPop = () => {
+      const q = h('input', { class: 'in cf-srch', placeholder: '搜索名称或编号', spellcheck: false }) as HTMLInputElement;
+      const items = h('div', { class: 'cf-items' });
+      const paint = () => {
+        const k = q.value.trim().toLowerCase();
+        const hit = list.filter((p) => !k || p.name.toLowerCase().includes(k) || (p.code ?? '').toLowerCase().includes(k));
+        const it = (p: (typeof list)[number]) => h('div', { class: `cf-it${p.id === cur?.id ? ' on' : ''}`, onclick: () => { closePop?.(); pickProject(p.id); } },
+          h('span', { class: 'cf-pn' }, p.name), p.code ? h('span', { class: 'cf-code' }, p.code) : null, p.team ? h('span', { class: 'cf-flag' }, '⚑') : null);
+        const team = hit.filter((p) => p.team), mine = hit.filter((p) => !p.team);
+        clear(items,
+          team.length ? [h('div', { class: 'cf-sec' }, '团队项目'), team.map(it)] : null,
+          mine.length ? [h('div', { class: 'cf-sec' }, '我的项目'), mine.map(it)] : null,
+          !hit.length && h('div', { class: 'cf-empty' }, '没有匹配的项目'));
+      };
+      q.addEventListener('input', paint);
+      q.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.stopPropagation(); closePop?.(); }
+        if (e.key === 'Enter') { e.preventDefault(); (items.querySelector('.cf-it') as HTMLElement | null)?.click(); }
+      });
+      paint();
+      const pop = h('div', { class: 'cf-pop' }, q, items,
+        createProjectHook && h('div', { class: 'cf-new' }, h('div', { class: 'cf-it', onclick: async () => {
+          closePop?.();
+          const before = new Set(S.data.projects.map((p) => p.id));
+          await createProjectHook!();
+          const made = S.data.projects.find((p) => !before.has(p.id));
+          if (made) pickProject(made.id); else draw();
+        } }, '＋ 新建项目…')));
+      box.appendChild(pop);
+      const doc = box.ownerDocument;
+      const away = (e: MouseEvent) => { if (!box.contains(e.target as Node)) closePop?.(); };
+      setTimeout(() => doc.addEventListener('mousedown', away), 0);
+      closePop = () => { pop.remove(); doc.removeEventListener('mousedown', away); closePop = undefined; };
+      q.focus();
+    };
+    return box;
+  };
+  const envField = () => {
+    const pid = S.data.envs.find((e) => e.id === c.envId)?.projectId ?? '';
+    const kind = S.data.envs.find((e) => e.id === c.envId)?.kind;
+    return field('环境',
+      h('div', { class: 'cf-envs' }, envsOf(pid).map((e) => {
+        const n = S.data.connections.filter((x) => x.envId === e.id && x.id !== c.id).length;
+        return h('button', { type: 'button', class: `cf-env ${e.kind}${e.id === c.envId ? ' on' : ''}`, onclick: () => pickEnv(e.id) },
+          h('i'), h('span', null, e.name), h('small', null, String(n)));
+      })),
+      kind === 'prod' && prodNote && h('div', { class: 'cf-note' }, '⚠ 生产环境：已自动开启「只读」，拦截写入命令和删除文件。确实需要写操作时可以在下面取消勾选。'),
+      origEnvId && c.envId !== origEnvId && h('div', { class: 'cf-note ok' }, `保存后移动到「${placeName(c.envId)}」，等同于在项目树里拖过去。`));
+  };
+
   const draw = () => {
+    closePop?.();
     const t = c.type;
     const hasUser = (t !== 'kafka' || c.kafka?.sasl !== 'none') && !(t === 'es' && c.es?.auth !== 'basic');
     const userLabel = t === 'redis' ? 'ACL 用户' : t === 'kafka' ? 'SASL 用户' : t === 'zk' ? 'digest 用户' : '用户名';
@@ -148,8 +229,8 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
       grid('minmax(0,1fr) minmax(0,1fr)',
         field('类型', h('select', { class: 'in', onchange: (e: any) => pickType(e.target.value as ConnType) },
           TYPES.map(([v, l]) => h('option', { value: v, selected: v === t ? true : undefined }, l)))),
-        field('环境', h('select', { class: 'in', disabled: !!existing, title: existing ? '移动到别的环境：在项目树里拖动' : undefined, onchange: (e: any) => { c.envId = e.target.value; const k = S.data.envs.find((x) => x.id === c.envId)?.kind; if (!existing && k === 'prod') c.readOnly = true; draw(); } },
-          S.data.envs.map((e) => h('option', { value: e.id, selected: e.id === c.envId ? true : undefined }, `${S.data.projects.find((p) => p.id === e.projectId)?.name ?? ''} · ${e.name}`))))),
+        projectField()),
+      envField(),
       h('div', { class: 'cf-field' }, h('label', { class: 'cf-fl' }, req('名称')), inp('name', t === 'ssh' ? '如 172.16.28.131-ssh' : `如 172.16.28.58-${t}`)),
       grid(hasUser ? 'minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr)' : 'minmax(0,2fr) minmax(0,1fr)',
         h('div', { class: 'cf-field' }, h('label', { class: 'cf-fl' }, req('主机')), inp('host', 'IP 或域名')),
@@ -234,7 +315,12 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
         kind: 'pri',
         act: async () => {
           validate();
-          const saved = await call<Conn>('saveConnection', c, password);
+          // Editing and picking another project/env: save in place, then move (same path as dragging in the tree).
+          const target = c.envId;
+          const moving = !!origEnvId && target !== origEnvId;
+          const saved = await call<Conn>('saveConnection', moving ? { ...c, envId: origEnvId } : c, password);
+          if (moving) { await call('moveItem', { kind: 'conn', id: saved.id, envId: target }); saved.envId = target; }
+          rememberEnv(saved.envId);
           await S.reload();
           toast(`已保存 ${saved.name}`, 'ok');
           return saved;
@@ -243,6 +329,33 @@ export async function editConnection(envId: string, existing?: Conn): Promise<Co
     ],
     600,
   );
+}
+
+const ENV_ORDER = { prod: 0, test: 1, dev: 2 } as Record<string, number>;
+const envsOf = (pid: string) => S.data.envs.filter((e) => e.projectId === pid).sort((a, b) => (ENV_ORDER[a.kind] ?? 9) - (ENV_ORDER[b.kind] ?? 9));
+/** Projects a connection can be put in: not locked, not a read-only / revoked team copy. The current one always shows. */
+function pickableProjects(currentId?: string) {
+  return S.data.projects.filter((p) => p.id === currentId || (!isLocked(p.id) && !p.team?.readOnly && !p.team?.revoked && envsOf(p.id).length > 0));
+}
+function placeName(envId: string) {
+  const e = S.data.envs.find((x) => x.id === envId);
+  return `${S.data.projects.find((p) => p.id === e?.projectId)?.name ?? ''} · ${e?.name ?? ''}`;
+}
+
+/** Set by main.ts: opens 新建项目 and resolves after it closes (S reloaded). */
+let createProjectHook: (() => Promise<void>) | undefined;
+export function setCreateProjectHook(f: () => Promise<void>) { createProjectHook = f; }
+
+const LAST_ENV = 'sd.conn.lastEnv';
+function rememberEnv(envId: string) { try { localStorage.setItem(LAST_ENV, envId); } catch { /* ignore */ } }
+/** The env used last time, if it's still there and usable; else the first usable env. For the home 「新建连接」. */
+export function defaultEnvId(): string | undefined {
+  const ok = new Set(pickableProjects().map((p) => p.id));
+  const usable = (id: string | null) => S.data.envs.find((e) => e.id === id && ok.has(e.projectId));
+  let last: string | null = null;
+  try { last = localStorage.getItem(LAST_ENV); } catch { /* ignore */ }
+  const e = usable(last) ?? S.data.envs.find((x) => ok.has(x.projectId) && x.kind === 'test') ?? S.data.envs.find((x) => ok.has(x.projectId));
+  return e?.id;
 }
 
 const TYPES: [ConnType, string][] = [['ssh', 'SSH 服务器'], ['redis', 'Redis'], ['mysql', 'MySQL'], ['pg', 'PostgreSQL'], ['kafka', 'Kafka'], ['nacos', 'Nacos'], ['es', 'Elasticsearch'], ['zk', 'ZooKeeper']];
