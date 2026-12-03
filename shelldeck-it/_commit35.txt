@@ -1,0 +1,10 @@
+0.35.0: redesign stage 2 - SSH, MySQL/PG and Redis tabs
+
+- Shared header strip (connBar) on every connection tab: type, name, env, read-only/TLS/jump tags,
+  user@host:port; tab buttons on the right. Red read-only bar under it.
+- SSH: floating toolbar replaced by header buttons (record, command library, search, reconnect,
+  side panel, more); side panel switched by a 文件/监控/探测 tab strip; SFTP list with line icons.
+- MySQL/PG: server version + refresh in header (bottom status bar removed); query bar above the
+  editor; line icons in tree, sub-tabs, table view footer; read-only hint.
+- Redis: 新建 Key / 命令库 in header; line icons in key detail, value rows, output panel.
+- Fix: read-only pane inside a split cell had a zero-height terminal.

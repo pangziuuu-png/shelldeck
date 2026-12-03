@@ -1,0 +1,7 @@
+0.37.1: ES filter bar stays fixed while scrolling; data directory moved from lock screen to settings
+
+User requests 2026-12-01.
+- ES index list: the filter / 只看异常 / 按大小 / 系统索引 bar is sticky at the top of the list,
+  the table header sticks right under it.
+- Lock screen no longer prints the data directory (tooltip only). It is in 设置 → 外观与输入 →
+  连接与日志 with 打开目录 / 复制路径.

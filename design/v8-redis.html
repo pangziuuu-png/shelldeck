@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.body{grid-template-columns:52px minmax(0,1fr)!important}
+.main{min-width:0}
+/* One grid for the whole pane: every horizontal band spans both columns at one height. */
+.rp{display:grid;grid-template-columns:380px 1px minmax(0,1fr);grid-template-rows:44px 28px minmax(0,1fr) 1px 210px 36px;min-height:0;height:100%}
+.vl{grid-column:2;grid-row:1 / span 6;background:#232a34}
+.band{display:flex;align-items:center;gap:8px;padding:0 12px;min-width:0}
+.b-top{border-bottom:1px solid #232a34;background:#14181e}
+.b-sub{border-bottom:1px solid #1d232c;font-size:11.5px;color:#6b7684;background:#12151b}
+.b-in{border-top:1px solid #232a34;background:#0b0d11}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:4px 10px;color:#c9d1d9;font-family:Consolas,monospace;font-size:12.5px}
+.kl{overflow:hidden;font-size:12.5px}
+.k{display:flex;align-items:center;gap:8px;padding:5px 12px}
+.k.sel{background:#1b2a3a;color:#fff}
+.k small{margin-left:auto;color:#5b6572;font-size:11px}
+.kt{font-size:10px;min-width:44px;text-align:center;border-radius:3px;padding:1px 0;font-weight:600;background:#22303f;color:#9fb6cc}
+.kt-h{background:#2a2438;color:#b392f0}.kt-s{background:#1c2c38;color:#58a6ff}.kt-z{background:#33301c;color:#e3c55a}
+.det{overflow:hidden;font-size:12.5px}
+.det td{font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px;vertical-align:top}
+.hl{grid-column:1 / span 3;background:#2e8b5f;height:1px;position:relative}
+.hl::after{content:'';position:absolute;left:50%;top:-2px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#2e8b5f}
+.out{grid-column:1 / span 3;background:#0b0d11;font-family:Consolas,monospace;font-size:12px;line-height:1.55;padding:6px 14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.out .c{color:#4cc38a}.out .v{color:#9fb6cc}.out .kk{color:#79b8ff}
+.oh{grid-column:1 / span 2;display:flex;align-items:center;gap:10px;color:#6b7684;font-family:"Segoe UI","Microsoft YaHei";font-size:11.5px;padding-bottom:4px;border-bottom:1px solid #1d232c;margin-bottom:4px}
+.note{position:absolute;background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:7px 11px;font-size:12px;color:#e0a84a;line-height:1.55;z-index:5}
+.guide{position:absolute;left:52px;right:0;border-top:1px dashed #e0a84a88;z-index:4}
+</style></head><body><div class="app" style="position:relative">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.8 · 运维交付工具</span></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇄</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;color:#4cc38a;background:#1a2a22">»</div><div style="margin-bottom:10px">⚙</div></div>
+<div class="main">
+<div class="tabs"><div class="tab"><span class="ty ty-ssh">SSH</span>172.16.28.131-ssh<span class="x">✕</span></div><div class="tab on"><span class="ty ty-rds">RDS</span>172.16.28.131-redis<span class="x">✕</span></div><div class="tab"><span class="ty ty-my">MY</span>172.16.28.131-mysql<span class="x">✕</span></div></div>
+<div class="rp">
+<!-- row 1: toolbars, same height -->
+<div class="band b-top" style="grid-column:1"><span class="in" style="flex:1">*</span><span class="btn">SCAN</span><span class="btn pri">＋ 新建</span></div>
+<div class="vl"></div>
+<div class="band b-top" style="grid-column:3"><span class="kt kt-s">STRING</span><span class="mono" style="color:#fff">counter:pv:P00010</span><span class="d">TTL</span><b class="y">永不过期</b>
+<span style="margin-left:auto" class="btn">⟳ 刷新</span><span class="btn">复制 key</span><span class="btn">设置 TTL</span><span class="btn">重命名</span><span class="btn dan">删除</span></div>
+<!-- row 2: sub bars, same height -->
+<div class="band b-sub" style="grid-column:1">匹配 * · 已加载 77 个<span class="g" style="margin-left:auto">● Redis 7.2.4</span></div>
+<div class="band b-sub" style="grid-column:3">值 · 6 字符 · 编码 int · 占用 56 字节<span style="margin-left:auto">保存（Ctrl+S）　格式化 JSON</span></div>
+<!-- row 3: content -->
+<div class="kl" style="grid-column:1">
+<div class="k"><span class="kt kt-h">HASH</span><span class="mono">cart:U00001</span><small>20h 58m</small></div>
+<div class="k"><span class="kt kt-h">HASH</span><span class="mono">cart:U00002</span><small>20h 58m</small></div>
+<div class="k"><span class="kt kt-h">HASH</span><span class="mono">cart:U00003</span><small>20h 58m</small></div>
+<div class="k"><span class="kt kt-s">STRING</span><span class="mono">config:app:env</span></div>
+<div class="k"><span class="kt kt-s">STRING</span><span class="mono">counter:pv:P00009</span></div>
+<div class="k sel"><span class="kt kt-s">STRING</span><span class="mono">counter:pv:P00010</span></div>
+<div class="k"><span class="kt kt-z">ZSET</span><span class="mono">geo:warehouse</span></div>
+<div class="k"><span class="kt">SET</span><span class="mono">online:users</span></div>
+<div class="k"><span class="kt">LIST</span><span class="mono">queue:order:notify</span></div>
+<div class="k d">… 已扫描完毕（使用 SCAN，不阻塞生产）</div>
+</div>
+<div class="det" style="grid-column:3;padding:12px 16px;background:#0b0d11"><span class="mono" style="font-size:13px">148372</span></div>
+<!-- row 4: one divider across both columns (drag to resize output) -->
+<div class="hl"></div>
+<!-- row 5: output spans full width -->
+<div class="out">
+<div class="oh"><span>命令输出</span><span class="mono c">INFO memory</span><span style="margin-left:auto">清空　▾ 收起</span></div>
+<div><span class="kk">used_memory_human</span>　<span class="v">1.78M</span></div><div><span class="kk">maxmemory_human</span>　<span class="v">0B（不限）</span></div>
+<div><span class="kk">used_memory_peak_human</span>　<span class="v">1.83M</span></div><div><span class="kk">maxmemory_policy</span>　<span class="v">allkeys-lru</span></div>
+<div><span class="kk">used_memory_rss_human</span>　<span class="v">15.41M</span></div><div><span class="kk">mem_fragmentation_ratio</span>　<span class="v y">8.76</span></div>
+<div><span class="kk">used_memory_lua_human</span>　<span class="v">31.00K</span></div><div><span class="kk">mem_allocator</span>　<span class="v">jemalloc-5.3.0</span></div>
+<div class="d" style="grid-column:1 / span 2;font-family:inherit">… INFO 结果按「key 值」两列显示，# 开头的段落变成小标题；其他命令的多行文本按原样换行显示</div>
+</div>
+<!-- row 6: bottom bar spans full width -->
+<div class="band b-in" style="grid-column:1 / span 3"><span class="g mono" style="font-weight:600">172.16.28.131-redis&gt;</span><span class="mono" style="flex:1;color:#6b7684">输入 Redis 命令，回车执行，↑↓ 历史</span><span class="btn" style="padding:3px 10px">⌘ 命令库</span><span class="btn" style="padding:3px 10px">▾ 收起输出</span></div>
+</div>
+</div></div>
+<div class="status"><span class="g">● 已解锁</span><span>3 个连接</span></div>
+<div class="guide" style="top:117px"></div><div class="guide" style="top:146px"></div><div class="guide" style="top:774px"></div><div class="guide" style="top:908px"></div>
+<div class="note" style="left:1160px;top:170px;width:400px">① 左右两边的工具栏、副标题栏做成同一行，高度一样，边线贯通（黄色虚线就是对齐线）</div>
+<div class="note" style="left:640px;top:330px;width:420px">② 命令输出和输入框改成横跨整个宽度，放在最下面，不再只占右半边，所以底边是一条直线，不会出现左边一截、右边一截</div>
+<div class="note" style="left:1160px;top:690px;width:400px">③ 绿线拖动调整输出高度；收起后只剩最下面一行输入框，和左右两栏底部对齐</div>
+<div class="note" style="left:640px;top:600px;width:420px">④ 修复：INFO 这类结果之前把 \r\n 原样打印成一长串，改成正常换行，INFO 按两列显示</div>
+</div></body></html>

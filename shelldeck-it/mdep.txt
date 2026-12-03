@@ -1,0 +1,39 @@
+已经部署到 172.16.28.99，跑起来了，也用真实安装包验证过。
+
+【地址】
+https://172.16.28.99:8443（http://172.16.28.99:8480 会自动跳到 https）
+健康检查：https://172.16.28.99:8443/healthz
+用的是自签证书，浏览器打开会提示「不安全」，这是正常的。客户端之后会内置这张证书，只信任它。
+
+【账号】
+管理员：admin
+密码：Sd-YJfSmW4gSsZgziY
+（随机生成的。管理网页还没做，目前只能通过接口登录。建议之后改掉，并删除这条消息）
+发布令牌没有发在聊天里，在服务器 /root/shelldeck-credentials.txt（只有 root 能读）
+
+【服务器上做了什么】
+- 目录：/opt/shelldeck-server，Docker Compose 项目名 shelldeck，三个容器（数据库、服务、nginx），都设了开机自启
+- 端口用 8443 和 8480。80 / 443 现在是空的，我没占，留给你以后放别的服务；想改用 443 只要改 .env 重启。防火墙只多开了这两个端口
+- 数据库不对外开端口，密码随机生成，存在 /opt/shelldeck-server/deploy/.env（只有 root 能读）
+- 机器上原来的 dify、xiaozhi、lite-aiss 容器都没动，部署前后状态一样
+
+【验证结果】
+- 从我这台电脑用 publish.js 把 0.20.0 发上去了：安装包 77.5 MB、增量文件、便携版 71.3 MB，上传后 sha512 校验都通过
+- 模拟 0.19.3 的客户端检查更新：返回有新版本 0.20.0
+- 下载 81 MB 安装包用时 1.9 秒，和原文件逐字节一致；增量下载用的分段请求正常
+- 模拟 0.20.0 的客户端：返回已经是最新
+- 不带证书访问会被拒绝，带上证书正常
+
+【部署中修的问题】
+- 国内 npm 镜像缺测试用的包，改成构建时用官方源
+- 安装包存储目录权限不对，第一次上传报错，已修复，部署文档也补上了
+- http 跳 https 时少了端口号，已修复
+以上改动已同步到桌面的 shelldeck-server-0.1.0.zip
+
+【常用命令（在服务器上）】
+cd /opt/shelldeck-server/deploy
+docker compose -p shelldeck ps          看状态
+docker compose -p shelldeck logs -f server   看日志
+docker compose -p shelldeck restart      重启
+
+下一步：出管理网页的设计图给你看，然后做客户端的检查更新和升级。

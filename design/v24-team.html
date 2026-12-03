@@ -1,0 +1,263 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:24px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 30px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 30px}
+.pane{background:#0f1115;border:1px solid #2a323d;border-radius:8px;overflow:hidden;min-height:430px;position:relative}
+.lbl{position:absolute;left:12px;top:9px;font-size:11px;color:#5b6572;z-index:3}
+.app{position:absolute;inset:0;display:grid;grid-template-rows:30px 1fr 24px;padding-top:24px}
+.ttl{display:flex;align-items:center;gap:10px;padding:0 12px;background:#161a21;border-bottom:1px solid #232a34;font-size:11.5px}
+.ttl b{color:#fff}.ttl b i{color:#4cc38a;font-style:normal}
+.ttl .me{margin-left:auto;display:flex;align-items:center;gap:6px;color:#8b95a3}
+.av{width:20px;height:20px;border-radius:50%;background:#1e2530;display:flex;align-items:center;justify-content:center;font-size:10px;color:#c9d1d9}
+.mid{display:grid;grid-template-columns:38px 230px 1fr;min-height:0}
+.rl{background:#12151b;border-right:1px solid #232a34;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:7px;font-size:13px;color:#6b7684}
+.rl div.on{color:#4cc38a}
+.sd{background:#14181e;border-right:1px solid #232a34;padding:8px 7px;font-size:12px;overflow:hidden}
+.sh{display:flex;align-items:center;font-size:10.5px;color:#6b7684;letter-spacing:.5px;margin:4px 6px 6px}
+.sh span{margin-left:auto;color:#5aa9ff;letter-spacing:0}
+.pj{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:5px;color:#fff;font-weight:600}
+.pj .code{font-family:Consolas,monospace;font-size:9.5px;color:#9fb6cc;background:#13202e;border:1px solid #22405a;border-radius:3px;padding:0 4px;font-weight:400}
+.pj .sync{margin-left:auto;font-size:10px}
+.sync.ok{color:#4cc38a}.sync.up{color:#5aa9ff}.sync.cf{color:#e0a84a}.sync.lock{color:#6b7684}
+.env{display:flex;align-items:center;gap:6px;padding:3px 7px 3px 22px;color:#8b95a3}
+.tag{font-size:10px;border-radius:3px;padding:0 4px}
+.t-prod{background:#3a1a1c;color:#ef6b6b}.t-test{background:#22303f;color:#5aa9ff}.t-dev{background:#1a2a22;color:#4cc38a}
+.cn{display:flex;align-items:center;gap:6px;padding:3px 7px 3px 38px;color:#c9d1d9}
+.dot{width:6px;height:6px;border-radius:50%;background:#4cc38a}
+.ct{background:#0b0d11;position:relative;overflow:hidden}
+.ph{display:flex;align-items:center;gap:9px;padding:9px 14px;border-bottom:1px solid #232a34;font-size:12px}
+.ph b{color:#fff;font-size:13px}
+.btn{border:1px solid #2a323d;background:#161a21;color:#c9d1d9;border-radius:5px;padding:4px 10px;font-size:11.5px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.btn.dan{color:#ef6b6b;border-color:#5a2a2c}
+.btn.sm{padding:2px 8px;font-size:11px}
+.body{padding:12px 14px;font-size:12px}
+.sec{font-size:11px;color:#8b95a3;font-weight:600;margin:12px 0 7px}
+.sec:first-child{margin-top:0}
+.tbl{border:1px solid #232a34;border-radius:7px;overflow:hidden}
+.tr{display:grid;align-items:center;min-height:34px;border-bottom:1px solid #1d232c;padding:0 11px;gap:9px}
+.tr:last-child{border-bottom:none}
+.th{min-height:27px;background:#14181e;color:#6b7684;font-size:10.5px}
+.m4{grid-template-columns:1.3fr 1fr 1fr 70px}
+.m3{grid-template-columns:1.4fr 1fr 1.1fr}
+.m5{grid-template-columns:1.2fr 90px 1fr 1fr 80px}
+.role{font-size:10.5px;border-radius:3px;padding:1px 6px;background:#1e2530;color:#8b95a3}
+.role.ow{background:#2a2438;color:#b392f0}.role.mt{background:#13202e;color:#5aa9ff}.role.vw{background:#1c1810;color:#e0a84a}
+.d{color:#6b7684}.ok{color:#4cc38a}.bad{color:#ef6b6b}.y{color:#e0a84a}.b{color:#5aa9ff}
+.mono{font-family:Consolas,monospace}
+.mask{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center}
+.dlg{width:400px;background:#161a21;border:1px solid #2a323d;border-radius:9px;box-shadow:0 18px 50px #000a}
+.dlg .h{padding:11px 15px;border-bottom:1px solid #232a34;color:#fff;font-weight:600;font-size:12.5px;display:flex}
+.dlg .h span{margin-left:auto;color:#6b7684;font-weight:400}
+.dlg .b{padding:13px 15px;font-size:12px;line-height:1.75}
+.dlg .f{padding:10px 15px;border-top:1px solid #232a34;display:flex;justify-content:flex-end;gap:7px}
+.inp{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 9px;font-size:12px;color:#c9d1d9;width:100%}
+.inp.mono{font-family:Consolas,monospace}
+.lab{font-size:11px;color:#8b95a3;margin:10px 0 5px}
+.lab:first-child{margin-top:0}
+.warn{background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 11px;color:#e0a84a;font-size:11.5px;line-height:1.7;margin-bottom:9px}
+.info{background:#13202e;border:1px solid #22405a;border-radius:6px;padding:8px 11px;color:#9fb6cc;font-size:11.5px;line-height:1.7;margin-bottom:9px}
+.danger{background:#241517;border:1px solid #5a2a2c;border-radius:6px;padding:8px 11px;color:#f19a9a;font-size:11.5px;line-height:1.7;margin-bottom:9px}
+.diff{border:1px solid #232a34;border-radius:7px;overflow:hidden;font-size:11.5px}
+.dh{background:#14181e;padding:5px 11px;color:#6b7684;font-size:10.5px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.dr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:6px 11px;border-top:1px solid #1d232c;align-items:center}
+.dr .pick{display:flex;gap:5px}
+.pk{border:1px solid #2a323d;border-radius:11px;padding:1px 8px;font-size:10.5px;color:#8b95a3}
+.pk.on{border-color:#2e8b5f;background:#13201a;color:#4cc38a}
+.chip{display:inline-block;font-size:10.5px;border-radius:3px;padding:1px 6px;background:#1e2530;color:#8b95a3;margin-right:4px}
+.flow{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:15px 19px;font-size:12.5px;line-height:1.9}
+.flow h4{color:#fff;font-size:13.5px;margin:10px 0 3px}
+.flow h4:first-child{margin-top:0}
+.flow code{font-family:Consolas,monospace;color:#9fb6cc;background:#0b0d11;border:1px solid #232a34;border-radius:4px;padding:0 5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.q{background:#0f1115;border:1px solid #2a323d;border-left:3px solid #e0a84a;border-radius:6px;padding:10px 14px;margin-top:8px;line-height:1.8}
+.q b{color:#e0a84a}
+</style></head><body>
+
+<div class="cap">图 1 · 团队与项目共享（主界面）</div>
+<div class="capd">左侧项目树多一行「团队项目」：从团队下载下来的项目，名字后面有同步状态（✓ 已同步 / ↑ 有本地改动 / ⚠ 有冲突 / 🔒 只读）。个人项目还在原来的位置，不上传就跟现在完全一样。右边是「团队」页：成员、项目、谁能看哪个项目。</div>
+<div class="row2">
+  <div class="pane"><div class="app">
+    <span class="lbl">项目树：个人项目 + 团队项目</span>
+    <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.23</span><span class="me"><span class="av">张</span>张三 · 运维一组</span></div>
+    <div class="mid">
+      <div class="rl"><div>🏠</div><div class="on">▤</div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div><div style="margin-top:auto;margin-bottom:8px">⚑</div></div>
+      <div class="sd">
+        <div class="sh">团队项目 · 运维一组<span>⟳ 同步</span></div>
+        <div class="pj">▾ 某市智慧园区 <span class="code">YF-ZHYQ-2026-018</span><span class="sync ok">✓</span></div>
+        <div class="env">▾ <span class="tag t-prod">生产</span> 生产</div>
+        <div class="cn"><i class="dot"></i>app-01</div>
+        <div class="cn"><i class="dot" style="background:#3b4553"></i>db-master</div>
+        <div class="pj">▸ 某区雪亮工程 <span class="code">XLGC-2510</span><span class="sync up" title="有本地改动没上传">↑2</span></div>
+        <div class="pj">▸ 某行核心网 <span class="code">BANK-CORE</span><span class="sync cf" title="有冲突">⚠</span></div>
+        <div class="pj">▸ 客户 A 验收 <span class="code">KHA-2611</span><span class="sync lock" title="只读">🔒</span></div>
+        <div class="sh" style="margin-top:12px">我的项目<span>＋ 新建</span></div>
+        <div class="pj">▸ liteaiss <span class="code">LITEAISS</span></div>
+        <div class="pj">▸ 本地测试 <span class="code">BDCS-2611</span></div>
+      </div>
+      <div class="ct"><div class="ph"><b>某市智慧园区</b><span class="code" style="font-family:Consolas;font-size:10.5px;color:#9fb6cc;background:#13202e;border:1px solid #22405a;border-radius:3px;padding:1px 5px">YF-ZHYQ-2026-018</span>
+        <span class="chip ok">团队项目 · 可编辑</span><span class="d">上次同步 10:24 · 李四</span>
+        <span style="margin-left:auto;display:flex;gap:6px"><span class="btn">⟳ 同步</span><span class="btn">ℹ 项目信息</span><span class="btn pri">＋ 新建连接</span></span></div>
+        <div class="body">
+          <div class="info">这个项目在团队里共享。你的改动会在同步时上传；密码、私钥、证书在本机加密后才上传，服务器只存密文。</div>
+          <div class="sec">最近同步记录</div>
+          <div class="tbl"><div class="tr m3 th"><div>时间</div><div>谁</div><div>改了什么</div></div>
+            <div class="tr m3"><div class="d mono">10:24</div><div>李四</div><div>改了 app-01 的密码</div></div>
+            <div class="tr m3"><div class="d mono">昨天 18:02</div><div>张三</div><div>新增连接 redis-prod</div></div>
+            <div class="tr m3"><div class="d mono">昨天 15:40</div><div>王五</div><div>新增 Nacos 控制台</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#121a16;border-top:1px solid #232a34;font-size:10.5px;color:#6b7684;display:flex;align-items:center;padding:0 12px;gap:12px"><span>● 已解锁</span><span>团队：运维一组（6 人）</span><span class="ok">✓ 已同步</span></div>
+  </div></div>
+
+  <div class="pane"><div class="app">
+    <span class="lbl">团队页：成员和项目权限</span>
+    <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.23</span><span class="me"><span class="av">张</span>张三 · 运维一组</span></div>
+    <div class="mid">
+      <div class="rl"><div>🏠</div><div>▤</div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div><div class="on" style="margin-top:auto;margin-bottom:8px">⚑</div></div>
+      <div class="sd">
+        <div class="sh">团队</div>
+        <div class="pj" style="background:#1e2530">▸ 运维一组 <span class="role ow">管理员</span></div>
+        <div class="pj">▸ 交付二组 <span class="role">成员</span></div>
+        <div class="sh" style="margin-top:10px">我的账号</div>
+        <div class="cn" style="padding-left:14px">张三（zhangsan）</div>
+        <div class="cn" style="padding-left:14px">设备：这台电脑 ✓</div>
+      </div>
+      <div class="ct"><div class="ph"><b>运维一组</b><span class="d">6 个成员 · 4 个项目</span>
+        <span style="margin-left:auto;display:flex;gap:6px"><span class="btn">邀请成员</span><span class="btn pri">共享项目到团队</span></span></div>
+        <div class="body">
+          <div class="sec">成员</div>
+          <div class="tbl"><div class="tr m4 th"><div>成员</div><div>角色</div><div>最后活动</div><div></div></div>
+            <div class="tr m4"><div>张三 <span class="d">（我）</span></div><div><span class="role ow">管理员</span></div><div class="d">刚刚</div><div></div></div>
+            <div class="tr m4"><div>李四</div><div><span class="role mt">可写</span></div><div class="d">10:24</div><div><span class="btn sm">改角色</span></div></div>
+            <div class="tr m4"><div>王五</div><div><span class="role mt">可写</span></div><div class="d">昨天</div><div><span class="btn sm">改角色</span></div></div>
+            <div class="tr m4"><div>赵六（实习）</div><div><span class="role vw">只读</span></div><div class="d">3 天前</div><div><span class="btn sm">改角色</span></div></div>
+          </div>
+          <div class="sec">项目和谁能看</div>
+          <div class="tbl"><div class="tr m5 th"><div>项目</div><div>编号</div><div>可写</div><div>只读</div><div></div></div>
+            <div class="tr m5"><div>某市智慧园区</div><div class="mono d" style="font-size:10.5px">YF-ZHYQ…018</div><div>张三、李四</div><div>王五</div><div><span class="btn sm">改权限</span></div></div>
+            <div class="tr m5"><div>某区雪亮工程</div><div class="mono d" style="font-size:10.5px">XLGC-2510</div><div>全部成员</div><div class="d">—</div><div><span class="btn sm">改权限</span></div></div>
+            <div class="tr m5"><div>某行核心网</div><div class="mono d" style="font-size:10.5px">BANK-CORE</div><div>张三</div><div>李四</div><div><span class="btn sm">改权限</span></div></div>
+            <div class="tr m5"><div>客户 A 验收</div><div class="mono d" style="font-size:10.5px">KHA-2611</div><div>李四</div><div>赵六</div><div><span class="btn sm">改权限</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#121a16;border-top:1px solid #232a34;font-size:10.5px;color:#6b7684;display:flex;align-items:center;padding:0 12px;gap:12px"><span>● 已解锁</span><span>团队：运维一组（6 人）</span></div>
+  </div></div>
+</div>
+
+<div class="cap">图 2 · 共享项目到团队 / 邀请成员 / 新人加入</div>
+<div class="capd">共享项目时要设一个「团队密码」：密码和项目一起用它加密，服务器拿不到。邀请成员生成一次性邀请码，对方输入邀请码和团队密码就能加入。团队密码只在成员之间口头或私聊传递，服务器永远不知道。</div>
+<div class="row3">
+  <div class="pane" style="min-height:400px"><span class="lbl">① 共享项目到团队</span>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0d11">
+      <div class="dlg"><div class="h">共享项目到团队<span>✕</span></div><div class="b">
+        <div class="lab">项目</div><div class="inp">某市智慧园区 · YF-ZHYQ-2026-018</div>
+        <div class="lab">共享到</div><div class="inp">运维一组</div>
+        <div class="lab">一起上传</div>
+        <div style="line-height:2"><span class="chip">✓ 连接和环境</span><span class="chip">✓ 控制台地址</span><span class="chip">✓ 证书</span><span class="chip">✓ 密码 / 私钥（加密）</span></div>
+        <div class="lab">团队密码</div><div class="inp" style="color:#5b6572">第一次共享时设置，其他成员加入要用</div>
+        <div class="info" style="margin-top:9px">密码、私钥、证书用这个团队密码在本机加密后再上传，服务器只存密文，管理员也看不到明文。</div>
+      </div><div class="f"><span class="btn">取消</span><span class="btn pri">共享</span></div></div>
+    </div>
+  </div>
+  <div class="pane" style="min-height:400px"><span class="lbl">② 邀请成员（一次性邀请码）</span>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0d11">
+      <div class="dlg"><div class="h">邀请成员加入「运维一组」<span>✕</span></div><div class="b">
+        <div class="lab">角色</div>
+        <div style="display:flex;gap:5px"><span class="pk on">可写</span><span class="pk">只读</span><span class="pk">管理员</span></div>
+        <div class="lab">邀请码（24 小时内有效，用一次就失效）</div>
+        <div class="inp mono" style="color:#4cc38a;word-break:break-all;line-height:1.7">SD-INV-7K3M-9QX2-WP4D</div>
+        <div class="warn" style="margin-top:9px">⚠ 还要把<b>团队密码</b>单独告诉他（口头 / 私聊），不要和邀请码写在同一条消息里。没有团队密码，拿到邀请码也解不开项目内容。</div>
+      </div><div class="f"><span class="btn">复制邀请码</span><span class="btn pri">完成</span></div></div>
+    </div>
+  </div>
+  <div class="pane" style="min-height:400px"><span class="lbl">③ 新人加入并下载项目</span>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0d11">
+      <div class="dlg"><div class="h">加入团队<span>✕</span></div><div class="b">
+        <div class="lab">邀请码</div><div class="inp mono">SD-INV-7K3M-9QX2-WP4D</div>
+        <div class="lab">团队密码</div><div class="inp">••••••••••••</div>
+        <div class="info">加入后会看到有权限的项目列表，可以挑要下载到本机的。下载后像自己的项目一样用，改动可以同步回团队。</div>
+        <div class="lab">可下载的项目</div>
+        <div style="line-height:2"><span class="chip">某市智慧园区 · 可写</span><span class="chip">某区雪亮工程 · 可写</span></div>
+      </div><div class="f"><span class="btn">取消</span><span class="btn pri">加入并下载</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="cap">图 3 · 同步与冲突</div>
+<div class="capd">同步是手动点的（点「⟳ 同步」或状态栏），不会在你改东西时偷偷上传。两个人改了同一个连接时，逐项选「用我的 / 用服务器的」，不会默默覆盖。只读成员改不了，只能下载使用。</div>
+<div class="row2">
+  <div class="pane" style="min-height:420px"><span class="lbl">同步：上传 / 下载清单</span>
+    <div style="position:absolute;inset:0;background:#0b0d11;padding:34px 0 0">
+      <div class="ph" style="margin:0 14px;border-bottom:1px solid #232a34"><b>同步「某区雪亮工程」</b><span class="d">XLGC-2510 · 运维一组</span><span style="margin-left:auto"><span class="btn pri">开始同步</span></span></div>
+      <div class="body">
+        <div class="sec">要上传（我的改动 2 项）</div>
+        <div class="tbl"><div class="tr m3 th"><div>内容</div><div>改动</div><div>处理</div></div>
+          <div class="tr m3"><div>redis-prod</div><div class="ok">新增连接</div><div><span class="pk on">上传</span></div></div>
+          <div class="tr m3"><div>app-02 的密码</div><div class="b">改了密码</div><div><span class="pk on">上传</span></div></div>
+        </div>
+        <div class="sec">要下载（别人的改动 3 项）</div>
+        <div class="tbl"><div class="tr m3 th"><div>内容</div><div>改动</div><div>谁</div></div>
+          <div class="tr m3"><div>nacos 控制台</div><div class="ok">新增</div><div class="d">王五 · 昨天</div></div>
+          <div class="tr m3"><div>db-master 端口</div><div class="b">3306 → 13306</div><div class="d">李四 · 10:24</div></div>
+          <div class="tr m3"><div>测试环境证书</div><div class="ok">新增</div><div class="d">李四 · 10:24</div></div>
+        </div>
+        <div class="info" style="margin-top:12px">同步只在你点按钮时发生。个人项目不会上传；团队项目里被标成「本地私有」的连接也不会上传。</div>
+      </div>
+    </div>
+  </div>
+  <div class="pane" style="min-height:420px"><span class="lbl">冲突：逐项选择，不会默默覆盖</span>
+    <div style="position:absolute;inset:0;background:#0b0d11;padding:34px 0 0">
+      <div class="ph" style="margin:0 14px;border-bottom:1px solid #232a34"><b>「某行核心网」有 2 处冲突</b><span class="y">⚠ 同一个连接两边都改了</span></div>
+      <div class="body">
+        <div class="diff">
+          <div class="dh"><div>内容</div><div>服务器（李四 10:24）</div><div>我的（本机 10:31）</div></div>
+          <div class="dr"><div>core-app-01<div class="d" style="font-size:10.5px">地址</div></div><div class="mono">10.8.1.21</div><div class="mono">10.8.1.22</div></div>
+          <div class="dr" style="border-top:none;padding-top:0"><div></div><div><span class="pk">用服务器的</span></div><div><span class="pk on">用我的</span></div></div>
+          <div class="dr"><div>core-db<div class="d" style="font-size:10.5px">密码</div></div><div class="mono d">••••••（10:24 改）</div><div class="mono d">••••••（10:05 改）</div></div>
+          <div class="dr" style="border-top:none;padding-top:0"><div></div><div><span class="pk on">用服务器的</span></div><div><span class="pk">用我的</span></div></div>
+        </div>
+        <div class="warn" style="margin-top:12px">⚠ 生产环境的连接改动，提交前会再确认一次，并记到团队日志里（谁、什么时候、改了什么）。</div>
+        <div style="display:flex;gap:7px;justify-content:flex-end;margin-top:12px"><span class="btn">全部用服务器的</span><span class="btn">全部用我的</span><span class="btn pri">按上面的选择同步</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cap">分期和要你定的几件事</div>
+<div class="flow">
+  <div class="cols">
+    <div>
+      <h4>第一步（建议先做）</h4>
+      · 注册 / 登录自己的账号（用现在的账号体系，服务端已有）<br>
+      · 建团队、邀请成员、改角色（管理员 / 可写 / 只读）<br>
+      · 把项目共享到团队、从团队下载到本机<br>
+      · 手动同步 + 冲突逐项选择<br>
+      · 团队日志：谁改了什么
+      <h4>第二步</h4>
+      · 按项目分权限（谁能看哪个项目）<br>
+      · 「本地私有」标记：某个连接只留在本机不上传<br>
+      · 成员离职：移除成员并换团队密码（重新加密上传）<br>
+      · 网页后台里也能看团队和项目
+    </div>
+    <div>
+      <h4>安全上的取舍</h4>
+      · 密码 / 私钥 / 证书用<b>团队密码</b>在本机加密，服务器只存密文。服务器被攻破或运维看库，拿不到客户现场的密码<br>
+      · 代价：团队密码得人工传递一次，而且<b>谁都不能找回</b>——全团队都忘了，密文就打不开了（连接地址、项目结构这些非敏感信息还在）<br>
+      · 备选方案：密码由服务器托管加密（忘了能重置），但服务器能解开所有客户密码。我不建议，但你定
+      <h4>要你定的</h4>
+      <div class="q"><b>1.</b> 团队密码不可找回，接受吗？还是要服务器托管（能重置但服务器能看到明文）？</div>
+      <div class="q"><b>2.</b> 同步只手动点，还是打开项目时自动拉取（改动仍手动上传）？</div>
+      <div class="q"><b>3.</b> 一个人能同时在几个团队？（现在设计支持多个，也可以简化成一个）</div>
+      <div class="q"><b>4.</b> 生产环境的连接，要不要限制只有管理员能改？</div>
+    </div>
+  </div>
+</div>
+</body></html>

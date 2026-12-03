@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{background:#05070a}
+.panel{position:absolute;background:#0f1115;border:1px solid #232a34;border-radius:8px;overflow:hidden}
+.cap{position:absolute;color:#fff;font-size:14px;font-weight:600}
+.cap small{display:block;color:#8b95a3;font-weight:400;font-size:12px;margin-top:4px}
+.det{padding:12px 16px;font-family:Consolas,monospace;font-size:13px;color:#c9d1d9;background:#0b0d11}
+.inrow{position:absolute;left:0;right:0;bottom:0;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:1px solid #232a34;background:#0b0d11;font-family:Consolas,monospace;font-size:13px}
+.inrow .p{color:#4cc38a;font-weight:600}
+.inrow .t{color:#c9d1d9}
+.ph{background:#2e8b5f55;border:1px solid #2e8b5f;color:#d6f5e3;border-radius:3px;padding:0 4px}
+.ph2{border:1px dashed #4b5563;color:#8b95a3;border-radius:3px;padding:0 4px}
+.caret{display:inline-block;width:1.5px;height:15px;background:#4cc38a;vertical-align:middle;margin-left:1px}
+.pop{position:absolute;left:10px;bottom:44px;width:560px;background:#1a1f27;border:1px solid #2c3540;border-radius:8px;box-shadow:0 12px 40px #000a;font-size:12.5px;overflow:hidden}
+.pop .ph0{padding:6px 12px;color:#6b7684;font-size:11.5px;border-bottom:1px solid #232a34;display:flex}
+.it{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;padding:6px 12px}
+.it.on{background:#1e2a36}
+.it .c{font-family:Consolas,monospace;color:#9fb6cc}
+.it .v{color:#e0a84a}
+.it kbd{font-size:10.5px;color:#5b6572;border:1px solid #2a323d;border-radius:3px;padding:0 4px}
+.grp{padding:4px 12px;color:#5b6572;font-size:11px;background:#14181e}
+.note{position:absolute;background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.6}
+.k{font-family:Consolas,monospace;color:#fff}
+</style></head><body>
+
+<div class="cap" style="left:40px;top:24px">① 点 ⌘ 或在空输入框里按 / ：输入框上方弹出命令列表（不是弹窗）<small>可以直接打字过滤，↑↓ 选，回车选中；Esc 或点别处关闭。左边 key 列表照常能点</small></div>
+<div class="panel" style="left:40px;top:80px;width:740px;height:400px">
+<div class="det" style="height:360px"><span class="d" style="font-family:inherit;font-size:12px">选中的 key：</span> <span class="k">counter:pv:P00010</span>　148372</div>
+<div class="pop">
+<div class="ph0">输入过滤：<span class="mono" style="color:#c9d1d9;margin-left:4px">ttl</span><span style="margin-left:auto">↑↓ 选择　回车填入　Esc 关闭</span></div>
+<div class="grp">当前 key · counter:pv:P00010</div>
+<div class="it on"><span>查看 TTL</span><span class="c">TTL <span class="v">counter:pv:P00010</span></span><kbd>回车</kbd></div>
+<div class="it"><span>Key 占用内存</span><span class="c">MEMORY USAGE <span class="v">counter:pv:P00010</span></span><span></span></div>
+<div class="grp">全局</div>
+<div class="it"><span>内存与命中率</span><span class="c">INFO memory</span><span></span></div>
+<div class="it"><span>慢查询 Top 20</span><span class="c">SLOWLOG GET 20</span><span></span></div>
+</div>
+<div class="inrow"><span class="p">&gt;</span><span class="t">/ttl</span><span class="caret"></span><span style="margin-left:auto" class="d">⌘</span></div>
+</div>
+<div class="note" style="left:800px;top:120px;width:360px">· 要 key 的命令已经用当前选中的 key 填好，直接预览出最终命令，回车就进输入框<br>· 列表分两组：「当前 key」相关的排前面，其他是全局命令<br>· 还是可以在命令库面板里管理 / 收藏命令，这里只是快捷入口</div>
+
+<div class="cap" style="left:40px;top:520px">② 没选中 key、或命令里有别的变量：直接在输入框里填，不再弹窗<small>变量变成输入框里的高亮占位符，光标停在第一个；按 Tab 跳到下一个，回车执行</small></div>
+<div class="panel" style="left:40px;top:580px;width:740px;height:150px">
+<div class="det" style="height:110px"><span class="d" style="font-family:inherit;font-size:12px">选择左侧 key 查看</span></div>
+<div class="inrow"><span class="p">&gt;</span><span class="t">MEMORY USAGE </span><span class="ph">key</span><span class="caret"></span><span class="d" style="font-family:inherit;font-size:11.5px;margin-left:10px">在左边点一个 key 也会填到这里</span><span style="margin-left:auto" class="d">⌘</span></div>
+</div>
+<div class="panel" style="left:40px;top:750px;width:740px;height:60px">
+<div class="inrow"><span class="p">&gt;</span><span class="t">SCAN 0 MATCH </span><span class="ph">pattern</span><span class="t"> COUNT </span><span class="ph2">count</span><span class="d" style="font-family:inherit;font-size:11.5px;margin-left:10px">Tab 下一个</span></div>
+</div>
+<div class="note" style="left:800px;top:600px;width:360px">· 占位符没填就回车，会提示「还有 key 没填」，不会把 ${key} 发给 Redis<br>· 占位符状态下，在左侧点 key，key 名直接填进当前占位符<br>· SSH 终端的命令库也改成这样：在终端上方弹出列表，变量在命令行里填</div>
+
+<div class="cap" style="left:1200px;top:24px;width:360px">两步对比<small>原来：命令库弹窗 → 变量弹窗 → 填入输入框 → 回车（两个弹窗）<br>现在：⌘ → 回车 → 回车（选中 key 时）<br>或：⌘ → 回车 → 填占位符 → 回车（没选中 key 时）</small></div>
+</body></html>

@@ -1,0 +1,22 @@
+0.36.0: redesign batch 3 - Kafka, Elasticsearch, ZooKeeper, Nacos tabs to the reference design
+
+Layouts follow the design; features it leaves out moved into menus / tooltips.
+
+- Shared: header strip + read-only bar on all four; new mid.css (left list, segmented switch,
+  search box, detail header with meta figures, design table, lag bar). Design tables opt out of
+  the resizable-grid autoGrid. Added design icons stream / group / send / node / diff / hash /
+  text / code-x.
+- Kafka: 主题 / 消费组 switch + filter + flat list (partitions / lag) + count footer. Topic header
+  分区 / 副本 / 消息, tabs 分区 / 消息浏览 / 配置; ISR 完整 or n/m; message browser as an offset / 时间 /
+  key / value table, click a row for the full value. Group header 状态 / 成员 / 总积压 (+ ETA),
+  lag bars, members table. Expand / config / purge / delete / new group under 更多 and right-click.
+- ES: one column. Header shows cluster health dot and nodes / version. 索引 / 分片 / 节点 tables
+  (查询 / Mapping per index); diagnosis as one line (reason in tooltip); 查询 panel below with
+  request and result side by side. Removed the left tree and KPI cards.
+- ZooKeeper: path box (Enter jumps, word or * searches) + icon tree; header 版本 / 子节点 / 大小 with
+  复制路径 / 删除; 数据 / ACL / 子节点 / 集群 tabs; data is editable in place, 保存 enables on change.
+  Cluster status and four-letter commands moved to the 集群 tab.
+- Nacos: namespace picker and 新建配置 in the header; 配置 / 服务 switch, search Data ID / Group,
+  file list, count footer. Header Group / 格式 / MD5 with 放弃修改 / 发布 (diff first); editor with
+  line numbers; history as a table with 对比 / 回滚到此版本; listeners table.
+- Redis driver: MEMORY USAGE and DBSIZE for the key header and scanned count (from 0.35.1 work).

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{background:#05070a}
+.cap{position:absolute;color:#fff;font-size:14px;font-weight:600}
+.cap small{display:block;color:#8b95a3;font-weight:400;font-size:12px;margin-top:4px;line-height:1.6}
+.box{position:absolute;background:#0f1115;border:1px solid #232a34;border-radius:8px;overflow:hidden}
+.dg{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px}
+.dg th{position:relative;text-align:left;color:#8b95a3;font-weight:500;padding:7px 10px;background:#14181e;border-bottom:1px solid #2a323d;border-right:1px solid #232a34;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg th small{color:#5b6572;font-weight:400;margin-left:4px;font-size:10.5px}
+.dg td{padding:6px 10px;border-bottom:1px solid #1b2028;border-right:1px solid #1b2028;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d1d9}
+.dg tr:nth-child(even) td{background:#0d1014}
+.dg tr:hover td{background:#16202a}
+.dg td.n{color:#5b6572;text-align:right;background:#12151b}
+.dg td.null{color:#5b6572;font-style:italic}
+.rz{position:absolute;right:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:2}
+.rz.on::after,.rz:hover::after{content:'';position:absolute;left:3px;top:0;bottom:0;width:2px;background:#4cc38a}
+.guide{position:absolute;top:0;bottom:0;width:2px;background:#4cc38a;opacity:.8}
+.tip{position:absolute;background:#1a1f27;border:1px solid #2c3540;border-radius:5px;padding:3px 8px;font-size:11.5px;color:#c9d1d9;font-family:Consolas,monospace;white-space:nowrap}
+.note{position:absolute;background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.6}
+.dlg{position:absolute;background:#14181e;border:1px solid #2c3540;border-radius:10px;overflow:hidden;box-shadow:0 12px 40px #000a}
+.dlg .hd{padding:12px 16px;border-bottom:1px solid #232a34;color:#fff;font-weight:600}
+.dlg .bd{padding:14px 16px;font-size:12.5px;line-height:1.7}
+.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid #232a34;background:#12151b}
+.kv{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;background:#0b0d11;border-radius:6px;padding:8px 12px;margin:8px 0;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px}
+.kv span:nth-child(odd){color:#6b7684;font-family:"Segoe UI","Microsoft YaHei"}
+</style></head><body>
+
+<div class="cap" style="left:40px;top:24px">① 所有数据表格：列之间加竖线，行之间加横线，隔行浅色底<small>SQL 查询结果、SQL 表数据、Redis 详情、ES 查询结果、ES 索引 / 分片 / 节点、Kafka、Nacos、ZK 的表格都统一成这样</small></div>
+<div class="box" style="left:40px;top:84px;width:980px;height:300px">
+<table class="dg" style="width:976px">
+<colgroup><col style="width:48px"><col style="width:90px"><col style="width:170px"><col style="width:110px"><col style="width:90px"><col style="width:110px"><col style="width:180px"><col style="width:178px"></colgroup>
+<tr><th>#</th><th>🔑 id<small>int</small></th><th>device_id<small>varchar</small><div class="rz on"></div></th><th>type<small>varchar</small><div class="rz"></div></th><th>area<div class="rz"></div></th><th>status<div class="rz"></div></th><th>last_seen<small>datetime</small><div class="rz"></div></th><th>remark<div class="rz"></div></th></tr>
+<tr><td class="n">1</td><td>1</td><td>CAM-A0-100</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>2026-11-24 11:39:49</td><td>待巡检</td></tr>
+<tr><td class="n">2</td><td>8</td><td>NVR-N3-107</td><td>NVR</td><td>N区</td><td class="r">OFFLINE</td><td>2026-11-24 10:08:49</td><td class="null">NULL</td></tr>
+<tr><td class="n">3</td><td>15</td><td>CAM-C2-114</td><td>CAM</td><td>C区</td><td class="r">OFFLINE</td><td>2026-11-24 08:37:49</td><td class="null">NULL</td></tr>
+<tr><td class="n">4</td><td>22</td><td>GATE-B1-121</td><td>GATE</td><td>B区</td><td class="r">OFFLINE</td><td>2026-11-24 07:06:49</td><td>北门闸机，2026-11-20 已更换读卡器，等待厂家回…</td></tr>
+<tr><td class="n">5</td><td>29</td><td>CAM-A0-128</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>2026-11-24 05:35:49</td><td class="null">NULL</td></tr>
+<tr><td class="n">6</td><td>36</td><td>CAM-A3-135</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>2026-11-24 04:04:49</td><td class="null">NULL</td></tr>
+<tr><td class="n">7</td><td>43</td><td>NVR-N2-142</td><td>NVR</td><td>N区</td><td class="r">OFFLINE</td><td>2026-11-24 02:33:49</td><td class="null">NULL</td></tr>
+</table>
+<div class="guide" style="left:306px"></div>
+<div class="tip" style="left:314px;top:36px">device_id · 170px</div>
+</div>
+<div class="note" style="left:1040px;top:84px;width:360px">② 鼠标放到表头列边上变成 ↔，按住左右拖调整列宽；拖的时候显示宽度<br>③ 双击列边：自动调到刚好放下这一列的内容（最宽 600px）<br>④ 内容放不下时末尾显示 …，鼠标放上去看完整内容；双击单元格（可编辑的表）仍然是编辑<br>⑤ SQL 表数据的列宽按「库.表」记住，下次打开同一张表还是这个宽度；查询结果、ES 结果每次按内容自动排</div>
+
+<div class="cap" style="left:40px;top:420px">⑥ 界面上的删除按钮都先确认（已经确认过的不变）<small>说清楚删的是什么、删了会怎样；生产环境照旧要输入连接名</small></div>
+<div class="dlg" style="left:40px;top:480px;width:460px">
+<div class="hd">删除 key</div>
+<div class="bd">确定删除这个 key？删除后不能恢复。
+<div class="kv"><span>key</span><span>user:U00009</span><span>类型</span><span>hash · 8 个字段</span><span>TTL</span><span>6d 19h</span></div></div>
+<div class="ft"><span class="btn">取消</span><span class="btn dan">删除</span></div>
+</div>
+<div class="dlg" style="left:540px;top:480px;width:460px">
+<div class="hd">删除证书</div>
+<div class="bd">确定删除证书「prod-ca」？
+<div class="kv"><span>正在使用</span><span>es-prod、kafka-prod（2 个连接）</span></div>
+<span class="y">删除后这 2 个连接会因为找不到证书而连不上，需要重新选证书。</span></div>
+<div class="ft"><span class="btn">取消</span><span class="btn dan">删除</span></div>
+</div>
+<div class="note" style="left:1040px;top:480px;width:360px">这次补上确认的：<br>· Redis：顶部「删除」按钮、key 右键「删除」<br>· 证书中心 🗑（显示有哪些连接在用）<br>· 端口转发「删除」（正在运行的会先停）<br>· 命令库里自己加的命令「删除」</div>
+</body></html>

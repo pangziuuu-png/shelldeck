@@ -1,0 +1,16 @@
+ShellDeck 1.1.0: 工具包 (工具箱 → 软件下载), design/v40-pkgs.html
+
+- main/pkgs.ts: list packages from the server with the team account over the pinned session,
+  download into <data>/packages/<name>/<version>/, resume with Range from the .part file,
+  SHA-256 check before a file counts as downloaded (mismatch -> deleted), cached catalog for
+  offline use, clean old versions.
+- renderer/pkgTool.ts + pkg.css: list by category with state (已下载 / 有新版本 / 未下载),
+  progress, pause / continue, 全部下载, 打开位置, 安装 (explicit click, Windows opens it),
+  传到服务器 dialog.
+- api.pkgToServer: own SSH session (jump hosts, ask-password connections), mkdir -p, SFTP
+  upload, sha256sum on the server compared with the local hash, optional suggested command
+  (unticked by default, shown in full, checked by the dangerous-command guard, refused on
+  read-only connections, target dir must be an absolute path without quotes / $ / backticks).
+- tools/pkg-upload.js: command-line upload in chunks, resumes on re-run, verifies SHA-256.
+- Tests: shelldeck-it/pkg-e2e.js (10 checks: visibility, resume with Range, SHA-256, tamper,
+  offline, team, upload to SSH, guard), shot74.js (8 UI checks), shot69 version regex fix.

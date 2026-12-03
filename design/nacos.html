@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.ty-nc{background:#1d2f36;color:#5fd0e6}
+.work{display:grid;grid-template-columns:340px 1fr;min-height:0}
+.list{border-right:1px solid #232a34;background:#12151b;display:grid;grid-template-rows:auto 1fr;min-height:0}
+.lt{padding:10px;border-bottom:1px solid #232a34;display:flex;flex-direction:column;gap:8px}
+.sel{display:flex;align-items:center;gap:8px}.sel .box{flex:1;background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 10px;display:flex;justify-content:space-between}
+.inp{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 10px;color:#5b6572}
+.it{padding:8px 12px;border-bottom:1px solid #171b22;display:flex;flex-direction:column;gap:3px}
+.it .n{display:flex;align-items:center;gap:6px;color:#c9d1d9;font-size:12.5px}
+.it small{color:#6b7684;font-size:11px}
+.it.on{background:#1b2a3a}.it.on .n{color:#fff}
+.fmt{font-size:10px;padding:0 5px;border-radius:3px;background:#22303f;color:#9fb6cc;margin-left:auto}
+.mod{color:#e0a84a;font-size:11px}
+.ed{display:grid;grid-template-rows:56px 36px 1fr 52px;min-height:0}
+.eh{display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #232a34}
+.eh .k{font-size:15px;color:#fff}
+.meta{display:flex;gap:14px;font-size:12px;color:#8b95a3}
+.et{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid #232a34;align-items:stretch}
+.et span{padding:0 14px;display:flex;align-items:center;color:#8b95a3}.et .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.diff{display:grid;grid-template-columns:1fr 1fr;min-height:0;font-family:Consolas,monospace;font-size:12.5px;line-height:1.65}
+.pane{overflow:hidden;border-right:1px solid #232a34}
+.ph{padding:6px 12px;font-family:"Segoe UI","Microsoft YaHei";font-size:11.5px;color:#8b95a3;background:#12151b;border-bottom:1px solid #1d232c;display:flex;gap:8px}
+.ln{display:block;padding-right:10px;white-space:pre}
+.ln i{display:inline-block;width:36px;font-style:normal;color:#3d4752;text-align:right;padding-right:10px}
+.del{background:#3a1d1f}.add{background:#16301f}
+.k1{color:#79b8ff}.v1{color:#a5d6a7}.c1{color:#5b6572}
+.ef{display:flex;align-items:center;gap:10px;padding:0 18px;border-top:1px solid #232a34;background:#12151b}
+.chk{color:#4cc38a;font-size:12px}
+.pop{position:absolute;right:28px;bottom:84px;width:400px;background:#1a1f27;border:1px solid #2c3540;border-radius:8px;padding:14px 16px;box-shadow:0 12px 40px #000a}
+.pop b{color:#fff}
+.pr{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0}
+</style></head><body><div class="app" style="position:relative">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">文件</span><span class="d">会话</span><span class="d">视图</span><span class="d">工具</span><div class="search">搜索主机、中间件、命令、历史… <kbd>Ctrl K</kbd></div><div class="win">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇅</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side">
+<h4>nacos-prod <span>⟳</span></h4>
+<div class="grp">▾ 配置管理</div>
+<div class="h i1 sel">📄 配置列表<small>86</small></div>
+<div class="h i1">🕘 历史版本</div>
+<div class="h i1">⇄ 跨环境对比</div>
+<div class="h i1">🔍 监听查询</div>
+<div class="grp">▾ 服务管理</div>
+<div class="h i1">🧩 服务列表<small>24</small></div>
+<div class="h i1"><span class="dot warn"></span>不健康实例<small class="y">2</small></div>
+<div class="grp">▾ 命名空间</div>
+<div class="h i1 sel" style="background:#1a2a22"><span class="dot"></span>park-prod<small>当前</small></div>
+<div class="h i1"><span class="dot off"></span>park-test</div>
+<div class="h i1"><span class="dot off"></span>public</div>
+<h4>集群</h4>
+<div class="h"><span class="dot"></span>10.20.1.81:8848<small>Leader</small></div>
+<div class="h"><span class="dot"></span>10.20.1.82:8848</div>
+<div class="h"><span class="dot"></span>10.20.1.83:8848</div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab"><span class="ty ty-ssh">SSH</span>app-01<span class="x">✕</span></div><div class="tab"><span class="ty ty-kfk">KFK</span>kafka-prod<span class="x">✕</span></div><div class="tab on"><span class="ty ty-nc">NC</span>nacos-prod<span class="tag t-prod">生产</span><span class="x">✕</span></div><div class="tab d">＋</div></div>
+<div class="work">
+<div class="list">
+<div class="lt">
+<div class="sel"><span class="d">分组</span><div class="box">DEFAULT_GROUP <span class="d">▾</span></div></div>
+<div class="inp">搜索 Data ID…</div>
+</div>
+<div style="overflow:hidden">
+<div class="it"><div class="n">park-gateway.yaml<span class="fmt">YAML</span></div><small>DEFAULT_GROUP · 11-20 18:22</small></div>
+<div class="it on"><div class="n">alarm-service.yaml<span class="mod">● 未发布</span><span class="fmt">YAML</span></div><small>DEFAULT_GROUP · 11-22 21:05</small></div>
+<div class="it"><div class="n">device-sync.yaml<span class="fmt">YAML</span></div><small>DEFAULT_GROUP · 11-18 10:40</small></div>
+<div class="it"><div class="n">common-datasource.yaml<span class="fmt">YAML</span></div><small>DEFAULT_GROUP · 11-02 15:12</small></div>
+<div class="it"><div class="n">common-redis.properties<span class="fmt">PROP</span></div><small>DEFAULT_GROUP · 10-30 09:01</small></div>
+<div class="it"><div class="n">feature-switch.json<span class="fmt">JSON</span></div><small>DEFAULT_GROUP · 11-21 16:45</small></div>
+<div class="it"><div class="n">sentinel-rules.json<span class="fmt">JSON</span></div><small>DEFAULT_GROUP · 10-12 11:30</small></div>
+<div class="it"><div class="n">log-config.yaml<span class="fmt">YAML</span></div><small>DEFAULT_GROUP · 09-28 14:02</small></div>
+<div class="it d" style="text-align:center">… 共 86 个配置</div>
+</div></div>
+<div class="ed">
+<div class="eh"><span class="ty ty-nc">NC</span><span class="k mono">alarm-service.yaml</span><div class="meta"><span>park-prod / DEFAULT_GROUP</span><span>版本 #37</span><span>监听实例 4</span></div><div style="margin-left:auto;display:flex;gap:8px"><span class="btn">编辑</span><span class="btn">历史版本</span><span class="btn">与 park-test 对比</span></div></div>
+<div class="et"><span>编辑</span><span class="on">发布前对比</span><span>历史 (37)</span><span>监听者</span></div>
+<div class="diff">
+<div class="pane"><div class="ph"><span class="d">线上版本 #37</span><span>11-20 18:22 · zhangwei</span></div>
+<div class="ln"><i>1</i><span class="k1">server</span>:</div>
+<div class="ln"><i>2</i>  <span class="k1">port</span>: <span class="v1">8080</span></div>
+<div class="ln"><i>3</i><span class="k1">spring</span>:</div>
+<div class="ln"><i>4</i>  <span class="k1">kafka</span>:</div>
+<div class="ln"><i>5</i>    <span class="k1">bootstrap-servers</span>: <span class="v1">10.20.1.31:9093</span></div>
+<div class="ln"><i>6</i>    <span class="k1">consumer</span>:</div>
+<div class="ln"><i>7</i>      <span class="k1">group-id</span>: <span class="v1">alarm-service</span></div>
+<div class="ln del"><i>8</i>      <span class="k1">max-poll-records</span>: <span class="v1">500</span></div>
+<div class="ln del"><i>9</i>    <span class="k1">listener</span>:</div>
+<div class="ln del"><i>10</i>      <span class="k1">concurrency</span>: <span class="v1">1</span></div>
+<div class="ln"><i>11</i><span class="k1">alarm</span>:</div>
+<div class="ln"><i>12</i>  <span class="k1">push</span>:</div>
+<div class="ln"><i>13</i>    <span class="k1">timeout-ms</span>: <span class="v1">3000</span></div>
+<div class="ln"><i>14</i>    <span class="k1">retry</span>: <span class="v1">3</span></div>
+<div class="ln"><i>15</i>  <span class="k1">dedup-window</span>: <span class="v1">60s</span></div>
+</div>
+<div class="pane" style="border:none"><div class="ph"><span class="y">待发布</span><span>本地修改 · 21:05</span></div>
+<div class="ln"><i>1</i><span class="k1">server</span>:</div>
+<div class="ln"><i>2</i>  <span class="k1">port</span>: <span class="v1">8080</span></div>
+<div class="ln"><i>3</i><span class="k1">spring</span>:</div>
+<div class="ln"><i>4</i>  <span class="k1">kafka</span>:</div>
+<div class="ln"><i>5</i>    <span class="k1">bootstrap-servers</span>: <span class="v1">10.20.1.31:9093</span></div>
+<div class="ln"><i>6</i>    <span class="k1">consumer</span>:</div>
+<div class="ln"><i>7</i>      <span class="k1">group-id</span>: <span class="v1">alarm-service</span></div>
+<div class="ln add"><i>8</i>      <span class="k1">max-poll-records</span>: <span class="v1">200</span>  <span class="c1"># 降低单批处理量</span></div>
+<div class="ln add"><i>9</i>    <span class="k1">listener</span>:</div>
+<div class="ln add"><i>10</i>      <span class="k1">concurrency</span>: <span class="v1">6</span>  <span class="c1"># 对齐 6 个分区</span></div>
+<div class="ln"><i>11</i><span class="k1">alarm</span>:</div>
+<div class="ln"><i>12</i>  <span class="k1">push</span>:</div>
+<div class="ln"><i>13</i>    <span class="k1">timeout-ms</span>: <span class="v1">3000</span></div>
+<div class="ln"><i>14</i>    <span class="k1">retry</span>: <span class="v1">3</span></div>
+<div class="ln"><i>15</i>  <span class="k1">dedup-window</span>: <span class="v1">60s</span></div>
+</div></div>
+<div class="ef"><span class="chk">✓ YAML 格式校验通过</span><span class="d">·</span><span class="d">改动 2 处 · 3 行</span><span style="margin-left:auto" class="btn">放弃修改</span><span class="btn">保存草稿</span><span class="btn pri">发布到生产…</span></div>
+</div></div></div></div>
+<div class="status"><span class="g">● 已连接</span><span>Nacos 2.3.2 · 集群 3 节点</span><span>经 jump-01 隧道</span><span>用户名密码 · HTTPS</span><span style="margin-left:auto">命名空间 park-prod · 生产</span></div>
+<div class="pop"><b>确认发布到生产环境</b>
+<div style="margin:10px 0 6px">
+<div class="pr"><span class="d">配置</span><span class="mono">alarm-service.yaml</span></div>
+<div class="pr"><span class="d">命名空间</span><span class="r">park-prod（生产）</span></div>
+<div class="pr"><span class="d">改动</span><span>2 处 · 发布后版本 #38</span></div>
+<div class="pr"><span class="d">影响实例</span><span>4 个监听中，将实时生效</span></div>
+</div>
+<div class="d" style="font-size:12px;margin:8px 0 12px">发布前会自动备份当前版本，可在历史版本中一键回滚。</div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">取消</span><span class="btn dan">确认发布</span></div></div>
+</div></body></html>

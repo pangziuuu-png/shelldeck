@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1600px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.row2{display:grid;grid-template-columns:560px 1fr;gap:24px;margin:0 30px}
+.dlg{background:#161a21;border:1px solid #2a323d;border-radius:10px;box-shadow:0 20px 60px #000a;overflow:hidden}
+.dh{padding:12px 16px;border-bottom:1px solid #232a34;color:#fff;font-weight:600;display:flex}
+.dh span{margin-left:auto;color:#6b7684}
+.db{padding:14px 16px;font-size:12.5px}
+.df{padding:10px 16px;border-top:1px solid #232a34;display:flex;gap:8px;justify-content:flex-end;background:#12151b}
+.fr{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:start;margin-bottom:12px}
+.fr label{color:#8b95a3;padding-top:5px}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;color:#c9d1d9}
+.ck{display:flex;align-items:flex-start;gap:8px;margin:5px 0;line-height:1.5}
+.box{width:13px;height:13px;border:1px solid #3b4553;border-radius:3px;flex:none;margin-top:2px;position:relative}
+.box.on{background:#2e8b5f;border-color:#2e8b5f}.box.on:after{content:'✓';color:#fff;font-size:10px;position:absolute;left:2px;top:-2px}
+.sum{background:#0f1115;border:1px solid #232a34;border-radius:6px;padding:10px 12px;line-height:1.9}
+.warnb{background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 12px;color:#e0a84a;line-height:1.7;margin-top:10px}
+.shot{border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:560px}
+.shot .app{height:560px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 1fr}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #232a34}
+.ph b{color:#fff;font-size:14px}
+.st{font-size:11px;padding:1px 7px;border-radius:3px;font-weight:600;white-space:nowrap}
+.s-new{background:#1f2a24;color:#4cc38a}.s-upd{background:#22303f;color:#5aa9ff}.s-same{background:#1a1f27;color:#6b7684}.s-cf{background:#33281a;color:#e0a84a}
+.sel{background:#0f1115;border:1px solid #2a323d;border-radius:4px;padding:2px 8px;font-size:11.5px;color:#c9d1d9}
+.foot{display:flex;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid #232a34;background:#12151b;font-size:12px}
+.note{margin:16px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+.ctx{position:absolute;background:#1a1f27;border:1px solid #2a323d;border-radius:7px;box-shadow:0 12px 36px #000a;padding:5px 0;font-size:12.5px;width:200px}
+.ctx div{padding:6px 14px}.ctx .hl{background:#22303f;color:#fff}
+</style></head><body>
+
+<div class="cap">① A 导出：左侧项目上右键 →「导出项目…」</div>
+<div class="capd">导出成一个加密文件 <span class="mono">liteaiss.sdpack</span>，用单独的"导出口令"加密（不是 A 的主密码）。文件和口令分开发给 B，比如文件走网盘，口令走飞书。</div>
+<div class="row2">
+  <div style="position:relative;height:430px">
+    <div class="side" style="width:250px;height:300px;border:1px solid #232a34;border-radius:8px;background:#14181e">
+      <h4>项目</h4>
+      <div class="grp" style="background:#1e2530;border-radius:5px;color:#fff">▾ liteaiss</div>
+      <div class="grp i1"><span class="tag t-prod">生产</span></div>
+      <div class="h i2"><span class="ty ty-ssh">SSH</span>172.16.28.9</div>
+      <div class="grp i1"><span class="tag t-test">测试</span></div>
+      <div class="h i2"><span class="ty ty-my">MY</span>mysql-test</div>
+    </div>
+    <div class="ctx" style="left:150px;top:44px">
+      <div>✎ 重命名</div><div>＋ 新建环境</div><div class="hl">⇪ 导出项目…</div><div>⇩ 导入项目包…</div>
+      <div style="border-top:1px solid #232a34;margin-top:4px;padding-top:8px;color:#ef6b6b">🗑 删除项目</div>
+    </div>
+  </div>
+  <div class="dlg" style="width:600px">
+    <div class="dh">导出项目「liteaiss」<span>✕</span></div>
+    <div class="db">
+      <div class="fr"><label>环境</label><div>
+        <div class="ck"><span class="box on"></span>生产 · 6 个连接</div>
+        <div class="ck"><span class="box on"></span>测试 · 8 个连接</div>
+        <div class="ck"><span class="box on"></span>开发 · 5 个连接</div></div></div>
+      <div class="fr"><label>包含</label><div>
+        <div class="ck"><span class="box on"></span>连接配置（地址、端口、用户名、跳板、只读设置）</div>
+        <div class="ck"><span class="box on"></span>证书和私钥 · 9 个（这些环境里的 + 连接用到的「通用」证书）</div>
+        <div class="ck"><span class="box on"></span>密码和私钥口令</div>
+        <div class="ck"><span class="box"></span>项目相关的常用命令 · 12 条</div></div></div>
+      <div class="fr"><label>导出口令</label><div><div class="in" style="width:260px">••••••••••</div><div class="d" style="font-size:11.5px;margin-top:4px">至少 8 位。B 导入时要输入它，丢了没法找回</div></div></div>
+      <div class="sum">将导出：<b style="color:#fff">19 个连接 · 9 个证书 · 15 个密码</b><br>
+      跳板机「jump-bastion」在别的项目里，被 4 个连接用到 → <span class="g">一起打包</span></div>
+      <div class="warnb">⚠ 「通用」里的 id_rsa_zhangsan 是 A 的个人私钥，被 2 个连接用到。<br>需要的话可以取消勾选，B 导入后再换成自己的私钥。 <span style="color:#5aa9ff">查看明细</span></div>
+    </div>
+    <div class="df"><span class="btn">取消</span><span class="btn pri">导出到文件…</span></div>
+  </div>
+</div>
+
+<div class="cap" style="margin-top:28px">② B 导入：拖入 .sdpack 或右键「导入项目包…」，输入口令后先预览，不直接覆盖</div>
+<div class="capd">B 本机已经有同名项目时，按「环境名 + 连接名」逐条对比，B 自己决定每一条怎么处理；没有同名项目就直接新建。</div>
+<div style="margin:0 30px" class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.13</span></div>
+  <div class="body">
+    <div class="rail"><div class="on">▤</div><div>🏠</div><div>⌘</div><div>⇄</div><div>🔑</div></div>
+    <div class="main" style="display:flex;flex-direction:column"><div class="tabs" style="height:36px"><div class="tab">🏠 主页</div><div class="tab on">⇩ 导入 liteaiss</div></div>
+      <div class="ph"><b>导入项目包 liteaiss.sdpack</b><span class="d" style="font-size:12px">由 张三 于 2026-11-24 18:20 导出 · 19 个连接 · 9 个证书</span>
+        <span style="margin-left:auto" class="d">导入到：</span><span class="sel">合并到已有项目「liteaiss」 ▾</span></div>
+      <div style="padding:8px 18px;flex:1;overflow:hidden">
+      <table>
+        <tr><th style="width:30px"><span class="box on" style="display:inline-block"></span></th><th>环境</th><th>名称</th><th>类型</th><th>地址</th><th>对比本机</th><th>处理方式</th></tr>
+        <tr><td><span class="box on" style="display:inline-block"></span></td><td><span class="tag t-prod">生产</span></td><td>172.16.28.9</td><td><span class="ty ty-ssh">SSH</span></td><td class="d mono">root@172.16.28.9:22</td><td><span class="st s-new">新增</span></td><td class="d">新建</td></tr>
+        <tr><td><span class="box on" style="display:inline-block"></span></td><td><span class="tag t-prod">生产</span></td><td>redis-prod</td><td><span class="ty ty-rds">RDS</span></td><td class="d mono">10.20.1.5:6379</td><td><span class="st s-cf">有差异</span> <span class="d">地址 10.20.1.4 → 10.20.1.5，密码不同</span></td><td><span class="sel">用包里的覆盖 ▾</span></td></tr>
+        <tr><td><span class="box on" style="display:inline-block"></span></td><td><span class="tag t-test">测试</span></td><td>mysql-test</td><td><span class="ty ty-my">MY</span></td><td class="d mono">172.16.28.50:3306</td><td><span class="st s-cf">有差异</span> <span class="d">只是密码不同</span></td><td><span class="sel">保留我的 ▾</span></td></tr>
+        <tr><td><span class="box" style="display:inline-block"></span></td><td><span class="tag t-test">测试</span></td><td>es-test</td><td><span class="ty ty-es">ES</span></td><td class="d mono">https://172.16.28.70:9200</td><td><span class="st s-same">完全相同</span></td><td class="d">跳过</td></tr>
+        <tr><td><span class="box on" style="display:inline-block"></span></td><td><span class="tag t-dev">开发</span></td><td>kafka-dev</td><td><span class="ty ty-kfk">KFK</span></td><td class="d mono">172.16.28.131:9092</td><td><span class="st s-new">新增</span></td><td class="d">新建</td></tr>
+        <tr><td><span class="box on" style="display:inline-block"></span></td><td class="d">跳板</td><td>jump-bastion</td><td><span class="ty ty-ssh">SSH</span></td><td class="d mono">ops@61.x.x.10:22</td><td><span class="st s-upd">本机已有</span> <span class="d">地址+用户相同，直接复用</span></td><td class="d">复用本机</td></tr>
+        <tr><td><span class="box on" style="display:inline-block"></span></td><td class="d">证书</td><td>kafka/client.crt 等 9 个</td><td class="d">—</td><td class="d">放到对应环境</td><td><span class="st s-new">新增 7</span> <span class="st s-same">已有 2</span></td><td class="d">已有的复用，不重复导入</td></tr>
+      </table></div>
+      <div class="foot"><span class="d">"有差异"默认保留本机的；B 自己的私钥口令不会被覆盖</span><span style="margin-left:auto" class="btn">取消</span><span class="btn pri">导入 5 个连接 + 7 个证书</span></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="note"><b>要点</b><br>
+1. 按项目导出，可以只选部分环境；文件用单独的导出口令加密（AES-256-GCM，和本机保存密码用同一套算法），文件被截获也读不出密码。<br>
+2. 连接用到的证书、跳板机会自动一起打包；跳板机在别的项目里也会带上，B 那边地址和用户相同就直接复用。<br>
+3. 「通用」里的个人私钥会单独提醒，A 可以不导出，B 导入后换成自己的。<br>
+4. B 导入先看预览：新增 / 完全相同 / 有差异，有差异的每一条自己选「保留我的」或「用包里的覆盖」，默认保留本机，不会悄悄覆盖。<br>
+5. 不导出：历史记录、会话日志、打开的标签、个人设置。<br>
+6. 以后做团队功能时也用这个包格式，比如放到共享目录自动同步，现在不用为团队功能再改一遍。
+</div>
+</body></html>

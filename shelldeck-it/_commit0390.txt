@@ -1,0 +1,20 @@
+0.39.0: project lock and 每次连接时输入密码, for shared computers
+
+Project lock (projectlock.ts, store.ts, projectLockUi.ts):
+- Right-click a project → 设置项目锁: its own password (>= 4 chars) and an idle time (5/10/30/60
+  min). Its secrets (connection passwords, SSH keys, certs + passphrases of its environments, API
+  variables) are moved into vault.locked[projectId], encrypted with the project password
+  (AES-256-GCM + scrypt, same as the vault). The master password alone can't read them.
+- Locked: openSession / edits refused (ProjectSecretLocked); Api.data() sends only the project's
+  name and code, so the tree, project page, search, home and history show nothing of it. Clicking
+  it asks for the project password; util.call() retries the call after unlocking.
+- Locks again on 立即锁定, after the idle time without input, and whenever ShellDeck locks (also
+  on the OS lock). Locking closes its sessions and port forwards. While unlocked, the vault file on
+  disk still never holds its secrets in the clear (saveVault re-encrypts its blob).
+- 取消项目锁 needs the project password. Deleting a locked project is allowed.
+
+每次连接时输入密码 (connection editor checkbox): nothing stored; opening the connection asks
+(NeedPassword → prompt → retry); the password is memory-only while a session of that connection
+is open and forgotten when the last one closes. 测试连接 asks too.
+
+Tests: src/main/tests/projectlock.test.ts (9), shelldeck-it/shot72.js (12 UI checks).

@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:24px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.75}
+.capd b{color:#e6edf3}
+.shot{position:relative;margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;background:#0f1115;display:grid;grid-template-rows:30px 1fr}
+.ttl{display:flex;align-items:center;gap:10px;padding:0 12px;background:#161a21;border-bottom:1px solid #232a34;font-size:11.5px}
+.ttl b{color:#fff}.ttl b i{color:#4cc38a;font-style:normal}
+.tb{display:grid;grid-template-columns:200px 1fr;min-height:0}
+.tl{background:#14181e;border-right:1px solid #232a34;padding:10px 8px;font-size:12.5px}
+.srch{background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:5px 9px;color:#5b6572;font-size:12px;margin-bottom:6px}
+.tl .g{font-size:10.5px;color:#6b7684;margin:9px 6px 3px;font-weight:600}
+.tl .it{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:6px}
+.tl .it i{width:28px;text-align:center;font-style:normal;color:#8b95a3;font-family:Consolas,monospace;font-size:10.5px}
+.tl .it.on{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}.tl .it.on i{color:#4cc38a}
+.tl .it .new{margin-left:auto;font-size:9.5px;color:#4cc38a;border:1px solid #2e4a3c;border-radius:7px;padding:0 5px}
+.wk{padding:14px 18px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.wh{display:flex;align-items:baseline;gap:10px}.wh b{color:#fff;font-size:14px}
+.d{color:#6b7684}.ok{color:#4cc38a}.bad{color:#ef6b6b}.y{color:#e0a84a}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:2px}
+.seg span{padding:3px 10px;font-size:12px;color:#8b95a3;border-radius:4px}.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.btn{border:1px solid #2a323d;background:#1a1f27;border-radius:6px;padding:4px 11px;font-size:12px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.lab{font-size:11.5px;color:#8b95a3;display:flex;gap:8px;align-items:center}
+.inp{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:6px 10px;font:12.5px Consolas,"Microsoft YaHei",monospace;color:#c9d1d9;word-break:break-all}
+.area{min-height:62px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{display:grid;grid-template-columns:120px 1fr auto;gap:7px 12px;font-size:12.5px;align-items:baseline}
+.kv .k{color:#6b7684}.kv .v{font-family:Consolas,"Microsoft YaHei",monospace;color:#e6edf3;word-break:break-all}
+.cp{font-size:11px;color:#5aa9ff}
+.note{background:#13202e;border:1px solid #22405a;border-radius:7px;padding:8px 12px;font-size:12px;color:#9fb6cc;line-height:1.7}
+.warn{background:#1c1810;border:1px solid #4a3a20;border-radius:7px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.7}
+.pill{font-size:11px;border-radius:10px;padding:1px 8px}.p-ok{background:#13201a;color:#4cc38a;border:1px solid #2e4a3c}.p-y{background:#1c1810;color:#e0a84a;border:1px solid #4a3a20}
+.tbl{border:1px solid #232a34;border-radius:7px;overflow:hidden;font-size:12px}
+.tr{display:grid;gap:10px;padding:6px 12px;border-bottom:1px solid #1d232c;align-items:center}.tr:last-child{border-bottom:none}
+.th{background:#14181e;color:#6b7684;font-size:11px}
+.mono{font-family:Consolas,monospace}
+.hl{background:#3a2f12;color:#ffd479;border-radius:2px;padding:0 1px}
+.hl2{background:#12303a;color:#7fd6ff;border-radius:2px;padding:0 1px}
+.code{background:#0b0d11;border:1px solid #232a34;border-radius:7px;padding:8px 12px;font:12px/1.65 Consolas,monospace;white-space:pre;color:#c9d1d9;overflow:hidden}
+.code .t{color:#7fb7ff}.code .s{color:#7fd3a6}.code .a{color:#e0a84a}
+.rule{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:15px 20px;font-size:12.5px;line-height:1.9}
+.rule h4{color:#fff;font-size:13.5px;margin:10px 0 2px}.rule h4:first-child{margin-top:0}
+.rule code{font-family:Consolas,monospace;color:#9fb6cc;background:#0b0d11;border:1px solid #232a34;border-radius:4px;padding:0 5px}
+</style></head><body>
+<div class="cap">图 1 · Markdown：左边写，右边实时预览</div><div class="capd">写交付文档、部署说明、看别人给的 README。<b>左右两栏，滚动同步</b>；上面一排按钮插入常用格式（不会写 Markdown 也能用）。可以拖进 .md 文件打开，也能另存。</div><div class="shot" style="height:640px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.30 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML</div><div class="it on"><i>MD</i>Markdown<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试</div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换</div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">证书</div><div class="it"><i>🔒</i>证书解析</div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL</div><div class="it"><i>⏰</i>Cron 表达式</div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>Markdown</b><span class="d">编辑 · 预览 · 整理格式 · 导出</span></div>
+<div class="bar"><span class="seg"><span>只看编辑</span><span class="on">左右分栏</span><span>只看预览</span></span>
+<span class="seg"><span><b>B</b></span><span><i>I</i></span><span>H</span><span>• 列表</span><span>☑ 清单</span><span>⊞ 表格</span><span>&lt;/&gt; 代码</span><span>🔗 链接</span></span>
+<span style="margin-left:auto" class="btn">拖入 / 打开 .md</span><span class="btn">✨ 整理格式</span><span class="btn">复制为富文本</span><span class="btn pri">导出 ▾</span></div>
+<div class="grid2" style="flex:1;min-height:0">
+<div class="code" style="white-space:pre;line-height:1.7"><span class="t"># liteaiss 部署说明</span>
+
+<span class="t">## 环境</span>
+
+| 环境 | 地址 | 说明 |
+| ---- | ---- | ---- |
+| 生产 | 172.16.28.54 | 只读 |
+| 测试 | 10.255.60.221 | |
+
+<span class="t">## 步骤</span>
+
+- [x] 备份数据库
+- [ ] 上传安装包到 <span class="s">`/opt/liteaiss`</span>
+- [ ] 重启服务
+
+<span class="a">```bash</span>
+systemctl restart liteaiss
+<span class="a">```</span>
+
+> 注意：生产环境先在测试跑一遍。</div>
+<div style="background:#0f1115;border:1px solid #232a34;border-radius:7px;padding:12px 18px;font-size:13px;line-height:1.75;overflow:hidden">
+<div style="font-size:20px;font-weight:700;color:#fff;border-bottom:1px solid #232a34;padding-bottom:6px;margin-bottom:8px">liteaiss 部署说明</div>
+<div style="font-size:16px;font-weight:700;color:#fff;margin:6px 0">环境</div>
+<div class="tbl" style="font-size:12.5px"><div class="tr th" style="grid-template-columns:70px 140px 1fr"><span>环境</span><span>地址</span><span>说明</span></div><div class="tr" style="grid-template-columns:70px 140px 1fr"><span>生产</span><span class="mono">172.16.28.54</span><span>只读</span></div><div class="tr" style="grid-template-columns:70px 140px 1fr"><span>测试</span><span class="mono">10.255.60.221</span><span></span></div></div>
+<div style="font-size:16px;font-weight:700;color:#fff;margin:10px 0 4px">步骤</div>
+<div>☑ 备份数据库</div><div>☐ 上传安装包到 <span class="mono" style="background:#1a1f27;padding:0 5px;border-radius:4px">/opt/liteaiss</span></div><div>☐ 重启服务</div>
+<div class="code" style="margin:8px 0">systemctl restart liteaiss</div>
+<div style="border-left:3px solid #2a323d;padding-left:10px;color:#8b95a3">注意：生产环境先在测试跑一遍。</div>
+</div></div>
+<div class="bar"><span class="d">1,284 字 · 42 行 · 已自动保存草稿</span></div>
+</div></div></div>
+
+<div class="cap">图 2 · 整理格式 + Excel 表格粘进来自动变 Markdown 表格</div><div class="capd"><b>「✨ 整理格式」一键把乱的文档理顺</b>：表格列对齐、列表符号统一、标题前后空行、去掉多余空行和行尾空格。点之前先给你看改了哪些地方，确认再应用。从 Excel / WPS / 网页复制一块表格粘进编辑区，<b>自动转成 Markdown 表格</b>。</div><div class="shot" style="height:400px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.30 · 🧰 工具箱 · Markdown</span></div><div class="wk">
+<div class="bar"><b style="color:#fff">整理格式</b><span class="d">会做这些改动（共 7 处）：</span><span style="margin-left:auto" class="btn">取消</span><span class="btn pri">应用</span></div>
+<div class="grid2">
+<div><div class="lab">整理前</div><div class="code" style="line-height:1.7">|环境|地址|说明|
+|-|-|-|
+|生产|172.16.28.54|只读|
+|测试|10.255.60.221||
+* 备份数据库
++ 上传安装包
+<span class="d">(空行)</span>
+<span class="d">(空行)</span>
+##步骤</div></div>
+<div><div class="lab">整理后</div><div class="code" style="line-height:1.7">| 环境 | 地址          | 说明 |
+| ---- | ------------- | ---- |
+| 生产 | 172.16.28.54  | 只读 |
+| 测试 | 10.255.60.221 |      |
+
+- 备份数据库
+- 上传安装包
+
+## 步骤</div></div></div>
+<div class="note">✓ 表格列已对齐（中文按 2 个宽度算，等宽字体下是齐的）　✓ 列表符号统一成 -　✓ 多余空行合并　✓「##步骤」补上空格，不然不会变成标题</div>
+<div class="warn" style="margin-top:2px">📋 刚才粘贴的是 Excel 表格（3 行 × 4 列），已经转成 Markdown 表格。 <span class="cp">撤销，按原样粘贴</span></div>
+</div></div>
+
+<div class="cap">图 3 · 导出和复制</div><div class="capd"><b>复制为富文本</b>：直接粘进飞书文档、Word、邮件，标题、表格、代码块格式都保留。导出 .md、.html（单文件，样式内置，发给别人双击就能看）、PDF。</div><div class="shot" style="height:250px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.30 · 🧰 工具箱 · Markdown</span></div><div class="wk">
+<div class="bar"><span style="margin-left:auto"></span><span class="btn">复制为富文本</span><span class="btn pri">导出 ▾</span></div>
+<div style="align-self:flex-end;width:300px;background:#161a21;border:1px solid #2a323d;border-radius:8px;padding:6px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.5)">
+<div style="padding:6px 10px;border-radius:5px;background:#1e2530;color:#fff">导出 .md 文件</div>
+<div style="padding:6px 10px">导出 .html（单文件，双击能看）</div>
+<div style="padding:6px 10px">导出 PDF</div>
+<div style="padding:6px 10px;border-top:1px solid #232a34;margin-top:4px" class="d">复制 Markdown 原文</div>
+<div style="padding:6px 10px" class="d">复制 HTML 源码</div>
+</div>
+</div></div>
+
+<div class="rule"><h4>支持的写法</h4>常用 Markdown 全部支持（GitHub 风格）：标题、粗体斜体、列表、任务清单 [ ]、表格、代码块（带语法高亮：bash / json / yaml / sql / java 等）、引用、链接、图片、分割线。
+<h4>安全</h4>别人给的 .md 也放心打开：显示前会过滤掉文档里的脚本、iframe 和网页事件；外链图片默认不加载（不联网），点一下才加载；链接点了在系统浏览器打开，不在软件里跳转。
+<h4>草稿</h4>正在写的内容自动保存在本机，关掉标签页、重启软件都还在；点「新建」清空。只存在本机，不上传。
+<h4>实现</h4>用开源库 marked（MIT，体积很小）解析，DOMPurify 过滤；导出 PDF 用软件自带的打印功能，不需要装 Office。放在工具箱「格式」分组。</div>
+
+</body></html>

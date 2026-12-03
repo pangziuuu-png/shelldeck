@@ -1,0 +1,11 @@
+shelldeck-server 0.4.2: security fixes from the 2026-12-01 review
+
+- Client IP can no longer be faked: nginx overwrites X-Forwarded-For with $remote_addr instead
+  of appending, and the server trusts only the nearest proxy hop (TRUST_PROXY=1 by default;
+  `true` used to trust the whole header). Login rate limiting and audit IPs used to be bypassable
+  with a self-written X-Forwarded-For. Test proves the bypass fails (and fails under the old setting).
+- Download Range: overlapping / adjacent ranges are merged, so one request can never stream more
+  than the file size (200 x "0-" used to send the installer 200 times). Disjoint ranges from
+  electron-updater's differential download are unchanged.
+- Startup refuses a placeholder database password (change-me etc. from .env.example);
+  ALLOW_PLACEHOLDER_DB_PASSWORD=1 for local dev only.

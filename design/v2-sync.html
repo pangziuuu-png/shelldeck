@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.work{display:grid;grid-template-columns:1fr 300px;min-height:0}
+.grid4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:6px;background:#090b0e;min-height:0}
+.tp{background:#0b0d11;border:1px solid #232a34;border-radius:6px;display:grid;grid-template-rows:26px 1fr;min-height:0;overflow:hidden}
+.tp.sync{border-color:#e0a84a;box-shadow:0 0 0 1px #e0a84a55}
+.tp.off{opacity:.55}
+.th{display:flex;align-items:center;gap:8px;padding:0 10px;background:#12151b;border-bottom:1px solid #1d232c;font-size:12px}
+.th .bd{margin-left:auto;font-size:10.5px;padding:1px 7px;border-radius:9px}
+.bd.on{background:#33281a;color:#e0a84a}.bd.no{background:#1a1f27;color:#6b7684}
+.tb{padding:8px 10px;font-family:Consolas,monospace;font-size:12.5px;line-height:1.55;overflow:hidden}
+.cur{display:inline-block;width:7px;height:14px;background:#e0a84a;vertical-align:middle}
+.bar{grid-column:1 / span 2;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#2a2010;border-top:1px solid #6b4f1f;color:#f0c674}
+.bar input{flex:1;background:#0f1115;border:1px solid #6b4f1f;border-radius:5px;padding:6px 10px;color:#fff;font-family:Consolas,monospace}
+.side2{border-left:1px solid #232a34;background:#12151b;padding:14px;overflow:hidden}
+.side2 h5{color:#fff;font-size:13px;margin-bottom:4px}
+.side2 p{color:#6b7684;font-size:11.5px;line-height:1.6;margin-bottom:12px}
+.ck{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;margin-bottom:2px}
+.ck i{width:15px;height:15px;border-radius:3px;border:1px solid #3b4553;display:inline-block}
+.ck i.y{background:#e0a84a;border-color:#e0a84a}
+.ck small{margin-left:auto;color:#6b7684;font-size:11px}
+.menu{position:absolute;left:520px;top:62px;width:230px;background:#1a1f27;border:1px solid #2c3540;border-radius:7px;box-shadow:0 12px 36px #000b;padding:5px 0;font-size:12.5px;z-index:9}
+.menu div{padding:7px 14px;display:flex;align-items:center;gap:10px}
+.menu div.hl{background:#22303f;color:#fff}
+.menu kbd{margin-left:auto;color:#6b7684;font-size:11px;font-family:Consolas,monospace}
+.menu hr{border:none;border-top:1px solid #2a323d;margin:4px 0}
+.note{position:absolute;background:#e0a84a;color:#1a1200;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:4px;z-index:10}
+</style></head><body><div class="app" style="position:relative">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">v0.2</span><div class="win">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇄</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side">
+<h4>项目 <span>＋</span></h4>
+<div class="grp">▾ 某市智慧园区</div>
+<div class="grp i1">▾ <span class="tag t-prod">生产</span></div>
+<div class="h i2 sel"><span class="ty ty-ssh">SSH</span>app-01</div>
+<div class="h i2"><span class="ty ty-ssh">SSH</span>app-02</div>
+<div class="h i2"><span class="ty ty-ssh">SSH</span>app-03</div>
+<div class="h i2"><span class="ty ty-ssh">SSH</span>app-04</div>
+<div class="h i2"><span class="ty ty-rds">RDS</span>redis-cluster</div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab"><span class="dot"></span><span class="ty ty-ssh">SSH</span>app-01<span class="x">✕</span></div><div class="tab on"><span class="dot"></span><span class="ty ty-ssh">SSH</span>分屏 ×4<span class="tag" style="background:#33281a;color:#e0a84a">同步中</span><span class="x">✕</span></div><div class="tab"><span class="dot"></span><span class="ty ty-rds">RDS</span>redis-cluster<span class="x">✕</span></div></div>
+<div class="work">
+<div style="display:grid;grid-template-rows:1fr auto;min-height:0">
+<div class="grid4">
+<div class="tp sync"><div class="th"><span class="dot"></span>app-01 · 10.20.2.11<span class="bd on">● 同步</span></div><div class="tb"><span class="g">deploy@app-01</span>:<span class="b">~</span>$ systemctl restart park-<span class="cur"></span></div></div>
+<div class="tp sync"><div class="th"><span class="dot"></span>app-02 · 10.20.2.12<span class="bd on">● 同步</span></div><div class="tb"><span class="g">deploy@app-02</span>:<span class="b">~</span>$ systemctl restart park-<span class="cur"></span></div></div>
+<div class="tp sync"><div class="th"><span class="dot"></span>app-03 · 10.20.2.13<span class="bd on">● 同步</span></div><div class="tb"><span class="g">deploy@app-03</span>:<span class="b">~</span>$ systemctl restart park-<span class="cur"></span></div></div>
+<div class="tp off"><div class="th"><span class="dot"></span>app-04 · 10.20.2.14<span class="bd no">未同步</span></div><div class="tb"><span class="g">deploy@app-04</span>:<span class="b">~</span>$ tail -f logs/app.log<br><span class="d">[09:42:11] INFO GET /api/orders 200</span><br><span class="d">[09:42:12] INFO GET /api/user/me 200</span></div></div>
+</div>
+<div class="bar"><b>⚡ 多会话同步</b><span>输入将同时发送到 3 个会话</span><input value="systemctl restart park-gateway"><span class="btn" style="background:#3a2c12;border-color:#6b4f1f;color:#f0c674">退出同步 Esc</span></div>
+</div>
+<div class="side2">
+<h5>同步到这些会话</h5>
+<p>勾选的会话会收到同样的键盘输入。危险命令仍会拦截，只需确认一次，对所有会话生效。</p>
+<div class="ck"><i class="y"></i>app-01<small>生产</small></div>
+<div class="ck"><i class="y"></i>app-02<small>生产</small></div>
+<div class="ck"><i class="y"></i>app-03<small>生产</small></div>
+<div class="ck"><i></i>app-04<small>生产</small></div>
+<div style="display:flex;gap:8px;margin-top:10px"><span class="btn">全选</span><span class="btn">全不选</span></div>
+<h5 style="margin-top:22px">布局</h5>
+<div class="rad" style="display:flex;gap:6px;margin-top:8px"><span class="btn">单屏</span><span class="btn">左右</span><span class="btn" style="border-color:#2e8b5f;color:#4cc38a;background:#1a2a22">四宫格</span></div>
+</div>
+</div></div></div>
+<div class="status"><span class="y">⚡ 同步模式 · 3 个会话</span><span>生产环境</span><span style="margin-left:auto">Ctrl+Shift+S 开关同步</span></div>
+<div class="menu">
+<div class="hl">⧉ 复制会话<kbd>Ctrl+Shift+D</kbd></div>
+<div>⊞ 在分屏中打开</div>
+<div>⚡ 加入同步</div>
+<hr>
+<div>✎ 重命名标签</div>
+<div>⟳ 重新连接</div>
+<div>⇆ 显示 / 隐藏文件面板</div>
+<hr>
+<div>✕ 关闭<kbd>Ctrl+W</kbd></div>
+<div>关闭其他标签</div>
+<div>关闭右侧标签</div>
+</div>
+<div class="note" style="left:760px;top:66px">标签右键菜单</div>
+<div class="note" style="left:340px;top:868px">同步输入条</div>
+</div></body></html>

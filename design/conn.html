@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.mask{position:absolute;inset:0;background:#05070acc;display:flex;align-items:center;justify-content:center}
+.dlg{width:1040px;height:760px;background:#161a21;border:1px solid #2a323d;border-radius:10px;box-shadow:0 20px 60px #000a;display:grid;grid-template-rows:52px 1fr 60px;overflow:hidden}
+.dh{display:flex;align-items:center;padding:0 20px;border-bottom:1px solid #232a34;gap:12px}
+.dh b{font-size:15px;color:#fff}
+.db{display:grid;grid-template-columns:190px 1fr;min-height:0}
+.types{border-right:1px solid #232a34;padding:12px 10px;background:#13171d}
+.types div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;margin-bottom:2px;color:#8b95a3}
+.types .on{background:#1f2a24;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.form{padding:18px 26px;overflow:hidden}
+.st{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid #232a34}
+.st span{padding:8px 14px;color:#8b95a3}.st .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.row{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:12px;margin-bottom:11px}
+.row label{color:#8b95a3;text-align:right}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;color:#c9d1d9;display:flex;align-items:center;gap:8px}
+.in.ph{color:#5b6572}
+.two{display:grid;grid-template-columns:1fr 120px;gap:10px}
+.rad{display:flex;gap:6px}.rad span{border:1px solid #2a323d;border-radius:5px;padding:5px 12px;color:#8b95a3}
+.rad .on{border-color:#2e8b5f;background:#1a2a22;color:#4cc38a}
+.sec{margin:16px 0 10px;color:#fff;font-weight:600;display:flex;align-items:center;gap:8px}
+.sec small{color:#6b7684;font-weight:400}
+.cert{display:grid;grid-template-columns:1fr auto;align-items:center;background:#0f1115;border:1px solid #2a323d;border-radius:6px;padding:8px 10px;gap:10px}
+.cert .nm{display:flex;flex-direction:column;gap:2px}.cert .nm small{color:#6b7684;font-size:11px}
+.ok{color:#4cc38a;font-size:11px}.warnc{color:#e0a84a;font-size:11px}
+.chain{display:flex;align-items:center;gap:8px;background:#10161c;border:1px solid #22303f;border-radius:6px;padding:10px 12px}
+.node{background:#1a1f27;border:1px solid #2a323d;border-radius:5px;padding:4px 10px;font-size:12px}
+.arrow{color:#4b5563}
+.res{background:#13201a;border:1px solid #2e4a3c;border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.7}
+.df{display:flex;align-items:center;padding:0 20px;gap:10px;border-top:1px solid #232a34}
+.chk{display:inline-flex;align-items:center;gap:6px;color:#8b95a3}.chk i{width:14px;height:14px;border-radius:3px;background:#2e8b5f;display:inline-block}
+</style></head><body><div class="app" style="position:relative">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">文件</span><span class="d">会话</span><span class="d">视图</span><span class="d">工具</span><div class="search">搜索主机、命令、文件… <kbd>Ctrl K</kbd></div><div class="win">─ ☐ ✕</div></div>
+<div class="body"><div class="rail"><div class="on">▤</div></div><div class="side"></div><div class="main"></div></div>
+<div class="status"></div>
+<div class="mask"><div class="dlg">
+<div class="dh"><b>新建连接</b><span class="d">项目：</span><span class="in" style="padding:3px 10px">某市智慧园区 ▾</span><span class="d">环境：</span><span class="tag t-prod">生产</span><span class="d" style="margin-left:auto">✕</span></div>
+<div class="db">
+<div class="types">
+<div><span class="ty ty-ssh">SSH</span>SSH / SFTP</div>
+<div><span class="ty ty-rds">RDS</span>Redis</div>
+<div class="on"><span class="ty ty-kfk">KFK</span>Kafka</div>
+<div><span class="ty ty-es">ES</span>Elasticsearch</div>
+<div><span class="ty ty-my">MY</span>MySQL</div>
+<div><span class="ty ty-pg">PG</span>PostgreSQL</div>
+<div><span class="ty ty-zk">ZK</span>ZooKeeper</div>
+<div style="margin-top:18px;border-top:1px solid #232a34;padding-top:14px" class="d">＋ 扩展类型（预留）</div>
+</div>
+<div class="form">
+<div class="st"><span class="on">常规</span><span>认证与证书</span><span>SSH 隧道</span><span>高级</span></div>
+<div class="row"><label>连接名称</label><div class="in">kafka-prod</div></div>
+<div class="row"><label>Broker 地址</label><div class="in mono">10.20.1.31:9093, 10.20.1.32:9093, 10.20.1.33:9093</div></div>
+<div class="row"><label>安全协议</label><div class="rad"><span>PLAINTEXT</span><span>SSL</span><span>SASL_PLAINTEXT</span><span class="on">SASL_SSL</span></div></div>
+<div class="row"><label>SASL 机制</label><div class="rad"><span>PLAIN</span><span class="on">SCRAM-SHA-512</span><span>SCRAM-SHA-256</span><span>GSSAPI (Kerberos)</span></div></div>
+<div class="row"><label>用户名 / 密码</label><div class="two" style="grid-template-columns:1fr 1fr"><div class="in">admin</div><div class="in">••••••••••  <span class="d" style="margin-left:auto">👁</span></div></div></div>
+<div class="sec">TLS 证书 <small>来自证书中心，可多个连接共用</small></div>
+<div class="row"><label>CA 证书</label><div class="cert"><div class="nm">yq-prod-ca.pem<small>CN=YQ Root CA · 有效期至 2029-06-30</small></div><span class="ok">● 有效</span></div></div>
+<div class="row"><label>客户端证书</label><div class="cert"><div class="nm">kafka-client.p12 (PKCS12)<small>CN=kafka-admin · 有效期至 2026-12-20</small></div><span class="warnc">● 27 天后过期</span></div></div>
+<div class="row"><label>主机名校验</label><div class="rad"><span class="on">校验</span><span>不校验（仅自签名测试环境）</span></div></div>
+<div class="sec">网络路径 <small>经 SSH 隧道自动转发，无需手动端口映射</small></div>
+<div class="chain"><span class="node">本机</span><span class="arrow">──▶</span><span class="node">🔑 jump-01 · 222.18.4.9:22</span><span class="arrow">──▶</span><span class="node">🔑 bastion-in · 10.20.0.2</span><span class="arrow">──▶</span><span class="node">Kafka 集群 ×3</span><span class="b" style="margin-left:auto;font-size:12px">编辑跳板</span></div>
+<div class="res" style="margin-top:14px"><span class="g">✓ 测试通过</span> · 用时 1.42s<br><span class="g">✓</span> SSH 跳板 2 级连通　<span class="g">✓</span> TLS 握手成功（TLSv1.3）　<span class="g">✓</span> SASL 认证成功　<span class="g">✓</span> 发现 3 个 Broker，Kafka 3.6.1</div>
+</div></div>
+<div class="df"><span class="chk"><i></i>生产环境只读保护</span><span class="chk" style="margin-left:14px"><i></i>危险操作二次确认</span><span style="margin-left:auto" class="btn">测试连接</span><span class="btn">取消</span><span class="btn pri">保存并连接</span></div>
+</div></div>
+</div></body></html>

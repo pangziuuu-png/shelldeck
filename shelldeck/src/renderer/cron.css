@@ -1,0 +1,19 @@
+/* Cron 表达式 tool (design/v30-cron.html). */
+.tl-tool-sub{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tl-cron-in{font-size:14px;padding:8px 12px}
+.tl-cron-out{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tl-cron-out:empty{display:none}
+.tl-cron-sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-bg);border:1px solid var(--accent-line);border-radius:7px;padding:10px 14px;min-width:0}
+.tl-cron-sum>b{color:var(--accent);font-size:15px}
+.tl-cron-sum.bad{background:var(--red-bg);border-color:var(--red-line)}
+.tl-cron-sum.bad>b{color:var(--red)}
+.tl-cron-sum .grow{flex:1}
+.tl-cron-cmd{color:var(--text-hi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}
+.tl-warn.bad{background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
+.tl-cron-two{grid-template-columns:1.1fr 1fr;flex:0 0 auto!important}
+.tl-cron-conv{display:flex;flex-direction:column;gap:6px}
+.tl-cron-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:12.5px}
+.tl-cron-row .k{color:var(--text-3)}
+.tl-cron-row .v{color:var(--text-hi);font-size:13px}
+.tl-cron-big{font-size:14px}
+.tl-tool-sub>div>.tl-kv+.tl-bar,.tl-tool-sub .tl-kv{margin-bottom:8px}

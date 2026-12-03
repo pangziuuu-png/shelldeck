@@ -1,0 +1,1 @@
+const { contextBridge, ipcRenderer } = require('electron'); contextBridge.exposeInMainWorld('sd', { call: (m, ...a) => ipcRenderer.invoke('api:' + m, ...a) });

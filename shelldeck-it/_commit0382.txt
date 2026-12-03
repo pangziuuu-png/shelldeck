@@ -1,0 +1,6 @@
+0.38.2: command library adds Docker / Docker Compose, K8s and K3s commands
+
+New categories docker (incl. compose), k8s, k3s: 32 + 29 + 18 built-ins. Read-only first; titles
+of anything that deletes or prunes say so. Existing data files receive them on next start
+(mergeBuiltinCommands). The SSH tab's 命令库 picker includes the new categories.
+Tests: src/main/tests/commands.test.ts (ids, categories, risky titles, variables, merge).

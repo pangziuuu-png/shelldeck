@@ -1,0 +1,6 @@
+0.37.3: terminal copy-on-select only after a mouse selection
+
+xterm's onSelectionChange also fires when search up/down selects a match and when streaming
+output moves an existing selection, so 已复制 popped up (and the clipboard was overwritten)
+without the user touching the mouse. Copy now happens on mouseup in the terminal only.
+Regression: shelldeck-it/shot68.js (fails on 0.37.2, passes now).

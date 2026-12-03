@@ -1,0 +1,39 @@
+/* Markdown tool (design/v31-markdown.html). */
+.md-tool{height:100%;min-height:0}
+.md-panes{flex:1;min-height:320px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.md-panes.edit{grid-template-columns:1fr}.md-panes.edit>.md-pv{display:none}
+.md-panes.preview{grid-template-columns:1fr}.md-panes.preview>.md-ed{display:none}
+.md-tool .md-ed{resize:none;height:auto;min-height:0;max-height:none;font-size:13px;line-height:1.7;tab-size:2}
+.md-pv{background:var(--bg-term);border:1px solid var(--line-3);border-radius:7px;overflow:auto;min-height:0}
+.md-pv.over{border-color:var(--accent)}
+.md-fmt span{font-size:12px}
+.md-tidy{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line-3);border-radius:7px;padding:10px 12px;background:var(--bg-1)}
+.md-tidy .tl-two{flex:0 0 auto}
+.md-cmp{max-height:240px;white-space:pre}
+
+/* preview typography, following the app theme */
+.md{padding:14px 22px;color:var(--text);font:13.5px/1.75 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;word-wrap:break-word}
+.md>*:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{color:var(--text-hi);line-height:1.35;margin:1.3em 0 .55em;font-weight:650}
+.md h1{font-size:1.75em;border-bottom:1px solid var(--line-3);padding-bottom:.3em}
+.md h2{font-size:1.35em;border-bottom:1px solid var(--line-2);padding-bottom:.25em}
+.md h3{font-size:1.15em}.md h4{font-size:1em}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre{margin:0 0 .9em}
+.md ul,.md ol{padding-left:1.7em}.md li+li{margin-top:.15em}
+.md code{font:.88em Consolas,"Cascadia Mono","Microsoft YaHei",monospace;background:var(--bg-2,var(--bg-1));border:1px solid var(--line-2);border-radius:4px;padding:.1em .4em}
+.md pre{background:var(--bg-1);border:1px solid var(--line-3);border-radius:6px;padding:10px 14px;overflow:auto}
+.md pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.6;color:var(--text-hi)}
+.md blockquote{border-left:3px solid var(--line-4);color:var(--text-2);padding:0 1em}
+.md table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line-3);padding:5px 12px}
+.md th{background:var(--bg-1);color:var(--text-2);font-weight:600;font-size:.92em}
+.md td{font-family:inherit}
+.md hr{border:0;border-top:1px solid var(--line-3);margin:1.5em 0}
+.md a{color:var(--blue);text-decoration:none;cursor:pointer}.md a:hover{text-decoration:underline}
+.md img{max-width:100%}
+.md .md-ck{display:inline-block;width:1.25em;color:var(--text-3)}.md .md-ck.on{color:var(--accent)}
+.md li:has(>.md-ck),.md li:has(>p>.md-ck){list-style:none;margin-left:-1.3em}
+.md .md-img{display:inline-block;color:var(--text-3);border:1px dashed var(--line-4);border-radius:5px;padding:2px 8px;font-size:12px;cursor:pointer}
+.md table{display:table;width:auto;max-width:100%;border-collapse:collapse;border:1px solid var(--tbl-line);table-layout:auto}
+.md table th,.md table td{border:1px solid var(--tbl-line);padding:6px 12px;white-space:normal;word-break:break-word;vertical-align:top;overflow:visible;text-overflow:clip}
+.md table th{color:var(--text-2);font-size:12px;font-weight:600;background:var(--bg-1)}

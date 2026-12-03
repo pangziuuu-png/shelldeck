@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShellDeck · 运维交付工具</title>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="m3 12.5 9 4.5 9-4.5"/><path d="m3 17 9 4.5L21 17"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18Z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="4"/><path d="m11 13 8-8"/><path d="m16 5 3 3"/><path d="m19 8 2-2-3-3-2 2"/></symbol>
+    <symbol id="i-cmd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3"/><path d="m18 8-3 3"/><path d="M20 16H6l3-3"/><path d="m6 16 3 3"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4l-4 4"/><path d="m8 4 4 4"/><path d="M16 4v16l4-4"/><path d="m16 20-4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></symbol>
+    <symbol id="i-case" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 9 8-9 8"/></symbol>
+    <symbol id="i-caret" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17 4 7h16Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3.5 20.5 12 5 20.5V14l9-2-9-2V3.5Z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h10.5L20.5 8.5V20a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5Z"/><path d="M8.5 3.5v6h7v-6"/><rect x="8.5" y="14" width="7" height="6.5"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4 4.5-4"/><path d="M4 18.5h16"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5c-2 0-2.5 1.2-2.5 3S6 10 4.5 10.5c1.5.5 2 2 2 4s.5 3 2.5 3"/><path d="M15 3.5c2 0 2.5 1.2 2.5 3s.5 3.5 2 4c-1.5.5-2 2-2 4s-.5 3-2.5 3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="3.5" width="12" height="12" rx="2"/><path d="M15.5 18.5v1a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.6v.4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h5l2 2.5h10v10a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-12a.5.5 0 0 1 .5-.5Z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h5L9.5 22 19 10h-5.5L13.5 2Z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5"/><path d="M6.5 8h11v3a5.5 5.5 0 0 1-11 0V8Z"/><path d="M12 16.5V21"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5 6 5h12l2.5 8.5v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5Z"/><path d="M3.5 13.5h4l1.5 2.5h6l1.5-2.5h4"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 1 0-5.7-5.7l-1.4 1.4"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 1 0 5.7 5.7l1.4-1.4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.5v6c0 4.4 3 7.9 7 9.5 4-1.6 7-5.1 7-9.5v-6L12 3Z"/></symbol>
+  </defs>
+</svg>
+<div class="app">
+
+  <!-- 顶部品牌条 -->
+  <header class="brandbar">
+    <span class="brandbar__dot" aria-hidden="true"></span>
+    <span class="brandbar__mark">ShellDeck</span>
+    <span class="brandbar__meta">v0.27</span>
+    <span class="brandbar__sep" aria-hidden="true">·</span>
+    <span class="brandbar__meta">运维交付工具</span>
+    <div class="brandbar__tools">
+      <button type="button" class="iconbtn tree-toggle" id="treeToggle" data-tip="项目树" aria-pressed="true" aria-label="显示或隐藏项目树">
+        <svg class="od-icon" aria-hidden="true"><use href="#i-panel"/></svg>
+      </button>
+      <button type="button" class="iconbtn iconbtn--label" id="themeToggle" aria-label="切换深色模式">
+        <svg class="od-icon" aria-hidden="true" id="themeIcon"><use href="#i-moon"/></svg>
+        <span id="themeLabel">深色</span>
+      </button>
+      <button type="button" class="iconbtn" data-toast="设置面板待接入" aria-label="设置">
+        <svg class="od-icon" aria-hidden="true"><use href="#i-gear"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 左侧图标导航 -->
+  <nav class="rail" aria-label="主功能导航">
+    <button type="button" class="rail__btn tip" data-tip="首页" data-nav="home">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span class="sr-only">首页</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="项目" data-nav="projects" aria-current="page">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="sr-only">项目</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="接口" data-nav="api">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-globe"/></svg><span class="sr-only">接口</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="凭据" data-nav="creds">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-key"/></svg><span class="sr-only">凭据</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="命令库" data-nav="cmds">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-cmd"/></svg><span class="sr-only">命令库</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="端口转发" data-nav="forward">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-transfer"/></svg><span class="sr-only">端口转发</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="文件传输" data-nav="sftp">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-updown"/></svg><span class="sr-only">文件传输</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="任务计划" data-nav="jobs">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="sr-only">任务计划</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="交付包" data-nav="packages">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-case"/></svg><span class="sr-only">交付包</span>
+    </button>
+    <span class="rail__spacer" aria-hidden="true"></span>
+    <button type="button" class="rail__btn tip" data-tip="标记项" data-nav="flags">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-flag"/></svg><span class="sr-only">标记项</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="设置" data-nav="settings">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-gear"/></svg><span class="sr-only">设置</span>
+    </button>
+    <button type="button" class="rail__btn tip" data-tip="已解锁 · 保险库" data-locked="true" data-nav="vault">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg><span class="sr-only">保险库已解锁</span>
+    </button>
+  </nav>
+
+  <!-- 项目树 -->
+  <aside class="tree" id="treePanel" aria-label="项目">
+    <div class="panelhead">
+      <h2 class="panelhead__title">项目</h2>
+      <div class="panelhead__actions">
+        <button type="button" class="btn btn--sm btn--ghost" data-toast="导入面板待接入">
+          <svg class="od-icon" aria-hidden="true"><use href="#i-import"/></svg>导入
+        </button>
+        <button type="button" class="btn btn--sm btn--ghost" data-toast="新建项目待接入">
+          <svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg>新建
+        </button>
+      </div>
+    </div>
+    <div class="search">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="sr-only" for="treeSearch">搜索项目、编号、名称或 IP</label>
+      <input id="treeSearch" type="search" placeholder="搜索项目 / 编号 / 名称 / IP" autocomplete="off">
+      <button type="button" class="search__clear" id="treeSearchClear" hidden aria-label="清空搜索">
+        <svg class="od-icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="treebody" id="treeBody"></div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="main">
+    <div class="tabs" id="tabStrip" role="tablist" aria-label="打开的会话"></div>
+    <div id="viewHost" style="display:grid; grid-template-rows:minmax(0,1fr); min-height:0; min-width:0;"></div>
+  </main>
+
+  <!-- 底部状态栏 -->
+  <footer class="statusbar">
+    <span class="statusbar__group" data-tone="ok">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>已解锁
+    </span>
+    <span class="statusbar__group">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-plug"/></svg>
+      <span class="statusbar__value" id="statConns">7</span> 个连接
+    </span>
+    <span class="statusbar__group">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-inbox"/></svg>
+      <span class="statusbar__value" id="statTabs">3</span> 个打开的会话
+    </span>
+    <span class="statusbar__group" data-opt="2">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-server"/></svg>
+      当前 <span class="statusbar__value" id="statCurrent">liteaiss 接口</span>
+    </span>
+    <div class="statusbar__right">
+      <span class="statusbar__group" data-opt="1">
+        <svg class="od-icon" aria-hidden="true"><use href="#i-shield"/></svg>密码与证书已加密保存
+      </span>
+      <span class="statusbar__group"><kbd>Ctrl</kbd>+<kbd>W</kbd> 关闭标签</span>
+    </div>
+  </footer>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+
+
+
+</body>
+</html>

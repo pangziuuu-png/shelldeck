@@ -1,0 +1,51 @@
+/* 工具箱 → 软件下载 (pkgTool.ts, design/v40-pkgs.html 图 1-3) */
+.pkg-tool .tl-head .grow{flex:1}
+.pkg-src{font-size:12px}
+.pkg-bar0{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.pkg-bar0 .grow{flex:1}
+.pkg-bar0 .seg{display:inline-flex;background:var(--bg-in,var(--bg-1));border:1px solid var(--line);border-radius:7px;padding:2px}
+.pkg-bar0 .seg span{padding:4px 12px;font-size:12px;color:var(--text-2);border-radius:5px;cursor:pointer;user-select:none}
+.pkg-bar0 .seg span.on{background:var(--bg-4,var(--hover));color:var(--text-hi);font-weight:600}
+.pkg-bar0 .seg small{color:var(--text-3);margin-left:4px}
+.pkg-tool .pkg-bar0 .pkg-q{width:220px;flex:0 0 220px}
+.pkg-sec{font-size:11px;color:var(--text-2);font-weight:700;margin:14px 0 6px;letter-spacing:.5px}
+.pkg{display:grid;grid-template-columns:34px minmax(0,1.4fr) 92px 72px minmax(0,1.5fr) minmax(150px,1fr) auto;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);margin-bottom:6px}
+.pkg-ic{width:32px;height:32px;border-radius:7px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font:700 11px Consolas,monospace;color:var(--text)}
+.pkg-nm{min-width:0}.pkg-nm b{color:var(--text-hi);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg-nm>div{margin-top:3px;display:flex;gap:4px;flex-wrap:wrap}
+.pkg-tag{font-size:10.5px;padding:1px 6px;border-radius:4px;font-weight:600}
+.pkg-tag.t-win{background:var(--tag-blue-bg);color:var(--tag-blue)}
+.pkg-tag.t-x86_64{background:var(--tag-green-bg);color:var(--tag-green)}
+.pkg-tag.t-aarch64{background:var(--yellow-soft);color:var(--yellow)}
+.pkg-tag.t-link{background:var(--tag-purple-bg);color:var(--tag-purple)}
+.pkg-v{font-size:12px;color:var(--text)}
+.pkg-sz{font-size:12px;color:var(--text-2);text-align:right}
+.pkg-ds{font-size:11.5px;color:var(--text-2);line-height:1.5;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg-s{min-width:0}
+.pkg-st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap}
+.pkg-st i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.pkg-st small{color:var(--text-3);margin-left:6px;font-size:10.5px}
+.pkg-st.ok{color:var(--accent-text)}.pkg-st.ok i{background:var(--accent)}
+.pkg-st.up{color:var(--yellow)}.pkg-st.up i{background:var(--yellow)}
+.pkg-st.no{color:var(--text-3)}.pkg-st.no i{border:1.5px solid var(--line-4)}
+.pkg-st.bad{color:var(--red);white-space:normal}
+.pkg-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.pkg-prog{min-width:0}
+.pkg-pl{display:flex;gap:8px;font-size:11.5px;color:var(--text)}
+.pkg-pl .d,.pkg-pl .r{margin-left:auto}
+.pkg-pl.warn{color:var(--yellow)}
+.pkg-bar{height:5px;border-radius:3px;background:var(--bg-4,var(--line));overflow:hidden;margin-top:5px}
+.pkg-bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.pkg-bar.warn i{background:var(--yellow)}
+.pkg-foot{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
+.pkg-foot .grow{flex:1}
+.pkg-empty{display:grid;gap:8px;justify-items:center;padding:50px 20px;color:var(--text-2);text-align:center}
+.pkg-empty b{color:var(--text-hi);font-size:14px}
+.pkg-off{display:grid;gap:3px;border:1px solid var(--yellow-line);background:var(--yellow-soft);color:var(--yellow);border-radius:7px;padding:8px 12px;font-size:12px;margin-bottom:8px}
+.pkg-dlg{display:grid;gap:6px}
+.pkg-dlg .cf-fl{margin-top:6px}
+.pkg-dlg select,.pkg-dlg input.in{width:100%;box-sizing:border-box}
+.pkg-note{border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-text);border-radius:7px;padding:9px 12px;font-size:12px;line-height:1.6;word-break:break-all}
+.pkg-cmd{background:var(--bg-term);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--text-2);white-space:pre-wrap;word-break:break-all;margin:0}
+.pkg-ul{margin:8px 0 0 18px;line-height:1.8;font-size:12px;color:var(--text-2)}
+@container (max-width: 900px){.pkg{grid-template-columns:34px minmax(0,1fr) 70px minmax(140px,1fr) auto}.pkg-sz,.pkg-ds{display:none}}

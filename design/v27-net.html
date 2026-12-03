@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:24px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{position:relative;margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:560px;display:grid;grid-template-rows:30px 1fr 24px;background:#0f1115}
+.ttl{display:flex;align-items:center;gap:10px;padding:0 12px;background:#161a21;border-bottom:1px solid #232a34;font-size:11.5px}
+.ttl b{color:#fff}.ttl b i{color:#4cc38a;font-style:normal}
+.mid{display:grid;grid-template-columns:42px 1fr;min-height:0}
+.rl{background:#12151b;border-right:1px solid #232a34;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:9px;font-size:13px;color:#6b7684}
+.rl div.on{color:#4cc38a;background:#1a2a22;border-radius:6px;width:30px;text-align:center;padding:3px 0}
+.main{display:grid;grid-template-rows:30px 1fr;min-height:0}
+.tabs{display:flex;background:#12151b;border-bottom:1px solid #232a34;font-size:12px}
+.tabs span{padding:0 14px;display:flex;align-items:center;gap:6px;border-right:1px solid #232a34;color:#8b95a3}
+.tabs span.on{background:#0f1115;color:#fff;border-top:2px solid #4cc38a}
+.tb{display:grid;grid-template-columns:200px 1fr;min-height:0}
+.tl{background:#14181e;border-right:1px solid #232a34;padding:10px 8px;font-size:12.5px}
+.srch{background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:5px 9px;color:#5b6572;font-size:12px;margin-bottom:8px}
+.tl .g{font-size:10.5px;color:#6b7684;margin:10px 6px 4px;font-weight:600}
+.tl .it{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;color:#c9d1d9}
+.tl .it i{width:26px;text-align:center;font-style:normal;color:#8b95a3;font-family:Consolas,monospace;font-size:11px}
+.tl .it.on{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.tl .it.on i{color:#4cc38a}
+.wk{padding:14px 18px;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.wh{display:flex;align-items:center;gap:10px}
+.wh b{color:#fff;font-size:14px}
+.d{color:#6b7684}.ok{color:#4cc38a}.bad{color:#ef6b6b}.y{color:#e0a84a}.b2{color:#5aa9ff}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid #2a323d;background:#1a1f27;color:#c9d1d9;border-radius:6px;padding:4px 11px;font-size:12px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.btn.dan{color:#ef6b6b;border-color:#5a2a2c}
+.seg{display:inline-flex;background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:2px}
+.seg span{padding:3px 11px;font-size:12px;color:#8b95a3;border-radius:4px}
+.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.inp{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:6px 10px;font:12.5px Consolas,"Microsoft YaHei",monospace;color:#c9d1d9}
+.lab{font-size:11.5px;color:#8b95a3;margin:10px 0 5px}
+.from{display:flex;align-items:center;gap:8px;background:#13202e;border:1px solid #22405a;border-radius:6px;padding:5px 10px;font-size:12px;color:#9fb6cc}
+.from b{color:#fff;font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi div{background:#12151b;border:1px solid #232a34;border-radius:7px;padding:8px 12px}
+.kpi .l{font-size:11px;color:#6b7684}
+.kpi .v{font-size:20px;color:#fff;font-weight:600;margin-top:2px}
+.kpi .v small{font-size:12px;color:#6b7684;font-weight:400;margin-left:3px}
+.chart{background:#0b0d11;border:1px solid #232a34;border-radius:7px;height:92px;position:relative;overflow:hidden}
+.chart svg{display:block}
+.chart .yl{position:absolute;left:6px;top:4px;font-size:10px;color:#5b6572;font-family:Consolas}
+.chart .yb{position:absolute;left:6px;bottom:4px;font-size:10px;color:#5b6572;font-family:Consolas}
+.log{background:#0b0d11;border:1px solid #232a34;border-radius:7px;padding:8px 12px;font:12px/1.75 Consolas,monospace;overflow:hidden;flex:1}
+.tbl{border:1px solid #232a34;border-radius:7px;overflow:hidden}
+.tr{display:grid;grid-template-columns:150px 110px 110px 1fr;align-items:center;min-height:34px;padding:0 12px;gap:10px;border-bottom:1px solid #1d232c;font-size:12.5px}
+.tr:last-child{border-bottom:none}
+.th{min-height:28px;background:#14181e;color:#6b7684;font-size:11px}
+.pill{font-size:11px;border-radius:10px;padding:1px 8px}
+.pill.ok{background:#13201a;color:#4cc38a;border:1px solid #2e4a3c}
+.pill.bad{background:#241517;color:#ef6b6b;border:1px solid #5a2a2c}
+.pill.wait{background:#1c1810;color:#e0a84a;border:1px solid #4a3a20}
+.mono{font-family:Consolas,monospace}
+/* ssh toolbar + panel */
+.sh{display:grid;grid-template-rows:30px 1fr;height:100%}
+.shtools{display:flex;align-items:center;gap:8px;padding:0 10px;background:#12151b;border-bottom:1px solid #232a34;font-size:11.5px;color:#8b95a3}
+.shtools span.on{color:#4cc38a}
+.shbody{display:grid;grid-template-columns:1fr 360px;min-height:0}
+.term{background:#0b0d11;padding:10px 12px;font:11.5px/1.7 Consolas,monospace;color:#8b95a3}
+.term b{color:#4cc38a;font-weight:400}
+.side{background:#0f1115;border-left:1px solid #232a34;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.side h5{color:#fff;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.side h5 span{margin-left:auto;color:#6b7684;font-weight:400;font-size:11px}
+.menu{position:absolute;background:#1a1f27;border:1px solid #2a323d;border-radius:7px;padding:5px 0;font-size:12.5px;box-shadow:0 12px 30px #000a;min-width:190px}
+.menu div{padding:6px 14px;display:flex;align-items:center;gap:8px}
+.menu div.on{background:#13202e;color:#fff}
+.menu hr{border:none;border-top:1px solid #232a34;margin:4px 0}
+.rule{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:15px 19px;font-size:12.5px;line-height:1.9}
+.rule h4{color:#fff;font-size:13.5px;margin:8px 0 2px}
+.rule h4:first-child{margin-top:0}
+.rule code{font-family:Consolas,monospace;color:#9fb6cc;background:#0b0d11;border:1px solid #232a34;border-radius:4px;padding:0 5px}
+</style></head><body>
+
+<div class="cap">图 1 · 工具箱 → 网络探测（从我这台电脑）</div>
+<div class="capd">工具箱里新增一个「网络探测」。上面选从哪里探测：本机，或者任意一个已连接的 SSH（从那台服务器上探）。Ping 连续跑，显示延迟曲线和丢包率，可以随时停。</div>
+<div class="shot">
+  <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.25 · 运维交付工具</span></div>
+  <div class="mid">
+    <div class="rl"><div>🏠</div><div>▤</div><div style="width:22px;height:1px;background:#2a323d"></div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div><div>⇵</div><div>⏱</div><div class="on">🧰</div><div style="margin-top:auto">⚑</div><div style="margin-bottom:8px">⚙</div></div>
+    <div class="main">
+      <div class="tabs"><span>SSH 172.16.28.131</span><span class="on">🧰 工具箱 ✕</span></div>
+      <div class="tb">
+        <div class="tl">
+          <div class="srch">⌕ 搜工具</div>
+          <div class="g">网络</div>
+          <div class="it on"><i>◎</i>网络探测</div>
+          <div class="g">格式</div>
+          <div class="it"><i>{ }</i>JSON 格式化</div>
+          <div class="it"><i>⇆</i>文本对比</div>
+          <div class="g">编码</div>
+          <div class="it"><i>B64</i>Base64</div>
+          <div class="it"><i>%</i>URL 编解码</div>
+          <div class="it"><i>JWT</i>JWT 解码</div>
+          <div class="it"><i>#</i>哈希 MD5/SHA</div>
+          <div class="g">转换</div>
+          <div class="it"><i>⏱</i>时间戳</div>
+          <div class="it"><i>🖧</i>子网计算</div>
+        </div>
+        <div class="wk">
+          <div class="wh"><b>网络探测</b><span class="d">Ping、端口通不通、DNS 解析</span></div>
+          <div class="bar">
+            <span class="d">从</span><span class="seg"><span class="on">我这台电脑</span><span>服务器 app-01</span><span>服务器 131-ssh</span></span>
+            <span class="seg"><span class="on">Ping</span><span>端口</span><span>DNS</span></span>
+          </div>
+          <div class="bar"><span class="inp" style="width:260px">172.16.28.131</span><span class="d">次数</span><span class="inp" style="width:60px">持续</span><span class="btn dan">■ 停止</span><span style="flex:1"></span><span class="btn">复制结果</span></div>
+          <div class="kpi">
+            <div><div class="l">已发送 / 回复</div><div class="v">24 <small>/ 24</small></div></div>
+            <div><div class="l">丢包</div><div class="v ok" style="color:#4cc38a">0<small>%</small></div></div>
+            <div><div class="l">平均延迟</div><div class="v">1.8<small>ms</small></div></div>
+            <div><div class="l">最小 / 最大</div><div class="v">1.2 <small>/ 6.4 ms</small></div></div>
+          </div>
+          <div class="chart"><span class="yl">8 ms</span><span class="yb">0</span>
+            <svg width="1100" height="92" viewBox="0 0 1100 92" preserveAspectRatio="none">
+              <polyline fill="none" stroke="#3987e5" stroke-width="2" points="40,74 84,70 128,72 172,68 216,76 260,40 304,71 348,69 392,73 436,70 480,66 524,72 568,71 612,30 656,70 700,74 744,69 788,72 832,70 876,73 920,68 964,71 1008,70 1052,72"/>
+            </svg>
+          </div>
+          <div class="log"><span class="d">11:58:02</span> 回复 <b class="ok">1.4 ms</b>　<span class="d">11:58:03</span> 回复 <b class="ok">1.6 ms</b>　<span class="d">11:58:04</span> 回复 <span class="y">6.4 ms</span><br>
+            <span class="d">11:58:05</span> 回复 <b class="ok">1.2 ms</b>　<span class="d">11:58:06</span> 回复 <b class="ok">1.9 ms</b>　<span class="d">11:58:07</span> 回复 <b class="ok">1.7 ms</b><br>
+            <span class="d">11:58:08</span> 回复 <b class="ok">1.5 ms</b>　<span class="d">11:58:09</span> 回复 <b class="ok">1.8 ms</b>　<span class="d">11:58:10</span> 回复 <b class="ok">1.6 ms</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="background:#121a16;border-top:1px solid #232a34;font-size:10.5px;color:#6b7684;display:flex;align-items:center;padding:0 12px;gap:12px"><span>● 已解锁</span><span>1 个连接</span><span>探测中：172.16.28.131</span></div>
+</div>
+
+<div class="cap">图 2 · 端口探测：一次测多个端口 / 从服务器上测</div>
+<div class="capd">端口可以一次填多个（逗号或空格分开），列成表格：通、不通、超时，各用了多少毫秒。从服务器上探测时，顶部会标明是从哪台服务器发起的——这对「我本机连不上，服务器之间通不通」最有用。</div>
+<div class="shot" style="height:520px">
+  <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.25</span></div>
+  <div class="mid">
+    <div class="rl"><div>🏠</div><div>▤</div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div><div>⇵</div><div>⏱</div><div class="on">🧰</div></div>
+    <div class="main">
+      <div class="tabs"><span>SSH app-01</span><span class="on">🧰 工具箱 ✕</span></div>
+      <div class="tb">
+        <div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it on"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇆</i>文本对比</div></div>
+        <div class="wk">
+          <div class="wh"><b>网络探测</b><span class="d">端口通不通</span></div>
+          <div class="bar"><span class="d">从</span><span class="seg"><span>我这台电脑</span><span class="on">服务器 app-01</span></span><span class="seg"><span>Ping</span><span class="on">端口</span><span>DNS</span></span></div>
+          <div class="from">⇨ 从 <b>app-01（10.8.1.21）</b> 发起探测 · 只执行只读命令（bash /dev/tcp 或 nc -z），不会改服务器任何东西</div>
+          <div class="bar"><span class="inp" style="width:240px">172.16.28.131</span><span class="inp" style="width:260px">22, 3306, 6379, 9092, 8848</span><span class="btn pri">开始探测</span><span style="flex:1"></span><span class="d">超时 3 秒</span></div>
+          <div class="tbl">
+            <div class="tr th"><div>目标</div><div>端口</div><div>结果</div><div>说明</div></div>
+            <div class="tr"><div class="mono">172.16.28.131</div><div class="mono">22</div><div><span class="pill ok">通 · 0.8 ms</span></div><div class="d">SSH</div></div>
+            <div class="tr"><div class="mono">172.16.28.131</div><div class="mono">3306</div><div><span class="pill ok">通 · 1.1 ms</span></div><div class="d">MySQL</div></div>
+            <div class="tr"><div class="mono">172.16.28.131</div><div class="mono">6379</div><div><span class="pill ok">通 · 0.9 ms</span></div><div class="d">Redis</div></div>
+            <div class="tr"><div class="mono">172.16.28.131</div><div class="mono">9092</div><div><span class="pill bad">拒绝</span></div><div class="d">Kafka · 端口没开或服务没启动</div></div>
+            <div class="tr"><div class="mono">172.16.28.131</div><div class="mono">8848</div><div><span class="pill wait">超时 3 秒</span></div><div class="d">Nacos · 可能被防火墙拦了（拒绝和超时不一样）</div></div>
+          </div>
+          <div class="bar"><span class="btn">查这台机器在监听哪些端口</span><span class="btn">复制结果</span><span class="d">提示：「拒绝」说明网络通但服务没起；「超时」多半是防火墙 / 安全组</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="background:#121a16;border-top:1px solid #232a34;font-size:10.5px;color:#6b7684;display:flex;align-items:center;padding:0 12px"><span>● 已解锁</span></div>
+</div>
+
+<div class="cap">图 3 · SSH 终端里的「网络探测」侧栏 + 连接上右键</div>
+<div class="capd">SSH 工具栏加一个「◎ 探测」，右边开一个窄侧栏，不用离开终端。左侧项目树的连接上右键也多一项「探测这台机器」，自动填好它的 IP 和端口。</div>
+<div class="shot" style="height:430px">
+  <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.25</span></div>
+  <div class="mid">
+    <div class="rl"><div>🏠</div><div class="on">▤</div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div><div>⏱</div><div>🧰</div></div>
+    <div class="main">
+      <div class="tabs"><span class="on">SSH app-01</span><span>🧰 工具箱</span></div>
+      <div class="sh">
+        <div class="shtools"><span>文件</span><span>监控</span><span>SFTP</span><span class="on">◎ 探测</span><span>⌘ 命令库</span><span>● 录制</span><span style="margin-left:auto">⟳ 重连</span></div>
+        <div class="shbody">
+          <div class="term"><b>root@app-01</b>:~# tail -f /var/log/app.log<br>2026-11-26 11:58:01 WARN  connect to 172.16.28.131:9092 failed<br>2026-11-26 11:58:06 WARN  retry 2/5 …<br>…</div>
+          <div class="side">
+            <h5>◎ 网络探测 <span>从 app-01</span></h5>
+            <span class="inp">172.16.28.131</span>
+            <span class="inp">9092</span>
+            <div class="bar"><span class="seg"><span>Ping</span><span class="on">端口</span></span><span class="btn pri">探测</span></div>
+            <div class="tbl"><div class="tr th" style="grid-template-columns:1fr 70px"><div>端口</div><div>结果</div></div>
+              <div class="tr" style="grid-template-columns:1fr 70px"><div class="mono">9092</div><div><span class="pill bad">拒绝</span></div></div></div>
+            <div style="font-size:11.5px;color:#8b95a3;line-height:1.7">网络是通的（ping 1.6 ms），但 9092 被拒绝 → Kafka 服务没起，不是网络问题。</div>
+            <div class="bar"><span class="btn">看监听端口</span><span class="btn">送到工具箱</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="background:#121a16;border-top:1px solid #232a34;font-size:10.5px;color:#6b7684;display:flex;align-items:center;padding:0 12px"><span>● 已解锁</span></div>
+  <div class="menu" style="left:62px;top:120px">
+    <div>▶ 打开</div><div>✎ 编辑</div><div>⧉ 复制</div>
+    <hr><div class="on">◎ 探测这台机器</div><div>⇄ 端口转发…</div>
+    <hr><div style="color:#ef6b6b">🗑 删除</div>
+  </div>
+</div>
+
+<div class="cap">实现要点和限制</div>
+<div class="rule">
+  <h4>本机探测</h4>
+  Ping 调系统自带的 <code>ping</code>（Node 发 ICMP 需要管理员权限，不合适），参数固定、只接受 IP 或域名，不拼接用户输入的其它内容。端口探测用 TCP 连接试握手（就是 telnet 做的事），DNS 用系统解析。
+  <h4>从服务器探测</h4>
+  通过已连上的 SSH 执行固定格式的只读命令：ping 用 <code>ping -c</code>，端口优先用 bash 内建的 <code>/dev/tcp</code>（服务器上没装 nc 也能用），列监听端口用 <code>ss -ltnp</code> 或 <code>netstat</code>。IP 和端口都会严格校验（只允许 IP / 域名 / 数字端口），不会把用户输入直接拼进命令里。只读连接也能用，因为这些命令不改任何东西。
+  <h4>说清楚的两件事</h4>
+  · 「拒绝」= 网络通、服务没起；「超时」= 多半被防火墙或安全组拦住。界面上直接写出来，不用自己猜。<br>
+  · 从服务器探测会在那台服务器上跑命令（只读）。界面顶部一直显示「从哪台机器发起」，不会搞混是本机还是服务器。
+</div>
+</body></html>

@@ -1,0 +1,147 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1600px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:620px}
+.shot .app{height:620px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 230px 1fr}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #232a34}
+.ph b{color:#fff;font-size:14px}
+.crumb{color:#8b95a3;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px;padding:16px 18px}
+.sc{background:#14181e;border:1px solid #232a34;border-radius:9px;padding:12px 14px;position:relative}
+.sc:hover{border-color:#2e8b5f}
+.sc .t{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sc .ic{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.i-na{background:#1c2c38;color:#58a6ff}.i-pj{background:#2a2438;color:#b392f0}.i-sw{background:#1f2f27;color:#56d364}
+.i-kf{background:#33301c;color:#e3c55a}.i-gf{background:#2f2320;color:#f0a070}.i-mo{background:#1d2f36;color:#5fd0e6}
+.sc .nm{color:#fff;font-weight:600;font-size:13px}
+.sc .url{font-family:Consolas,"Microsoft YaHei",monospace;font-size:11.5px;color:#9fb6cc;word-break:break-all;line-height:1.5}
+.sc .meta{display:flex;gap:6px;margin-top:8px;align-items:center}
+.sc .acts{position:absolute;right:10px;top:10px;display:flex;gap:6px;color:#4b5563;font-size:12px}
+.chip{font-size:10.5px;padding:1px 6px;border-radius:3px;background:#1a1f27;border:1px solid #2a323d;color:#8b95a3}
+.chip.tun{border-color:#22405a;color:#58a6ff}.chip.ok{border-color:#2e4a3c;color:#4cc38a}
+.open{margin-left:auto;background:#2e8b5f;color:#fff;border-radius:5px;padding:3px 10px;font-size:11.5px}
+.add{border:1.5px dashed #2a323d;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#6b7684;font-size:12.5px;min-height:96px}
+.mini{margin:0 30px;display:grid;grid-template-columns:620px 1fr;gap:24px}
+.dlg{background:#161a21;border:1px solid #2a323d;border-radius:10px;overflow:hidden}
+.dh{padding:12px 16px;border-bottom:1px solid #232a34;color:#fff;font-weight:600}
+.db{padding:14px 16px;font-size:12.5px}
+.df{padding:10px 16px;border-top:1px solid #232a34;display:flex;gap:8px;justify-content:flex-end;background:#12151b}
+.tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tp{border:1px solid #2a323d;border-radius:6px;padding:7px 9px;display:flex;gap:7px;align-items:center;font-size:12px;color:#c9d1d9}
+.tp.on{border-color:#2e8b5f;background:#13201a}
+.tp small{color:#5b6572;margin-left:auto;font-family:Consolas,monospace}
+.fr{display:grid;grid-template-columns:84px 1fr;gap:9px 10px;align-items:center;margin-bottom:9px}
+.fr label{color:#8b95a3}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;color:#c9d1d9;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12.5px}
+.prev{background:#0f1115;border:1px solid #232a34;border-radius:6px;padding:9px 11px;line-height:1.8}
+.prev b{color:#4cc38a;font-family:Consolas,monospace}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:4px 0;line-height:1.5}
+.box{width:13px;height:13px;border:1px solid #3b4553;border-radius:3px;flex:none;margin-top:2px;position:relative}
+.box.on{background:#2e8b5f;border-color:#2e8b5f}.box.on:after{content:'✓';color:#fff;font-size:10px;position:absolute;left:2px;top:-2px}
+.side .sv{display:flex;align-items:center;gap:7px;padding:4px 8px 4px 34px;color:#c9d1d9;font-size:12px}
+.side .sv .d2{width:6px;height:6px;border-radius:50%;background:#4cc38a;flex:none}
+.note{margin:16px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+</style></head><body>
+
+<div class="cap">① 每个环境一页「服务控制台」：点卡片直接开浏览器</div>
+<div class="capd">地址是模板拼的，比如 Nacos 存的是 <span class="mono">http://{ip}:8848/nacos</span>，{ip} 自动取这个环境里 SSH 连接的地址。换项目只要改那条 SSH 连接的 IP，所有控制台地址跟着变，不用一个个改。</div>
+<div class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.15</span></div>
+  <div class="body">
+    <div class="rail"><div>▤</div><div>🏠</div><div class="on">🌐</div><div>⌘</div><div>⇄</div><div>⇵</div><div>🔑</div></div>
+    <div class="side">
+      <h4>项目</h4>
+      <div class="grp">▾ liteaiss</div>
+      <div class="grp i1"><span class="tag t-prod">生产</span></div>
+      <div class="h i2"><span class="ty ty-ssh">SSH</span>172.16.28.9</div>
+      <div class="sv"><span class="d2"></span>🌐 Nacos</div>
+      <div class="sv"><span class="d2"></span>🌐 PowerJob</div>
+      <div class="grp i1" style="background:#1e2530;border-radius:5px;color:#fff"><span class="tag t-test">测试</span></div>
+      <div class="h i2"><span class="ty ty-ssh">SSH</span>172.16.28.131</div>
+      <div class="sv"><span class="d2"></span>🌐 Nacos</div>
+      <div class="sv"><span class="d2"></span>🌐 PowerJob</div>
+      <div class="sv"><span class="d2"></span>🌐 SeaweedFS</div>
+      <div class="grp i1"><span class="tag t-dev">开发</span></div>
+    </div>
+    <div class="main" style="display:block">
+      <div class="tabs" style="height:36px"><div class="tab">🏠 主页</div><div class="tab on">🌐 服务控制台</div></div>
+      <div class="ph"><span class="crumb">liteaiss ›</span><b>测试</b>
+        <span class="d" style="font-size:12px">地址取自 SSH「172.16.28.131」 · 5 个控制台</span>
+        <span style="margin-left:auto;display:flex;gap:8px"><span class="btn">⟳ 检测可用性</span><span class="btn">＋ 添加服务</span></span></div>
+      <div class="grid">
+        <div class="sc"><div class="acts">✎ ⧉ 🗑</div>
+          <div class="t"><span class="ic i-na">NA</span><span class="nm">Nacos</span></div>
+          <div class="url">http://172.16.28.131:8848/nacos</div>
+          <div class="meta"><span class="chip ok">● 可访问 28ms</span><span class="chip">nacos / nacos</span><span class="open">打开 ↗</span></div></div>
+        <div class="sc"><div class="acts">✎ ⧉ 🗑</div>
+          <div class="t"><span class="ic i-pj">PJ</span><span class="nm">PowerJob</span></div>
+          <div class="url">http://172.16.28.131:7700</div>
+          <div class="meta"><span class="chip ok">● 可访问 15ms</span><span class="open">打开 ↗</span></div></div>
+        <div class="sc"><div class="acts">✎ ⧉ 🗑</div>
+          <div class="t"><span class="ic i-sw">SW</span><span class="nm">SeaweedFS Filer</span></div>
+          <div class="url">http://172.16.28.131:8888</div>
+          <div class="meta"><span class="chip ok">● 可访问 9ms</span><span class="open">打开 ↗</span></div></div>
+        <div class="sc"><div class="acts">✎ ⧉ 🗑</div>
+          <div class="t"><span class="ic i-kf">KF</span><span class="nm">Kafka UI</span></div>
+          <div class="url">http://172.16.28.131:8080</div>
+          <div class="meta"><span class="chip tun">⇄ 经跳板机</span><span class="chip ok">● 可访问</span><span class="open">打开 ↗</span></div></div>
+        <div class="sc"><div class="acts">✎ ⧉ 🗑</div>
+          <div class="t"><span class="ic i-gf">GF</span><span class="nm">Grafana</span></div>
+          <div class="url">http://172.16.28.131:3000</div>
+          <div class="meta"><span class="chip" style="border-color:#5a2a2c;color:#ef6b6b">● 连不上</span><span class="open">打开 ↗</span></div></div>
+        <div class="add">＋ 添加服务（从模板选，或自己填地址）</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="cap" style="margin-top:26px">② 添加服务：从内置模板选，端口和路径都已经填好</div>
+<div class="capd">只需要确认端口，地址自动拼。也可以自己填模板，{ip} 会被替换成这个环境 SSH 连接的地址。</div>
+<div class="mini">
+  <div class="dlg">
+    <div class="dh">添加服务 · liteaiss / 测试</div>
+    <div class="db">
+      <div class="d" style="margin-bottom:8px">常用中间件（点一下自动填好端口和路径）</div>
+      <div class="tpl">
+        <div class="tp on"><span class="ic i-na" style="width:20px;height:20px;font-size:10px">NA</span>Nacos<small>8848</small></div>
+        <div class="tp"><span class="ic i-pj" style="width:20px;height:20px;font-size:10px">PJ</span>PowerJob<small>7700</small></div>
+        <div class="tp"><span class="ic i-sw" style="width:20px;height:20px;font-size:10px">SW</span>SeaweedFS<small>8888</small></div>
+        <div class="tp"><span class="ic i-kf" style="width:20px;height:20px;font-size:10px">KF</span>Kafka UI<small>8080</small></div>
+        <div class="tp"><span class="ic i-gf" style="width:20px;height:20px;font-size:10px">GF</span>Grafana<small>3000</small></div>
+        <div class="tp"><span class="ic i-mo" style="width:20px;height:20px;font-size:10px">MO</span>MinIO<small>9001</small></div>
+        <div class="tp"><span class="ic i-kf" style="width:20px;height:20px;font-size:10px">XJ</span>XXL-Job<small>8080</small></div>
+        <div class="tp"><span class="ic i-mo" style="width:20px;height:20px;font-size:10px">KI</span>Kibana<small>5601</small></div>
+        <div class="tp"><span class="ic i-gf" style="width:20px;height:20px;font-size:10px">SK</span>SkyWalking<small>8080</small></div>
+        <div class="tp"><span class="ic i-na" style="width:20px;height:20px;font-size:10px">RQ</span>RabbitMQ<small>15672</small></div>
+        <div class="tp"><span class="ic i-sw" style="width:20px;height:20px;font-size:10px">PM</span>Prometheus<small>9090</small></div>
+        <div class="tp"><span class="ic i-pj" style="width:20px;height:20px;font-size:10px">··</span>自己填<small></small></div>
+      </div>
+      <div class="fr"><label>名称</label><div class="in">Nacos</div></div>
+      <div class="fr"><label>地址模板</label><div class="in">http://{ip}:8848/nacos</div></div>
+      <div class="fr"><label>取 IP 自</label><div class="in">SSH 172.16.28.131（本环境唯一的 SSH 连接）</div></div>
+      <div class="fr"><label>备注</label><div class="in" style="color:#6b7684">可选，比如账号 nacos / nacos</div></div>
+      <div class="ck"><span class="box"></span><div>这个地址在本机访问不通，<b style="color:#c9d1d9">经跳板机打开</b>（自动建端口转发，再开 localhost）</div></div>
+      <div class="ck"><span class="box on"></span><div>同时加到本项目的其他环境（生产、开发），IP 各自取各环境的 SSH 连接</div></div>
+      <div class="prev" style="margin-top:10px">这个环境会打开：<b>http://172.16.28.131:8848/nacos</b><br>
+        <span class="d">生产：</span><b style="color:#9fb6cc">http://172.16.28.9:8848/nacos</b><br>
+        <span class="d">开发：</span><span class="d">这个环境还没有 SSH 连接，先跳过</span></div>
+    </div>
+    <div class="df"><span class="btn">取消</span><span class="btn pri">添加</span></div>
+  </div>
+  <div></div>
+</div>
+
+<div class="note"><b>要点</b><br>
+1. 服务控制台按环境配置，左侧项目树里每个环境下面直接列出来，点一下开浏览器；也有一个单独的「🌐 服务控制台」页面看全部。<br>
+2. 地址是模板：<span class="mono">http://{ip}:8848/nacos</span>，{ip} 取这个环境 SSH 连接的地址。到了新项目只改 SSH 的 IP，所有控制台跟着变。环境里有多个 SSH 连接时，可以指定取哪一个。<br>
+3. 内置十几个常用中间件模板（Nacos、PowerJob、SeaweedFS、Kafka UI、Grafana、MinIO、XXL-Job、Kibana、SkyWalking、RabbitMQ、Prometheus…），端口和路径都预置好，也能自己填。<br>
+4. 加一个服务时可以一次加到本项目的所有环境，各环境自动用自己的 IP。<br>
+5. 「⟳ 检测可用性」批量探测哪些能访问（只是 TCP 连一下，不发请求），连不上的标红，省得点开才发现不通。<br>
+6. 客户网络要跳板才能访问的，勾「经跳板机打开」，点开时自动建端口转发再开 localhost，复用现有的端口转发能力。<br>
+7. 备注里可以记账号密码提示（明文存在本地配置里，不是密码保险库，所以只建议记测试环境的账号；生产的还是放密码管理里）。<br>
+8. 服务控制台会跟着项目包一起导出导入，B 拿到就有一整套地址。
+</div>
+</body></html>

@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.work{display:grid;grid-template-columns:1fr 360px;min-height:0}
+.ct{padding:16px 20px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}
+.sub{display:flex;gap:4px;border-bottom:1px solid #232a34}
+.sub span{padding:8px 14px;color:#8b95a3}.sub .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{padding:12px 14px}.kpi small{color:#6b7684;font-size:11.5px}.kpi b{display:block;font-size:22px;color:#fff;margin-top:4px;font-weight:600}
+.kpi .s{font-size:11.5px;margin-top:2px}
+.ghd{display:flex;align-items:center;gap:10px}
+.ghd .nm{font-size:15px;color:#fff;font-weight:600}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px}.p-ok{background:#1a2a22;color:#4cc38a}.p-w{background:#33281a;color:#e0a84a}
+.spark{display:flex;align-items:flex-end;gap:3px;height:40px}
+.spark i{display:block;width:9px;background:#e0a84a;border-radius:1px;opacity:.85}
+.lagc{display:flex;align-items:center;gap:8px}.lagc .bar{flex:1}
+.lib{border-left:1px solid #232a34;background:#12151b;display:grid;grid-template-rows:44px 38px 1fr;min-height:0}
+.lh{display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid #232a34}
+.lh b{color:#fff}
+.lf{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #1d232c}
+.lf span{font-size:11.5px;padding:2px 9px;border-radius:10px;border:1px solid #2a323d;color:#8b95a3}.lf .on{border-color:#2e8b5f;color:#4cc38a;background:#1a2a22}
+.cmd{padding:10px 14px;border-bottom:1px solid #1b2028}
+.cmd .t{display:flex;align-items:center;gap:6px;color:#fff;margin-bottom:5px}
+.cmd code{display:block;font-family:Consolas,monospace;font-size:11.5px;color:#9fb6cc;background:#0f1115;border-radius:4px;padding:6px 8px;line-height:1.5}
+.v{color:#e0a84a}
+.cmd.sel{background:#16202a}
+.fill{background:#1a1f27;border:1px solid #2c3540;border-radius:6px;padding:10px;margin-top:8px}
+.fr{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;margin-bottom:6px;font-size:12px}
+.fi{background:#0f1115;border:1px solid #2a323d;border-radius:4px;padding:4px 8px;font-family:Consolas,monospace}
+.hist{font-size:11.5px;color:#6b7684;padding:10px 14px}
+.hist div{padding:3px 0;display:flex;gap:8px}
+</style></head><body><div class="app">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">文件</span><span class="d">会话</span><span class="d">视图</span><span class="d">工具</span><div class="search">搜索主机、命令、文件… <kbd>Ctrl K</kbd></div><div class="win">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇅</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side">
+<h4>kafka-prod <span>⟳</span></h4>
+<div class="grp">▾ Brokers <small class="d" style="margin-left:auto">3</small></div>
+<div class="h i1"><span class="dot"></span>broker-1 · 10.20.1.31<small>控制器</small></div>
+<div class="h i1"><span class="dot"></span>broker-2 · 10.20.1.32</div>
+<div class="h i1"><span class="dot"></span>broker-3 · 10.20.1.33</div>
+<div class="grp">▾ Topics <small class="d" style="margin-left:auto">42</small></div>
+<div class="h i1">park.device.event<small>12P·3R</small></div>
+<div class="h i1">park.alarm<small>6P·3R</small></div>
+<div class="h i1">park.access.log<small>12P·3R</small></div>
+<div class="h i1 d">… 还有 39 个</div>
+<div class="grp">▾ 消费组 <small class="d" style="margin-left:auto">18</small></div>
+<div class="h i1 sel"><span class="dot warn"></span>alarm-service<small class="y">积压</small></div>
+<div class="h i1"><span class="dot"></span>device-sync</div>
+<div class="h i1"><span class="dot"></span>log-to-es</div>
+<div class="h i1"><span class="dot off"></span>report-job<small>无成员</small></div>
+<div class="h i1 d">… 还有 14 个</div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab"><span class="ty ty-ssh">SSH</span>app-01<span class="x">✕</span></div><div class="tab"><span class="ty ty-rds">RDS</span>redis-cluster<span class="x">✕</span></div><div class="tab on"><span class="ty ty-kfk">KFK</span>kafka-prod<span class="tag t-prod">生产</span><span class="x">✕</span></div></div>
+<div class="work">
+<div class="ct">
+<div class="ghd"><span class="d">消费组 /</span><span class="nm">alarm-service</span><span class="pill p-w">● 积压中</span><span class="pill p-ok">Stable · 4 个成员</span><span style="margin-left:auto" class="btn">⟳ 每 5 秒刷新</span><span class="btn">重置 Offset…</span></div>
+<div class="sub"><span class="on">消费积压</span><span>成员</span><span>Offset 历史</span><span>消息浏览</span></div>
+<div class="kpis">
+<div class="card kpi"><small>总积压 Lag</small><b class="y">184,392</b><div class="s r">↑ 较 10 分钟前 +62,110</div></div>
+<div class="card kpi"><small>消费速率</small><b>1,240<span class="d" style="font-size:13px"> 条/秒</span></b><div class="s d">生产速率 1,446 条/秒</div></div>
+<div class="card kpi"><small>预计追平</small><b class="r">无法追平</b><div class="s d">消费慢于生产 206 条/秒</div></div>
+<div class="card kpi"><small>近 30 分钟积压趋势</small><div class="spark" style="margin-top:6px"><i style="height:20%"></i><i style="height:22%"></i><i style="height:25%"></i><i style="height:24%"></i><i style="height:30%"></i><i style="height:38%"></i><i style="height:45%"></i><i style="height:52%"></i><i style="height:60%"></i><i style="height:66%"></i><i style="height:74%"></i><i style="height:83%"></i><i style="height:91%"></i><i style="height:100%"></i></div></div>
+</div>
+<div class="card" style="overflow:hidden"><table>
+<tr><th>Topic</th><th>分区</th><th>当前 Offset</th><th>最新 Offset</th><th style="width:260px">Lag</th><th>消费者</th></tr>
+<tr><td>park.alarm</td><td>0</td><td class="mono">8,201,334</td><td class="mono">8,203,120</td><td><div class="lagc"><div class="bar"><i style="width:3%"></i></div><span class="mono">1,786</span></div></td><td class="d">consumer-1 · 10.20.2.11</td></tr>
+<tr><td>park.alarm</td><td>1</td><td class="mono">8,188,902</td><td class="mono">8,190,544</td><td><div class="lagc"><div class="bar"><i style="width:3%"></i></div><span class="mono">1,642</span></div></td><td class="d">consumer-1 · 10.20.2.11</td></tr>
+<tr class="sel"><td>park.alarm</td><td>2</td><td class="mono">8,012,447</td><td class="mono">8,184,031</td><td><div class="lagc"><div class="bar"><i style="width:93%;background:#ef6b6b"></i></div><span class="mono r">171,584</span></div></td><td class="y">consumer-2 · 10.20.2.12 · 心跳 48s 前</td></tr>
+<tr><td>park.alarm</td><td>3</td><td class="mono">8,195,610</td><td class="mono">8,198,890</td><td><div class="lagc"><div class="bar"><i style="width:4%"></i></div><span class="mono">3,280</span></div></td><td class="d">consumer-3 · 10.20.2.13</td></tr>
+<tr><td>park.alarm</td><td>4</td><td class="mono">8,199,004</td><td class="mono">8,202,301</td><td><div class="lagc"><div class="bar"><i style="width:4%"></i></div><span class="mono">3,297</span></div></td><td class="d">consumer-4 · 10.20.2.14</td></tr>
+<tr><td>park.alarm</td><td>5</td><td class="mono">8,191,250</td><td class="mono">8,194,053</td><td><div class="lagc"><div class="bar"><i style="width:3%"></i></div><span class="mono">2,803</span></div></td><td class="d">consumer-4 · 10.20.2.14</td></tr>
+</table></div>
+<div class="card" style="padding:12px 14px;font-size:12.5px;line-height:1.7;border-color:#4a3a20;background:#1c1810"><b class="y">💡 诊断提示</b>　93% 的积压集中在 <b>分区 2</b>，对应消费者 consumer-2 心跳延迟 48 秒，疑似处理卡住。<br>建议：<span class="b">在 10.20.2.12 上打开终端查看 alarm-service 日志</span>　·　<span class="b">查看分区 2 最近消息</span></div>
+</div>
+<div class="lib">
+<div class="lh"><b>⌘ 命令库</b><span class="d" style="font-size:12px">Kafka</span><span class="d" style="margin-left:auto">＋ 新建</span></div>
+<div class="lf"><span class="on">Kafka</span><span>Linux</span><span>Redis</span><span>ES</span><span>SQL</span><span>★ 收藏</span></div>
+<div style="overflow:hidden">
+<div class="cmd sel"><div class="t">★ 重置消费组到指定时间</div><code>--group <span class="v">${group}</span> --topic <span class="v">${topic}</span><br>--reset-offsets --to-datetime <span class="v">${time}</span> --execute</code>
+<div class="fill"><div class="fr"><span class="d">group</span><span class="fi">alarm-service</span></div><div class="fr"><span class="d">topic</span><span class="fi">park.alarm</span></div><div class="fr"><span class="d">time</span><span class="fi">2026-11-23T09:00:00</span></div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:4px"><span class="btn">预览影响</span><span class="btn pri">执行</span></div></div></div>
+<div class="cmd"><div class="t">查看消费组积压</div><code>--describe --group <span class="v">${group}</span></code></div>
+<div class="cmd"><div class="t">扩分区</div><code>--alter --topic <span class="v">${topic}</span> --partitions <span class="v">${n}</span></code></div>
+<div class="cmd"><div class="t">查看 Topic 配置</div><code>--describe --entity-type topics --entity-name <span class="v">${topic}</span></code></div>
+<div class="hist"><div style="color:#8b95a3;font-weight:600">最近执行 · kafka-prod</div><div><span>09:41</span>查看消费组积压 · alarm-service</div><div><span>昨天</span>扩分区 · park.access.log → 12</div><div><span>11-20</span>发送测试消息 · park.alarm</div></div>
+</div></div>
+</div></div>
+</div>
+<div class="status"><span class="g">● 已连接</span><span>Kafka 3.6.1 · 3 Broker</span><span>SASL_SSL · SCRAM-SHA-512</span><span>经 jump-01 → bastion-in</span><span style="margin-left:auto">客户端证书 27 天后过期 <span class="y">⚠</span></span></div>
+</div></body></html>

@@ -1,0 +1,205 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:24px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:620px;display:grid;grid-template-rows:30px 1fr 24px;background:#0f1115}
+.ttl{display:flex;align-items:center;gap:10px;padding:0 12px;background:#161a21;border-bottom:1px solid #232a34;font-size:11.5px}
+.ttl b{color:#fff}.ttl b i{color:#4cc38a;font-style:normal}
+.mid{display:grid;grid-template-columns:42px 1fr;min-height:0}
+.rl{background:#12151b;border-right:1px solid #232a34;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:9px;font-size:13px;color:#6b7684}
+.rl div.on{color:#4cc38a;background:#1a2a22;border-radius:6px;width:30px;text-align:center;padding:3px 0}
+.main{display:grid;grid-template-rows:32px 1fr;min-height:0}
+.tabs{display:flex;background:#12151b;border-bottom:1px solid #232a34;font-size:12px}
+.tabs span{padding:0 14px;display:flex;align-items:center;gap:6px;border-right:1px solid #232a34;color:#8b95a3}
+.tabs span.on{background:#0f1115;color:#fff;border-top:2px solid #4cc38a}
+.tb{display:grid;grid-template-columns:200px 1fr;min-height:0}
+.tl{background:#14181e;border-right:1px solid #232a34;padding:10px 8px;font-size:12.5px}
+.srch{background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:5px 9px;color:#5b6572;font-size:12px;margin-bottom:8px}
+.tl .g{font-size:10.5px;color:#6b7684;margin:10px 6px 4px;font-weight:600}
+.tl .it{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;color:#c9d1d9}
+.tl .it i{width:18px;text-align:center;font-style:normal;color:#8b95a3}
+.tl .it.on{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.tl .it.on i{color:#4cc38a}
+.wk{padding:14px 18px;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.wh{display:flex;align-items:center;gap:10px}
+.wh b{color:#fff;font-size:14px}
+.wh .d{font-size:11.5px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid #2a323d;background:#1a1f27;color:#c9d1d9;border-radius:6px;padding:4px 11px;font-size:12px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.seg{display:inline-flex;background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:2px}
+.seg span{padding:2px 11px;font-size:11.5px;color:#8b95a3;border-radius:4px}
+.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.ed{background:#0b0d11;border:1px solid #232a34;border-radius:8px;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto 1fr;align-content:start;font:12px/1.65 Consolas,"Microsoft YaHei",monospace;overflow:hidden;min-height:0}
+.ed .ln{color:#3b4553;text-align:right;padding:8px 6px 0 0;border-right:1px solid #1d232c;user-select:none}
+.ed .cd{padding:8px 10px;white-space:pre;overflow:hidden}
+.ed .lab{grid-column:1/3;font:11px "Microsoft YaHei";color:#6b7684;padding:5px 10px;border-bottom:1px solid #1d232c;background:#12151b;display:flex}
+.ed .lab span{margin-left:auto;color:#5aa9ff}
+.k{color:#9fb6cc}.s{color:#7fd3a6}.n{color:#e0a84a}.b{color:#c678dd}
+.st{font-size:11.5px}
+.ok{color:#4cc38a}.bad{color:#ef6b6b}.y{color:#e0a84a}.d{color:#6b7684}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 30px}
+.card{background:#0f1115;border:1px solid #2a323d;border-radius:8px;padding:14px 16px;min-height:340px;position:relative}
+.card .lbl{font-size:11px;color:#5b6572;margin-bottom:10px}
+.card h4{color:#fff;font-size:13.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.inp{background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:7px 10px;font:12.5px Consolas,"Microsoft YaHei",monospace;color:#c9d1d9;word-break:break-all}
+.kv{display:grid;grid-template-columns:110px 1fr auto;gap:6px 10px;font-size:12.5px;align-items:center;margin-top:10px}
+.kv .k2{color:#6b7684}
+.kv .v{font-family:Consolas,monospace;color:#c9d1d9}
+.cp{font-size:10.5px;color:#5aa9ff}
+.warnline{background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:6px 10px;color:#e0a84a;font-size:11.5px;margin-top:10px;line-height:1.6}
+.jwt .h{color:#ef6b6b}.jwt .p{color:#c678dd}.jwt .sg{color:#5aa9ff}
+.diff{font:11.5px/1.7 Consolas,monospace;background:#0b0d11;border:1px solid #232a34;border-radius:6px;overflow:hidden}
+.diff div{padding:0 10px}
+.diff .del{background:#241517;color:#f19a9a}.diff .add{background:#13201a;color:#7fd3a6}
+.rule{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:15px 19px;font-size:12.5px;line-height:1.9}
+.rule h4{color:#fff;font-size:13.5px;margin:8px 0 2px}
+.rule h4:first-child{margin-top:0}
+</style></head><body>
+
+<div class="cap">图 1 · 工具箱（以 JSON 为例）</div>
+<div class="capd">左侧栏新加「🧰 工具箱」，打开是一个标签页：左边是工具列表（可以搜），右边是当前工具。全部在本机离线处理，不联网，不记录内容。关掉标签页内容就没了（不会存到磁盘），避免把生产的 token、配置留在电脑上。</div>
+<div class="shot">
+  <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.24 · 运维交付工具</span></div>
+  <div class="mid">
+    <div class="rl"><div>🏠</div><div>▤</div><div style="width:22px;height:1px;background:#2a323d"></div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div><div>⇵</div><div>⏱</div><div class="on">🧰</div><div style="margin-top:auto">⚑</div><div style="margin-bottom:8px">⚙</div></div>
+    <div class="main">
+      <div class="tabs"><span>SSH app-01</span><span class="on">🧰 工具箱 ✕</span></div>
+      <div class="tb">
+        <div class="tl">
+          <div class="srch">⌕ 搜工具</div>
+          <div class="g">格式</div>
+          <div class="it on"><i>{ }</i>JSON 格式化</div>
+          <div class="it"><i>⇆</i>文本对比</div>
+          <div class="g">编码</div>
+          <div class="it"><i>B64</i>Base64</div>
+          <div class="it"><i>%</i>URL 编解码</div>
+          <div class="it"><i>JWT</i>JWT 解码</div>
+          <div class="it"><i>#</i>哈希 MD5/SHA</div>
+          <div class="g">转换</div>
+          <div class="it"><i>⏱</i>时间戳</div>
+          <div class="it"><i>🖧</i>子网计算</div>
+        </div>
+        <div class="wk">
+          <div class="wh"><b>JSON 格式化</b><span class="d">粘贴进左边，右边实时出结果</span></div>
+          <div class="bar"><span class="seg"><span class="on">格式化</span><span>压缩</span><span>转义字符串</span><span>去转义</span></span>
+            <span class="seg"><span class="on">缩进 2</span><span>4</span><span>Tab</span></span>
+            <span class="btn">键排序</span><span style="flex:1"></span><span class="btn">清空</span><span class="btn pri">复制结果</span></div>
+          <div class="two">
+            <div class="ed"><div class="lab">输入<span>粘贴 / 拖入文件</span></div>
+              <div class="ln">1</div><div class="cd">{"code":0,"data":{"token":"eyJhbGciOi...","expire":1795662096,"list":[{"id":1,"name":"app-01","ok":true},{"id":2,"name":"db","ok":false}]},"msg":null}</div></div>
+            <div class="ed"><div class="lab">结果<span class="ok">✓ 合法 JSON · 3 层 · 186 字节</span></div>
+              <div class="ln">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16</div>
+              <div class="cd">{
+  <span class="k">"code"</span>: <span class="n">0</span>,
+  <span class="k">"data"</span>: {
+    <span class="k">"token"</span>: <span class="s">"eyJhbGciOi..."</span>,
+    <span class="k">"expire"</span>: <span class="n">1795662096</span>,  <span class="d">// 2026-11-26 11:01:36</span>
+    <span class="k">"list"</span>: [
+      { <span class="k">"id"</span>: <span class="n">1</span>, <span class="k">"name"</span>: <span class="s">"app-01"</span>, <span class="k">"ok"</span>: <span class="b">true</span> },
+      { <span class="k">"id"</span>: <span class="n">2</span>, <span class="k">"name"</span>: <span class="s">"db"</span>, <span class="k">"ok"</span>: <span class="b">false</span> }
+    ]
+  },
+  <span class="k">"msg"</span>: <span class="b">null</span>
+}</div></div>
+          </div>
+          <div class="st d">格式不对时标出第几行第几列、错在哪（比如「多了逗号」）。看起来像时间戳的数字后面会提示对应的日期。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="background:#121a16;border-top:1px solid #232a34;font-size:10.5px;color:#6b7684;display:flex;align-items:center;padding:0 12px;gap:12px"><span>● 已解锁</span><span>工具箱：本机处理，不联网</span></div>
+</div>
+
+<div class="cap">图 2 · 编码类：Base64 / JWT / 哈希</div>
+<div class="capd">输入框和结果都能一键复制。中文按 UTF-8 处理不乱码。JWT 只解码不验签，会写清楚；有过期时间的直接算出还剩多久。</div>
+<div class="row3">
+  <div class="card"><div class="lbl">Base64</div>
+    <h4>Base64 <span class="seg"><span class="on">解码</span><span>编码</span></span><span class="seg"><span class="on">标准</span><span>URL 安全</span></span></h4>
+    <div class="inp" style="height:64px">eyJ1c2VyIjoi5byg5LiJIiwicm9sZSI6ImFkbWluIn0=</div>
+    <div style="text-align:center;color:#5b6572;margin:6px 0">↓</div>
+    <div class="inp" style="height:64px;color:#7fd3a6">{"user":"张三","role":"admin"}</div>
+    <div class="st ok" style="margin-top:8px">✓ 解出来是 JSON <span class="cp" style="margin-left:6px">→ 用 JSON 工具打开</span></div>
+    <div class="st d" style="margin-top:6px">解出来不是文本（比如图片、压缩包）时显示十六进制，可以另存为文件。</div>
+  </div>
+  <div class="card jwt"><div class="lbl">JWT 解码</div>
+    <h4>JWT 解码</h4>
+    <div class="inp" style="font-size:11.5px"><span class="h">eyJhbGciOiJIUzI1NiJ9</span>.<span class="p">eyJzdWIiOiJ6aGFuZ3NhbiIsImV4cCI6MTc5NTY2MjA5Nn0</span>.<span class="sg">k3Jx9Qw…</span></div>
+    <div class="kv">
+      <span class="k2">算法</span><span class="v">HS256</span><span></span>
+      <span class="k2">用户 sub</span><span class="v">zhangsan</span><span class="cp">复制</span>
+      <span class="k2">过期 exp</span><span class="v">2026-11-26 11:01:36</span><span class="ok">还剩 1 小时 52 分</span>
+    </div>
+    <div class="warnline">只解码，不校验签名：不能用来判断这个 token 是不是真的。</div>
+  </div>
+  <div class="card"><div class="lbl">哈希</div>
+    <h4>哈希 <span class="seg"><span class="on">文本</span><span>文件</span></span></h4>
+    <div class="inp" style="height:46px">The quick brown fox jumps over the lazy dog</div>
+    <div class="kv">
+      <span class="k2">MD5</span><span class="v" style="font-size:11px">9e107d9d372bb6826bd81d3542a419d6</span><span class="cp">复制</span>
+      <span class="k2">SHA1</span><span class="v" style="font-size:11px">2fd4e1c67a2d28fced849ee1bb76e739…</span><span class="cp">复制</span>
+      <span class="k2">SHA256</span><span class="v" style="font-size:11px">d7a8fbb307d7809469ca9abcb0082e4f…</span><span class="cp">复制</span>
+    </div>
+    <div class="lab" style="font-size:11.5px;color:#8b95a3;margin-top:10px">核对：粘贴对方给的值</div>
+    <div class="inp" style="font-size:11px">d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592</div>
+    <div class="st ok" style="margin-top:6px">✓ 和 SHA256 一致</div>
+  </div>
+</div>
+
+<div class="cap">图 3 · 转换类：时间戳 / 子网 / 文本对比</div>
+<div class="capd">时间戳自动识别秒和毫秒，也能直接粘日志里的时间格式。子网计算输入 CIDR 或者 IP + 掩码都行，还能判断一个 IP 在不在这个网段里。</div>
+<div class="row3">
+  <div class="card"><div class="lbl">时间戳</div>
+    <h4>时间戳 <span class="d" style="font-size:11.5px;font-weight:400">现在 1795662096 <span class="cp">复制</span></span></h4>
+    <div class="inp">1795662096123</div>
+    <div class="kv">
+      <span class="k2">识别为</span><span class="v">毫秒</span><span></span>
+      <span class="k2">北京时间</span><span class="v">2026-11-26 11:01:36.123</span><span class="cp">复制</span>
+      <span class="k2">UTC</span><span class="v">2026-11-26 03:01:36.123Z</span><span class="cp">复制</span>
+      <span class="k2">距现在</span><span class="v">3 分钟前</span><span></span>
+    </div>
+    <div class="lab" style="font-size:11.5px;color:#8b95a3;margin-top:12px">日期 → 时间戳</div>
+    <div class="inp">2026-11-26 11:01:36</div>
+    <div class="kv"><span class="k2">秒</span><span class="v">1795662096</span><span class="cp">复制</span><span class="k2">毫秒</span><span class="v">1795662096000</span><span class="cp">复制</span></div>
+  </div>
+  <div class="card"><div class="lbl">子网计算</div>
+    <h4>子网计算</h4>
+    <div class="inp">172.16.28.0/22</div>
+    <div class="kv">
+      <span class="k2">网段</span><span class="v">172.16.28.0 – 172.16.31.255</span><span></span>
+      <span class="k2">可用主机</span><span class="v">172.16.28.1 – 172.16.31.254（1022 个）</span><span></span>
+      <span class="k2">掩码</span><span class="v">255.255.252.0</span><span class="cp">复制</span>
+      <span class="k2">反掩码</span><span class="v">0.0.3.255</span><span></span>
+      <span class="k2">广播地址</span><span class="v">172.16.31.255</span><span></span>
+    </div>
+    <div class="lab" style="font-size:11.5px;color:#8b95a3;margin-top:12px">这个 IP 在网段里吗</div>
+    <div class="inp">172.16.30.15</div>
+    <div class="st ok" style="margin-top:6px">✓ 在 172.16.28.0/22 里</div>
+  </div>
+  <div class="card"><div class="lbl">文本对比</div>
+    <h4>文本对比 <span class="seg"><span class="on">按行</span><span>忽略空格</span></span></h4>
+    <div class="diff">
+      <div>server.port=8080</div>
+      <div class="del">- spring.datasource.url=jdbc:mysql://10.8.1.30:3306/app</div>
+      <div class="add">+ spring.datasource.url=jdbc:mysql://10.8.1.31:3306/app</div>
+      <div>spring.redis.host=10.8.1.40</div>
+      <div class="del">- logging.level.root=INFO</div>
+      <div class="add">+ logging.level.root=DEBUG</div>
+      <div class="add">+ feature.new-login=true</div>
+    </div>
+    <div class="st d" style="margin-top:8px">左右两个输入框分别粘两份配置；也可以拖两个文件进来。共 2 处修改、1 处新增。</div>
+  </div>
+</div>
+
+<div class="cap">还有一个：URL 编解码</div>
+<div class="rule">
+  <h4>URL 编解码</h4>
+  和 Base64 一个样式：上面输入，下面结果。支持整段 URL 解码（自动把查询参数拆成表格，一行一个参数），也支持只编码一个参数值。
+  <h4>和别的地方的联动（这一期先不做）</h4>
+  以后接口调试的响应区、终端里选中的文字，可以右键「用工具箱打开」直接送进来。这次先把工具本身做好。
+  <h4>第一批 8 个工具</h4>
+  JSON 格式化 · 文本对比 · Base64 · URL 编解码 · JWT 解码 · 哈希 · 时间戳 · 子网计算
+</div>
+</body></html>

@@ -1,0 +1,11 @@
+1.1.1: SQL result tabs like Navicat, 执行选中, structure view fix, ES 复制 JSON
+
+User feedback 2026-12-02 (screenshots):
+- 结构 view: 主键 column was an icon-only, minimum-width column and 默认值 text ran under it.
+  Fixed widths for #, 可空, 主键; the key column shows the key icon + 是.
+- Several statements: results were stacked one under another. Now Navicat-style tabs
+  信息 · 结果 1 · 结果 2 … (one per statement that returns rows, row count on the tab; 信息 lists
+  every statement with rows / affected / time and links to its tab). One statement: unchanged.
+- 执行 reads 执行选中 while text is selected in the editor (it already ran only the selection).
+- ES result: 复制 JSON copies the whole response, formatted, in either view.
+Regression: shelldeck-it/shot75.js (9 checks against real MySQL and ES).

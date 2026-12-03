@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.work{display:grid;grid-template-columns:1fr 520px;min-height:0}
+.ct{padding:16px 20px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}
+.sub{display:flex;gap:4px;border-bottom:1px solid #232a34}
+.sub span{padding:8px 14px;color:#8b95a3}.sub .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{padding:12px 14px}.kpi small{color:#6b7684;font-size:11.5px}.kpi b{display:block;font-size:22px;color:#fff;margin-top:4px;font-weight:600}
+.kpi .s{font-size:11.5px;margin-top:2px}
+.ghd{display:flex;align-items:center;gap:10px}
+.ghd .nm{font-size:15px;color:#fff;font-weight:600}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px}.p-ok{background:#1a2a22;color:#4cc38a}.p-w{background:#33281a;color:#e0a84a}.p-r{background:#3a1a1c;color:#ef6b6b}
+.hc{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.flt{display:flex;gap:8px;align-items:center}
+.fi{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 10px;color:#8b95a3;font-family:Consolas,monospace;font-size:12px}
+.q{border-left:1px solid #232a34;background:#12151b;display:grid;grid-template-rows:44px 40px 250px 34px 1fr;min-height:0}
+.qh{display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid #232a34}.qh b{color:#fff}
+.qbar{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #1d232c}
+.meth{background:#1c2c38;color:#58a6ff;font-weight:600;font-size:11.5px;padding:3px 8px;border-radius:4px}
+.ed{font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;padding:10px 0;background:#0f1115;overflow:hidden;display:grid;grid-template-columns:34px 1fr}
+.ln{color:#3a434f;text-align:right;padding-right:10px}
+.k{color:#79b8ff}.s1{color:#a5d6a7}.n1{color:#e0a84a}
+.rh{display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid #232a34;border-bottom:1px solid #232a34;font-size:12px}
+.rh .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a;padding:8px 0}
+.res{overflow:hidden;font-size:12px}
+.res td{padding:6px 10px;font-family:Consolas,monospace;font-size:11.5px}
+.res th{padding:6px 10px}
+</style></head><body><div class="app">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">文件</span><span class="d">会话</span><span class="d">视图</span><span class="d">工具</span><div class="search">搜索主机、命令、文件… <kbd>Ctrl K</kbd></div><div class="win">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇅</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side">
+<h4>es-prod <span>⟳</span></h4>
+<div class="grp">▾ 节点 <small class="d" style="margin-left:auto">3</small></div>
+<div class="h i1"><span class="dot"></span>es-node-1 · 10.20.1.41<small>主</small></div>
+<div class="h i1"><span class="dot"></span>es-node-2 · 10.20.1.42</div>
+<div class="h i1"><span class="dot warn"></span>es-node-3 · 10.20.1.43<small class="y">磁盘 87%</small></div>
+<div class="grp">▾ 索引 <small class="d" style="margin-left:auto">64</small></div>
+<div class="h i1 sel"><span class="dot warn"></span>park-alarm-2026.11<small>3P·1R</small></div>
+<div class="h i1"><span class="dot"></span>park-alarm-2026.10<small>3P·1R</small></div>
+<div class="h i1"><span class="dot"></span>park-access-log-*<small>30 个</small></div>
+<div class="h i1"><span class="dot"></span>device-info<small>1P·1R</small></div>
+<div class="h i1 d">… 还有 30 个</div>
+<div class="grp">▾ 别名 <small class="d" style="margin-left:auto">6</small></div>
+<div class="h i1">park-alarm → 2026.11</div>
+<div class="h i1">device → device-info</div>
+<div class="grp">▸ 索引模板 <small class="d" style="margin-left:auto">9</small></div>
+<div class="grp">▸ 快照仓库 <small class="d" style="margin-left:auto">1</small></div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab"><span class="ty ty-ssh">SSH</span>app-01<span class="x">✕</span></div><div class="tab"><span class="ty ty-kfk">KFK</span>kafka-prod<span class="x">✕</span></div><div class="tab on"><span class="ty ty-es">ES</span>es-prod<span class="tag t-prod">生产</span><span class="x">✕</span></div></div>
+<div class="work">
+<div class="ct">
+<div class="ghd"><span class="d">集群 /</span><span class="nm">park-es</span><span class="pill p-w">● Yellow</span><span class="pill p-ok">3 节点 · 7.17.14</span><span style="margin-left:auto" class="btn">⟳ 每 10 秒刷新</span></div>
+<div class="sub"><span>概览</span><span class="on">索引</span><span>分片</span><span>节点</span><span>任务</span></div>
+<div class="kpis">
+<div class="card kpi"><small>集群状态</small><b class="y">Yellow</b><div class="s y">4 个副本分片未分配</div></div>
+<div class="card kpi"><small>文档总数</small><b>12.8 亿</b><div class="s d">今日新增 1,862 万</div></div>
+<div class="card kpi"><small>存储</small><b>1.42 TB</b><div class="s y">es-node-3 磁盘 87%，超过 85% 水位</div></div>
+<div class="card kpi"><small>写入 / 查询</small><b>3,410<span class="d" style="font-size:13px"> /秒</span></b><div class="s d">查询 86 /秒 · 平均 42ms</div></div>
+</div>
+<div class="flt"><span class="fi" style="flex:1">park-*</span><span class="btn">只看异常</span><span class="btn">⇅ 按大小</span></div>
+<div class="card" style="overflow:hidden"><table>
+<tr><th>索引</th><th>健康</th><th>状态</th><th>主/副</th><th>文档数</th><th>大小</th><th>别名</th></tr>
+<tr class="sel"><td>park-alarm-2026.11</td><td><span class="hc" style="background:#e0a84a"></span><span class="y">yellow</span></td><td>open</td><td class="mono">3 / 1</td><td class="mono">48,203,117</td><td class="mono">36.2 GB</td><td class="d">park-alarm</td></tr>
+<tr><td>park-alarm-2026.10</td><td><span class="hc" style="background:#4cc38a"></span>green</td><td>open</td><td class="mono">3 / 1</td><td class="mono">61,448,902</td><td class="mono">44.9 GB</td><td class="d">—</td></tr>
+<tr><td>park-access-log-2026.11.23</td><td><span class="hc" style="background:#e0a84a"></span><span class="y">yellow</span></td><td>open</td><td class="mono">5 / 1</td><td class="mono">18,620,330</td><td class="mono">12.1 GB</td><td class="d">—</td></tr>
+<tr><td>park-access-log-2026.11.22</td><td><span class="hc" style="background:#4cc38a"></span>green</td><td>open</td><td class="mono">5 / 1</td><td class="mono">22,104,876</td><td class="mono">14.4 GB</td><td class="d">—</td></tr>
+<tr><td>device-info</td><td><span class="hc" style="background:#4cc38a"></span>green</td><td>open</td><td class="mono">1 / 1</td><td class="mono">86,204</td><td class="mono">58 MB</td><td class="d">device</td></tr>
+<tr><td>park-access-log-2026.08.01</td><td><span class="hc" style="background:#3a434f"></span><span class="d">—</span></td><td class="d">close</td><td class="mono">5 / 1</td><td class="mono d">—</td><td class="mono d">—</td><td class="d">—</td></tr>
+</table></div>
+<div class="card" style="padding:12px 14px;font-size:12.5px;line-height:1.7;border-color:#4a3a20;background:#1c1810"><b class="y">💡 诊断提示</b>　4 个副本分片未分配，原因：<b>es-node-3 磁盘超过 85% 低水位</b>，集群不再往该节点分配分片。<br>建议：<span class="b">在 10.20.1.43 上打开终端看磁盘</span>　·　<span class="b">查看可删除的旧索引（按日期）</span>　·　<span class="b">查看分配原因 _cluster/allocation/explain</span></div>
+</div>
+<div class="q">
+<div class="qh"><b>⌕ 查询控制台</b><span class="d" style="font-size:12px">DSL · 自动补全索引名和字段</span><span class="d" style="margin-left:auto">历史 ▾</span></div>
+<div class="qbar"><span class="meth">GET</span><span class="fi" style="flex:1;color:#c9d1d9">park-alarm/_search</span><span class="btn pri">▶ 执行 <span style="opacity:.7">Ctrl+Enter</span></span></div>
+<div class="ed"><div class="ln">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12</div><div>{<br>&nbsp;&nbsp;<span class="k">"size"</span>: <span class="n1">20</span>,<br>&nbsp;&nbsp;<span class="k">"query"</span>: { <span class="k">"bool"</span>: { <span class="k">"filter"</span>: [<br>&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="k">"term"</span>: { <span class="k">"level"</span>: <span class="s1">"CRITICAL"</span> } },<br>&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="k">"range"</span>: { <span class="k">"@timestamp"</span>: { <span class="k">"gte"</span>: <span class="s1">"now-1h"</span> } } }<br>&nbsp;&nbsp;] } },<br>&nbsp;&nbsp;<span class="k">"sort"</span>: [ { <span class="k">"@timestamp"</span>: <span class="s1">"desc"</span> } ]<br>}<br><br><span class="d">// 只读连接只放行 GET / _search / _cat / _count</span><br><span class="d">// DELETE、_delete_by_query、关闭索引 需输入连接名确认</span><br></div></div>
+<div class="rh"><span class="on">表格</span><span class="d">JSON</span><span class="d" style="margin-left:auto">命中 1,284 · 用时 38ms · 显示 20 条</span><span class="b">导出 CSV</span></div>
+<div class="res"><table>
+<tr><th>@timestamp</th><th>device_id</th><th>level</th><th>msg</th></tr>
+<tr><td>11-23 10:41:07</td><td>CAM-A3-017</td><td class="r">CRITICAL</td><td>离线超过 300s</td></tr>
+<tr><td>11-23 10:40:52</td><td>GATE-N2-004</td><td class="r">CRITICAL</td><td>闸机通讯中断</td></tr>
+<tr><td>11-23 10:39:18</td><td>CAM-A3-021</td><td class="r">CRITICAL</td><td>离线超过 300s</td></tr>
+<tr><td>11-23 10:36:44</td><td>CAM-B1-102</td><td class="r">CRITICAL</td><td>视频流丢失</td></tr>
+<tr><td>11-23 10:35:02</td><td>NVR-02</td><td class="r">CRITICAL</td><td>硬盘 3 异常</td></tr>
+<tr><td>11-23 10:31:47</td><td>CAM-A3-017</td><td class="r">CRITICAL</td><td>离线超过 300s</td></tr>
+</table></div>
+</div>
+</div></div>
+</div>
+<div class="status"><span class="g">● 已连接</span><span>Elasticsearch 7.17.14 · 3 节点</span><span>HTTPS · 用户名密码 · 自签 CA</span><span>经 jump-01 隧道</span><span style="margin-left:auto">生产环境 · 写操作需确认</span></div>
+</div></body></html>

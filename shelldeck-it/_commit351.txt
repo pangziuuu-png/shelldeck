@@ -1,0 +1,19 @@
+0.35.1: SSH / MySQL / Redis tabs laid out as the reference design
+
+User feedback on 0.35.0: the tabs deviated from the design. Content layouts now follow it;
+features the design leaves out moved to menus or tooltips instead of being removed.
+
+- SSH: terminal fills the left column; transfers show at the bottom of the file panel (hidden
+  when idle). File list is plain rows (icon / name / size); mtime and mode in the tooltip, rename
+  in the row menu and right-click. Header buttons: record, command library, search, split,
+  reconnect, side panel. Paste / history / probe in the terminal right-click menu.
+- MySQL/PG: database picker + flat table list with row counts, 视图 and 函数/过程 sections. One
+  editor with line numbers, no inner query tabs. Query bar: 执行 / 格式化 / 命令库 / 历史;
+  EXPLAIN in the editor right-click menu. Clicking a table writes the select and shows its
+  editable rows below, with the design's result bar (rows, ms, pager, page size, CSV, commit).
+  结构 / 索引 / DDL / WHERE filter under 查看. Picking a database switches the session (USE /
+  search_path) without touching the editor text. Added a light SQL formatter.
+- Redis: pattern box with type chips (全部 / string / hash / list / set / zset), no SCAN button;
+  footer 已扫描 N / DBSIZE. Key header shows TTL, MEMORY USAGE size and element count with
+  设置 TTL / 复制 / 删除; 刷新 and 重命名 under 更多. Plain field / value table. Command panel
+  titled 命令 and open by default.

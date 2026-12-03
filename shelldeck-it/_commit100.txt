@@ -1,0 +1,9 @@
+ShellDeck 1.0.0
+
+- 新建连接 / 编辑连接 dialog laid out as the reference design (connForm): 类型 + 环境, 名称,
+  主机 / 端口 / 用户名 on one row, 跳板机, 只读 and 危险命令要确认 cards, vault note; buttons
+  取消 · 测试连接 · 保存并打开. Kept: auth method, key, password with 不保存密码，每次连接时输入
+  (password box replaced, note changes), host key, TLS and type-specific fields. Switching back to
+  SSH refills the user name. Regression: shelldeck-it/shot73.js (11 checks).
+- Version 1.0.0. Published to https://172.16.28.99:8443 stable, 100%, min-version 1.0.0 (every
+  older client must update). Release notes: shelldeck-it/_notes-1.0.0.md.

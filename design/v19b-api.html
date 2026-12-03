@@ -1,0 +1,190 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1600px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:860px;background:#0f1115}
+.shot .app{height:860px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 1fr}
+/* ---- new look ---- */
+.wrap{display:grid;grid-template-columns:250px 1fr;height:calc(100% - 36px);min-height:0}
+.lft{background:#12151b;border-right:1px solid #232a34;display:flex;flex-direction:column;min-height:0}
+.lft .top{padding:12px 12px 8px}
+.srch{display:flex;align-items:center;gap:7px;background:#0b0d11;border:1px solid #232a34;border-radius:7px;padding:6px 10px;color:#5b6572;font-size:12px}
+.newb{display:flex;gap:6px;margin-top:8px}
+.newb span{flex:1;text-align:center;border:1px solid #2a323d;border-radius:6px;padding:5px 0;font-size:12px;color:#c9d1d9;background:#161a21}
+.newb span.p{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.seg{display:flex;margin:4px 12px 6px;background:#0b0d11;border:1px solid #232a34;border-radius:7px;padding:2px}
+.seg span{flex:1;text-align:center;padding:4px 0;font-size:12px;color:#8b95a3;border-radius:5px}
+.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.seg small{color:#5b6572;margin-left:4px;font-weight:400}
+.list{flex:1;overflow:hidden;padding:0 8px 10px;font-size:12.5px}
+.fold{display:flex;align-items:center;gap:6px;padding:6px 8px 4px;color:#8b95a3;font-weight:600;font-size:12px}
+.fold small{margin-left:auto;color:#5b6572;font-weight:400}
+.li{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;color:#c9d1d9;margin:1px 0}
+.li.sel{background:#1a2330;box-shadow:inset 0 0 0 1px #22405a}
+.li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.li .sub{display:block;font-size:10.5px;color:#5b6572;font-family:Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb{font-family:Consolas,monospace;font-size:9.5px;font-weight:700;border-radius:4px;padding:2px 0;width:42px;text-align:center;flex:none;letter-spacing:.3px}
+.mb.get{color:#4cc38a;background:#13201a}.mb.post{color:#e0a84a;background:#221c10}.mb.put{color:#5aa9ff;background:#13202e}.mb.del{color:#ef6b6b;background:#241517}
+.stp{font-family:Consolas,monospace;font-size:10.5px;flex:none}
+.stp.ok{color:#4cc38a}.stp.bad{color:#ef6b6b}
+.hgrp{font-size:10.5px;color:#5b6572;margin:10px 8px 3px;letter-spacing:.3px}
+.main2{display:flex;flex-direction:column;min-width:0;min-height:0;background:#0f1115}
+.rtabs{display:flex;align-items:stretch;height:36px;background:#12151b;border-bottom:1px solid #232a34;font-size:12.5px}
+.rtabs span{display:flex;align-items:center;gap:8px;padding:0 14px;color:#8b95a3;border-right:1px solid #1d232c}
+.rtabs span.on{background:#0f1115;color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.rtabs span .x{color:#4b5563;font-size:11px}
+.bar{margin:14px 16px 0;display:flex;align-items:stretch;border:1px solid #2a323d;border-radius:9px;background:#0b0d11;overflow:hidden;height:40px}
+.bar .env{display:flex;align-items:center;gap:6px;padding:0 12px;border-right:1px solid #232a34;font-size:12.5px;color:#c9d1d9;background:#12151b}
+.bar .meth{display:flex;align-items:center;gap:6px;padding:0 14px;border-right:1px solid #232a34;font-family:Consolas,monospace;font-weight:700;font-size:13px;color:#e0a84a;background:#12151b}
+.bar .u{flex:1;display:flex;align-items:center;padding:0 12px;font-family:Consolas,monospace;font-size:13px;color:#e6edf3}
+.bar .u .v{color:#e0a84a;background:#2a2212;border-radius:3px;padding:0 3px}
+.bar .go{background:#2e8b5f;color:#fff;display:flex;align-items:center;padding:0 22px;font-weight:700;font-size:13px}
+.savebtn{margin-left:8px;border:1px solid #2a323d;border-radius:9px;display:flex;align-items:center;padding:0 14px;font-size:12.5px;color:#c9d1d9;background:#161a21}
+.meta{display:flex;align-items:center;gap:10px;margin:7px 18px 0;font-size:11.5px}
+.meta .real{color:#6b7684;font-family:Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .real b{color:#9fb6cc;font-weight:400}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #2a323d;border-radius:12px;padding:2px 10px;font-size:11.5px;color:#c9d1d9;background:#12151b;white-space:nowrap}
+.pill.tun{border-color:#22405a;color:#58a6ff;background:#101a26}
+.pill .dd{color:#5b6572}
+.pill input{margin:0}
+.subt{display:flex;gap:4px;margin:14px 16px 0;border-bottom:1px solid #232a34}
+.subt span{padding:8px 14px;font-size:12.5px;color:#8b95a3;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subt span.on{color:#fff;border-bottom-color:#4cc38a;font-weight:600}
+.subt .cnt{display:inline-block;min-width:16px;text-align:center;font-size:10.5px;border-radius:8px;background:#1e2530;color:#8b95a3;padding:0 5px;margin-left:5px;font-weight:400}
+.subt span.on .cnt{background:#1f2a24;color:#4cc38a}
+.kv{margin:10px 16px 0;border:1px solid #232a34;border-radius:8px;overflow:hidden}
+.kvh,.kvr{display:grid;grid-template-columns:34px 1fr 1.4fr 1.2fr 34px;align-items:center}
+.kvh{background:#12151b;font-size:11px;color:#6b7684;height:30px;border-bottom:1px solid #232a34}
+.kvh div{padding:0 10px}
+.kvr{height:34px;border-bottom:1px solid #1a1f27;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12.5px}
+.kvr:last-child{border-bottom:none}
+.kvr div{padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kvr .k{color:#e6edf3}.kvr .val{color:#c9d1d9}.kvr .val .v{color:#e0a84a}
+.kvr .ds{color:#5b6572;font-family:"Microsoft YaHei";font-size:12px}
+.kvr.ph div{color:#4b5563}
+.kvr.off .k,.kvr.off .val{color:#5b6572;text-decoration:line-through}
+.cb{width:14px;height:14px;border-radius:4px;background:#2e8b5f;display:inline-block;vertical-align:middle;position:relative}
+.cb:after{content:'✓';color:#fff;font-size:10px;position:absolute;left:3px;top:-1px}
+.cb.off{background:none;border:1px solid #3b4553}.cb.off:after{content:''}
+.del{color:#4b5563;text-align:center}
+.bulk{margin:6px 16px 0;font-size:11.5px;color:#5aa9ff;display:flex;gap:14px}
+.resp{margin-top:16px;border-top:1px solid #232a34;flex:1;display:flex;flex-direction:column;min-height:0;background:#0b0d11}
+.rsh{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid #1d232c}
+.big{display:flex;align-items:center;gap:8px}
+.code{font-family:Consolas,monospace;font-weight:700;font-size:14px;color:#4cc38a;background:#13201a;border:1px solid #2e4a3c;border-radius:6px;padding:2px 10px}
+.met{display:flex;gap:16px;font-size:12px;color:#8b95a3}
+.met b{color:#e6edf3;font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
+.rtab{margin-left:auto;display:flex;background:#12151b;border:1px solid #232a34;border-radius:7px;padding:2px}
+.rtab span{padding:3px 12px;font-size:12px;color:#8b95a3;border-radius:5px}
+.rtab span.on{background:#1e2530;color:#fff}
+.ico{display:flex;gap:6px}
+.ico span{border:1px solid #2a323d;border-radius:6px;padding:3px 10px;font-size:11.5px;color:#c9d1d9;background:#12151b}
+.json{flex:1;padding:12px 16px;font-family:Consolas,monospace;font-size:12.5px;line-height:1.7;color:#c9d1d9;overflow:hidden;display:grid;grid-template-columns:34px 1fr}
+.ln{color:#3b4553;text-align:right;padding-right:12px;user-select:none}
+.jk{color:#9fb6cc}.js{color:#7fd3a6}.jn{color:#e0a84a}.jb{color:#c678dd}
+.tw{color:#4b5563}
+.note{margin:16px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+.cmp{margin:0 30px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cmp img{width:100%;border:1px solid #2a323d;border-radius:6px}
+.cmp .t{color:#8b95a3;font-size:12px;margin-bottom:6px}
+</style></head><body>
+
+<div class="cap">接口调试界面重新设计（同样的功能，按专业调试工具的样子重排）</div>
+<div class="capd">左边：搜索 + 新建，「收藏 / 历史」两个分段切换，每条显示方法徽标、名称和路径。右边：一条整体的请求栏（环境 | 方法 | 地址 | 发送），下面是参数表和响应区。</div>
+<div class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.19.1</span></div>
+  <div class="body">
+    <div class="rail"><div class="on">▤</div><div>🏠</div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div></div>
+    <div class="main" style="display:block">
+      <div class="tabs" style="height:36px"><div class="tab">▤ 项目</div><div class="tab"><span class="dot"></span><span class="ty ty-ssh">SSH</span>131-ssh</div><div class="tab on">⚡ liteaiss 接口</div></div>
+      <div class="wrap">
+        <div class="lft">
+          <div class="top">
+            <div class="srch">⌕ 搜索名称或路径</div>
+            <div class="newb"><span class="p">＋ 新建请求</span><span>⇩ 导入 curl</span><span>{ } 变量</span></div>
+          </div>
+          <div class="seg"><span class="on">收藏<small>5</small></span><span>历史<small>12</small></span></div>
+          <div class="list">
+            <div class="fold">▾ 📁 权益<small>3</small></div>
+            <div class="li sel"><span class="mb post">POST</span><span class="nm">应用权益列表<span class="sub">/avs/v2/api/rights/app/list</span></span></div>
+            <div class="li"><span class="mb get">GET</span><span class="nm">权益详情<span class="sub">/avs/v2/api/rights/{id}</span></span></div>
+            <div class="li"><span class="mb del">DEL</span><span class="nm">删除权益<span class="sub">/avs/v2/api/rights/{id}</span></span></div>
+            <div class="fold">▾ 📁 认证<small>2</small></div>
+            <div class="li"><span class="mb post">POST</span><span class="nm">登录<span class="sub">/avs/v2/api/login</span></span></div>
+            <div class="li"><span class="mb get">GET</span><span class="nm">当前用户<span class="sub">/avs/v2/api/user/me</span></span></div>
+            </div>
+        </div>
+        <div class="main2">
+          <div class="rtabs"><span class="on"><span class="mb post" style="width:auto;padding:1px 5px">POST</span>应用权益列表<span class="x">✕</span></span><span><span class="mb get" style="width:auto;padding:1px 5px">GET</span>权益详情<span class="x">✕</span></span><span>＋</span></div>
+          <div style="display:flex;align-items:stretch">
+            <div class="bar" style="flex:1;margin-right:0">
+              <div class="env"><span class="tag t-test">测试</span><span class="dd" style="color:#5b6572">▾</span></div>
+              <div class="meth">POST <span style="color:#5b6572">▾</span></div>
+              <div class="u">https://<span class="v">{ip}</span>:10002/avs/v2/api/rights/app/list</div>
+              <div class="go">发送 ▶</div>
+            </div>
+            <div class="savebtn" style="margin:14px 16px 0 8px;height:40px">💾 保存</div>
+          </div>
+          <div class="meta">
+            <span class="real">实际发送 <b>https://172.16.28.54:10002/avs/v2/api/rights/app/list</b></span>
+            <span style="margin-left:auto;display:flex;gap:8px">
+              <span class="pill">路由：自动 <span class="dd">▾</span></span>
+              <span class="pill"><span class="cb" style="width:12px;height:12px"></span> 忽略证书错误</span>
+            </span>
+          </div>
+          <div class="subt">
+            <span class="on">Params<span class="cnt">2</span></span><span>Headers<span class="cnt">3</span></span><span>Body<span class="cnt">JSON</span></span><span>认证<span class="cnt">Bearer</span></span>
+          </div>
+          <div class="kv">
+            <div class="kvh"><div></div><div>参数名</div><div>值</div><div>说明</div><div></div></div>
+            <div class="kvr"><div><span class="cb"></span></div><div class="k">pageNo</div><div class="val">1</div><div class="ds">页码</div><div class="del">✕</div></div>
+            <div class="kvr"><div><span class="cb"></span></div><div class="k">pageSize</div><div class="val">20</div><div class="ds"></div><div class="del">✕</div></div>
+            <div class="kvr off"><div><span class="cb off"></span></div><div class="k">appId</div><div class="val"><span class="v">{appId}</span></div><div class="ds">暂时不带</div><div class="del">✕</div></div>
+            <div class="kvr ph"><div></div><div>添加参数…</div><div>值，可以用 {变量}</div><div></div><div></div></div>
+          </div>
+          <div class="bulk"><span>批量编辑</span><span>从地址栏同步</span></div>
+          <div class="resp">
+            <div class="rsh">
+              <div class="big"><span class="code">200 OK</span></div>
+              <div class="met"><span>耗时<b>43 ms</b></span><span>大小<b>722 B</b></span><span class="pill tun" style="margin-left:4px">⇄ 直连</span></div>
+              <div class="rtab"><span class="on">Body</span><span>Headers 20</span></div>
+              <div class="ico"><span>⌕ 搜索</span><span>⧉ 复制</span><span>{ } 复制为 curl</span></div>
+            </div>
+            <div class="json">
+<div class="ln">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15</div>
+<div>{<br>
+&nbsp;&nbsp;<span class="tw">▾</span> <span class="jk">"resultCode"</span>: <span class="jn">0</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"traceId"</span>: <span class="js">"ac101c36179558897189694094F9GOrp"</span>,<br>
+&nbsp;&nbsp;<span class="tw">▾</span> <span class="jk">"data"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="tw">▾</span> <span class="jk">"pageInfo"</span>: { <span class="jk">"pageNo"</span>: <span class="jn">1</span>, <span class="jk">"pageSize"</span>: <span class="jn">20</span>, <span class="jk">"totalNum"</span>: <span class="jn">2</span> },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="tw">▾</span> <span class="jk">"list"</span>: [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"name"</span>: <span class="js">"11"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"authType"</span>: <span class="jn">1</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"tokenBegin"</span>: <span class="js">"2026-10-16"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"tokenEnd"</span>: <span class="js">"2027-02-04"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"status"</span>: <span class="jn">1</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"createTime"</span>: <span class="js">"2026-10-16 10:40:30"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tw">▸ { … 第 2 项，点开展开 }</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="note"><b>改了什么</b><br>
+1. <b>修掉你截图里的问题</b>：参数表被全局的「数据表格」样式误伤了（加了固定列宽、表头变成一大块空白），所以「参数名 / 值」跑到右边、左边空一块。改成自己的表格，不再被误伤。<br>
+2. <b>请求栏做成一整条</b>：环境 | 方法 | 地址 | 发送 连在一起，像浏览器地址栏；地址里的 {变量} 高亮；方法用颜色区分（GET 绿、POST 橙、PUT 蓝、DELETE 红）。<br>
+3. <b>参数表</b>：有表头、圆角边框、每行固定高度；多一列「说明」（可选，记这个参数是干嘛的）；关掉的行变灰加删除线；「批量编辑」可以一次粘贴多行 key:value。<br>
+4. <b>左边列表</b>：「收藏 / 历史」改成分段切换，不再上下挤在一起；每条显示方法徽标 + 名称 + 路径两行；历史带环境和时间、状态码颜色。<br>
+5. <b>响应区</b>：状态码做成大徽标（2xx 绿、4xx 黄、5xx 红），耗时 / 大小 / 走的路由一眼看到；JSON 带行号，可以点 ▾ 折叠；搜索、复制、复制为 curl 收成一排按钮。<br>
+6. 标签页、路由、证书这些次要选项收成小药丸，不抢主视觉。<br>
+<br>
+功能不变，只改样子和这个表格的 bug。你看这个方向行不行，有想调整的地方告诉我，确认后我就改。
+</div>
+</body></html>

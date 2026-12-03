@@ -1,0 +1,218 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:28px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:24px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.75;max-width:1480px}
+.capd b{color:#e6edf3}
+.shot{position:relative;margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;background:#0f1115}
+/* app frame */
+.ttl{display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;background:#12151b;border-bottom:1px solid #232a34;font-size:12px}
+.ttl b{color:#fff}.ttl b i{color:#4cc38a;font-style:normal}.ttl .d{color:#6b7684}
+.app{display:grid;grid-template-columns:52px 1fr;min-height:0}
+.rail{background:#0c0e12;border-right:1px solid #1c222b;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rail i{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal;color:#6b7684;font-size:15px}
+.rail i.on{background:#18231d;color:#4cc38a;box-shadow:inset 2px 0 0 #4cc38a}
+.tabs{display:flex;height:34px;background:#0f1115;border-bottom:1px solid #232a34}
+.tab{display:flex;align-items:center;gap:8px;padding:0 16px;border-right:1px solid #1c222b;font-size:12.5px;color:#8b95a3}
+.tab.on{background:#141821;color:#fff;box-shadow:inset 0 2px 0 #4cc38a}
+.tb{display:grid;grid-template-columns:200px 1fr;min-height:0}
+.tl{background:#12151b;border-right:1px solid #232a34;padding:10px 8px;font-size:12.5px}
+.srch{background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:5px 9px;color:#5b6572;font-size:12px;margin-bottom:6px}
+.tl .g{font-size:10.5px;color:#6b7684;margin:10px 6px 3px;font-weight:600}
+.tl .it{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;color:#c9d1d9}
+.tl .it i{width:26px;text-align:center;font-style:normal;color:#8b95a3;font-family:Consolas,monospace;font-size:10.5px}
+.tl .it.on{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}.tl .it.on i{color:#4cc38a}
+.tl .it .new{margin-left:auto;font-size:9.5px;color:#4cc38a;border:1px solid #2e4a3c;border-radius:8px;padding:0 5px}
+.wk{padding:16px 20px;min-width:0}
+.wh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.wh h3{color:#fff;font-size:15px}
+.d{color:#6b7684;font-size:12px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#0b0d11;border:1px solid #232a34;border-radius:7px;padding:2px}
+.seg span{padding:4px 12px;font-size:12px;color:#8b95a3;border-radius:5px}.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.seg span small{color:#5b6572;margin-left:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #2a323d;background:#161a21;color:#c9d1d9;border-radius:6px;padding:5px 12px;font-size:12.5px;white-space:nowrap}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff}
+.btn.sm{padding:3px 9px;font-size:11.5px}
+.btn.ghost{background:transparent}
+.btn.dan{border-color:#5a2a2e;color:#ff8f8f;background:#1d1214}
+.inp{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:6px 10px;color:#c9d1d9;font-size:12.5px}
+.inp.ph{color:#5b6572}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;font-weight:600}
+.t-win{background:#13243a;color:#79b8ff}.t-x86{background:#1d2a1f;color:#7fd3a6}.t-arm{background:#2a2216;color:#f3c46b}.t-link{background:#241a33;color:#c4a2ff}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.st.ok{color:#7fd3a6}.st.ok i{background:#4cc38a}
+.st.up{color:#f3c46b}.st.up i{background:#e0a84a}
+.st.no{color:#6b7684}.st.no i{border:1.5px solid #4a5360}
+/* package list */
+.pk-sec{font-size:11px;color:#8b95a3;font-weight:700;margin:14px 0 6px;letter-spacing:.5px}
+.pk{display:grid;grid-template-columns:34px minmax(0,1.4fr) 92px 80px minmax(0,1.6fr) 110px 180px;align-items:center;gap:12px;padding:9px 12px;border:1px solid #1f2630;border-radius:8px;background:#12161c;margin-bottom:6px}
+.pk .ic{width:32px;height:32px;border-radius:7px;background:#1a2029;display:flex;align-items:center;justify-content:center;font-size:12px;color:#c9d1d9;font-family:Consolas,monospace;font-weight:700}
+.pk .nm b{color:#fff;font-size:13px}.pk .nm div{font-size:11px;color:#6b7684;margin-top:2px}
+.pk .v{font-family:Consolas,monospace;font-size:12px;color:#c9d1d9}
+.pk .sz{font-size:12px;color:#8b95a3;text-align:right}
+.pk .ds{font-size:11.5px;color:#8b95a3;line-height:1.5}
+.pk .acts{display:flex;gap:6px;justify-content:flex-end}
+.prog{height:5px;border-radius:3px;background:#1e2530;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:#4cc38a}
+.foot{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #1f2630;font-size:12px;color:#6b7684}
+.foot .r{margin-left:auto;display:flex;gap:8px}
+.note{border:1px solid #23402f;background:#0f1a14;color:#a8d8bb;border-radius:7px;padding:9px 12px;font-size:12px;line-height:1.6}
+.warn{border:1px solid #4a3a1a;background:#1a150b;color:#e8c27a;border-radius:7px;padding:9px 12px;font-size:12px;line-height:1.6}
+/* dialog */
+.mask{position:absolute;inset:0;background:rgba(3,5,8,.62);display:flex;align-items:center;justify-content:center}
+.dlg{width:560px;border:1px solid #2a323d;border-radius:10px;background:#141820;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dlg .h{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #232a34;color:#fff;font-weight:700}
+.dlg .h span{margin-left:auto;color:#6b7684;font-weight:400}
+.dlg .b{padding:16px 18px;display:grid;gap:12px}
+.dlg .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #232a34}
+.fl{font-size:11.5px;font-weight:600;color:#8b95a3;margin-bottom:4px}
+.fl .req{color:#ff6b6b}
+.fh{font-size:11px;color:#5b6572;margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.drop{border:1.5px dashed #3a4452;border-radius:8px;padding:18px;text-align:center;color:#8b95a3;font-size:12.5px}
+.drop b{color:#e6edf3}
+.chk{display:flex;align-items:center;gap:7px;font-size:12px;color:#c9d1d9}
+.chk i{width:14px;height:14px;border-radius:3px;border:1.5px solid #4a5360;display:inline-block}
+.chk i.on{background:#2e8b5f;border-color:#2e8b5f;position:relative}
+.chk i.on::after{content:"";position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rad{display:flex;gap:6px}.rad span{border:1px solid #2a323d;border-radius:5px;padding:4px 11px;font-size:12px;color:#8b95a3}
+.rad span.on{border-color:#2e8b5f;background:#12241a;color:#4cc38a}
+.term{background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:10px 12px;font-family:Consolas,monospace;font-size:11.5px;color:#9aa5b1;line-height:1.7}
+.term .g{color:#4cc38a}.term .y{color:#e0a84a}
+/* admin */
+.top{display:flex;align-items:center;gap:16px;height:48px;padding:0 20px;background:#14181e;border-bottom:1px solid #232a34}
+.logo{font-weight:700;color:#fff;font-size:14px}.logo b{color:#4cc38a}.logo small{color:#6b7684;font-weight:400;margin-left:8px;font-size:12px}
+.top .srv{font-family:Consolas,monospace;font-size:11.5px;color:#6b7684;background:#0b0d11;border:1px solid #232a34;border-radius:5px;padding:3px 8px}
+.top .srv i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4cc38a;margin-right:6px}
+.top .me{margin-left:auto;display:flex;align-items:center;gap:10px;color:#8b95a3;font-size:12px}
+.av{width:26px;height:26px;border-radius:50%;background:#1e2530;color:#c9d1d9;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.abody{display:grid;grid-template-columns:200px 1fr;min-height:0}
+.nav{background:#12151b;border-right:1px solid #232a34;padding:14px 10px}
+.nav div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:7px;color:#8b95a3;margin-bottom:2px;font-size:13px}
+.nav div.on{background:#1a2a22;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.nav .ic{width:16px;text-align:center}
+.nav .sep{height:1px;background:#232a34;margin:10px 4px;padding:0}
+.nav .new{margin-left:auto;font-size:10px;color:#4cc38a;border:1px solid #2e4a3c;border-radius:8px;padding:0 6px}
+.main{padding:20px 26px;min-width:0}
+h2{font-size:18px;color:#fff;display:flex;align-items:center;gap:12px}
+h2 .sub{font-size:12px;color:#6b7684;font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.stat{border:1px solid #232a34;border-radius:8px;background:#12161c;padding:12px 14px}
+.stat b{display:block;font-size:20px;color:#fff}.stat span{font-size:11.5px;color:#6b7684}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:#6b7684;font-weight:600;font-size:11.5px;padding:8px 10px;border-bottom:1px solid #232a34;background:#11151b}
+td{padding:9px 10px;border-bottom:1px solid #1a2029;color:#c9d1d9;vertical-align:middle}
+td b{color:#fff}
+td .sub{display:block;font-size:11px;color:#6b7684;margin-top:2px}
+.vis{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid #2a323d;color:#8b95a3}
+.vis.team{border-color:#2e4a6a;color:#79b8ff}
+.lk{color:#79b8ff}
+</style></head><body>
+
+<!-- ============ 1 ============ -->
+<div class="cap">图 1 · 客户端：工具箱 → 软件下载（按分类列出，标出已下载 / 有新版本）</div>
+<div class="capd">放在左侧 <b>🧰 工具箱</b> 里，新增「下载」一组。列表来自公司服务器，<b>已下载的包存在本机，离线也能看到、能用</b>。每条显示版本、大小、适用系统和状态。上面按「电脑上用 / 服务器上用 / 外部链接」切换；「全部下载」用于出发去现场前一次备齐。</div>
+<div class="shot" style="height:760px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v1.1.0 · 运维交付工具</span></div>
+<div class="app" style="height:724px"><div class="rail"><i>⌂</i><i>⧉</i><i>▭</i><i>▤</i><i>≡</i><i>⇄</i><i>⇵</i><i>⏱</i><i class="on">🧰</i></div>
+<div style="display:grid;grid-template-rows:34px 1fr;min-height:0"><div class="tabs"><div class="tab on">🧰 工具箱</div></div>
+<div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div>
+<div class="g">下载</div><div class="it on"><i>⇩</i>软件下载<span class="new">新</span></div>
+<div class="g">网络</div><div class="it"><i>◎</i>网络探测</div>
+<div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>MD</i>Markdown</div><div class="it"><i>⇆</i>文本对比</div>
+<div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>#</i>哈希 MD5/SHA</div>
+<div class="g">证书</div><div class="it"><i>🔒</i>证书解析</div>
+<div class="g">转换</div><div class="it"><i>⏰</i>Cron 表达式</div><div class="it"><i>⏱</i>时间戳</div></div>
+<div class="wk">
+ <div class="wh"><h3>⇩ 软件下载</h3><span class="d">来自 https://172.16.28.99:8443 · 2 分钟前刷新</span><span style="margin-left:auto" class="btn sm ghost">⟳ 刷新</span></div>
+ <div class="bar"><span class="seg"><span class="on">全部<small>14</small></span><span>电脑上用<small>6</small></span><span>服务器上用<small>6</small></span><span>外部链接<small>2</small></span></span>
+  <span class="inp ph" style="width:220px">⌕ 搜名称、说明</span>
+  <span style="margin-left:auto;display:flex;gap:8px"><span class="btn">📁 打开下载目录</span><span class="btn pri">⇩ 全部下载（未下载 5 个 · 1.8 GB）</span></span></div>
+
+ <div class="pk-sec">电脑上用 · WINDOWS</div>
+ <div class="pk"><div class="ic" style="color:#79b8ff">WS</div><div class="nm"><b>Wireshark</b><div>抓包分析</div></div><div class="v">4.4.2</div><div class="sz">86 MB</div><div class="ds">打开 tcpdump 导出的 .pcap 文件</div><div><span class="st ok"><i></i>已下载</span></div><div class="acts"><span class="btn sm">📁 打开位置</span><span class="btn sm">▶ 安装</span></div></div>
+ <div class="pk"><div class="ic" style="color:#7fd3a6">N++</div><div class="nm"><b>Notepad++</b><div>文本编辑</div></div><div class="v">8.7.4</div><div class="sz">5 MB</div><div class="ds">看日志、改配置</div><div><span class="st up"><i></i>有新版本</span><div class="d" style="font-size:10.5px">本机 8.6.9</div></div><div class="acts"><span class="btn sm pri">⇩ 更新</span></div></div>
+ <div class="pk"><div class="ic">7z</div><div class="nm"><b>7-Zip</b><div>压缩解压</div></div><div class="v">24.09</div><div class="sz">1.6 MB</div><div class="ds">解 tar.gz、zip、rar</div><div><span class="st no"><i></i>未下载</span></div><div class="acts"><span class="btn sm">⇩ 下载</span></div></div>
+ <div class="pk"><div class="ic" style="color:#f3c46b">JDK</div><div class="nm"><b>JDK 17（Windows）</b><div>本机跑 Java 工具</div></div><div class="v">17.0.13</div><div class="sz">172 MB</div><div class="ds">压缩包，解压即用</div><div><span class="st no"><i></i>未下载</span></div><div class="acts"><span class="btn sm">⇩ 下载</span></div></div>
+
+ <div class="pk-sec">服务器上用 · LINUX</div>
+ <div class="pk"><div class="ic" style="color:#7fd3a6">RPM</div><div class="nm"><b>openEuler 24.03 常用离线 RPM</b><div><span class="tag t-x86">x86_64</span> <span class="tag t-arm">aarch64</span></div></div><div class="v">2026.11</div><div class="sz">640 MB</div><div class="ds">python3、socat、nc、tcpdump、net-tools 等</div><div><span class="st ok"><i></i>已下载</span></div><div class="acts"><span class="btn sm">📁 打开位置</span><span class="btn sm pri">⇪ 传到服务器</span></div></div>
+ <div class="pk"><div class="ic" style="color:#79b8ff">K3s</div><div class="nm"><b>k3s 离线安装包</b><div><span class="tag t-arm">aarch64</span></div></div><div class="v">v1.31.4</div><div class="sz">290 MB</div><div class="ds">k3s 二进制 + airgap 镜像 + install.sh</div><div><span class="st no"><i></i>未下载</span></div><div class="acts"><span class="btn sm">⇩ 下载</span></div></div>
+
+ <div class="pk-sec">外部链接</div>
+ <div class="pk"><div class="ic" style="color:#c4a2ff">↗</div><div class="nm"><b>Docker CE 离线包</b><div><span class="tag t-link">外部链接</span></div></div><div class="v">—</div><div class="sz">—</div><div class="ds">官方静态二进制下载页</div><div></div><div class="acts"><span class="btn sm">↗ 浏览器打开</span></div></div>
+
+ <div class="foot">下载目录 <span class="mono">D:\ShellDeck\ShellDeckData\packages</span> · 已用 1.2 GB<span class="r"><span class="btn sm ghost">清理旧版本</span></span></div>
+</div></div></div></div></div>
+
+<!-- ============ 2 ============ -->
+<div class="cap">图 2 · 下载中：进度、速度、断点续传，下完自动校验</div>
+<div class="capd">下载的包会显示进度、速度和剩余时间，可以暂停。<b>断网后再点「继续」，接着已下载的部分续传</b>，不用从头再来。下完核对 SHA-256，不一致就删掉并提示，防止下载中途损坏或被替换。安装包只放到本机，<b>不会自动运行</b>，要你自己点「安装」。</div>
+<div class="shot" style="height:330px"><div style="padding:18px 22px">
+ <div class="pk"><div class="ic" style="color:#79b8ff">K3s</div><div class="nm"><b>k3s 离线安装包</b><div><span class="tag t-arm">aarch64</span></div></div><div class="v">v1.31.4</div><div class="sz">290 MB</div>
+  <div><div style="display:flex;font-size:11.5px;color:#c9d1d9"><span>182 / 290 MB · 62%</span><span style="margin-left:auto;color:#8b95a3">23.4 MB/s · 还剩 5 秒</span></div><div class="prog"><i style="width:62%"></i></div></div>
+  <div></div><div class="acts"><span class="btn sm">⏸ 暂停</span><span class="btn sm ghost">✕</span></div></div>
+ <div class="pk"><div class="ic" style="color:#f3c46b">JDK</div><div class="nm"><b>JDK 17（Windows）</b><div>本机跑 Java 工具</div></div><div class="v">17.0.13</div><div class="sz">172 MB</div>
+  <div><div style="display:flex;font-size:11.5px;color:#e8c27a"><span>已暂停 · 网络断开</span><span style="margin-left:auto;color:#8b95a3">已下 96 MB</span></div><div class="prog"><i style="width:56%;background:#e0a84a"></i></div></div>
+  <div></div><div class="acts"><span class="btn sm pri">▶ 继续</span><span class="btn sm ghost">✕</span></div></div>
+ <div class="pk"><div class="ic">7z</div><div class="nm"><b>7-Zip</b><div>压缩解压</div></div><div class="v">24.09</div><div class="sz">1.6 MB</div>
+  <div><span class="st ok"><i></i>已下载 · SHA-256 校验通过</span></div><div></div><div class="acts"><span class="btn sm">📁 打开位置</span><span class="btn sm">▶ 安装</span></div></div>
+ <div class="pk" style="border-color:#4a2a2e"><div class="ic" style="color:#ff8f8f">!</div><div class="nm"><b>Notepad++</b><div>文本编辑</div></div><div class="v">8.7.4</div><div class="sz">5 MB</div>
+  <div><span class="st" style="color:#ff8f8f">✗ 校验不一致，已删除</span><div class="d" style="font-size:10.5px">文件可能下载损坏，请重新下载</div></div><div></div><div class="acts"><span class="btn sm">⟳ 重新下载</span></div></div>
+</div></div>
+
+<!-- ============ 3 ============ -->
+<div class="cap">图 3 · 服务器上用的包：一键传到现场服务器</div>
+<div class="capd">「服务器上用」的包（离线 RPM、k3s、Docker 镜像 tar、AISS 安装包）点 <b>⇪ 传到服务器</b>：选一个 SSH 连接（含跳板）和目标目录，用现有的 SFTP 上传，传完在服务器上再算一次 SHA-256 对比。可以勾选上传后执行的解压命令，<b>默认不勾，执行前会显示完整命令</b>。</div>
+<div class="shot" style="height:560px"><div style="height:100%;background:#0f1115;position:relative">
+ <div style="padding:18px 22px;opacity:.35"><div class="pk"><div class="ic">RPM</div><div class="nm"><b>openEuler 24.03 常用离线 RPM</b></div><div class="v">2026.11</div><div class="sz">640 MB</div><div class="ds"></div><div></div><div></div></div></div>
+ <div class="mask"><div class="dlg"><div class="h">⇪ 传到服务器<span>✕</span></div><div class="b">
+  <div class="note">openEuler 24.03 常用离线 RPM · 2026.11 · 640 MB · <span class="mono">offline-rpms-oe2403-aarch64.tar.gz</span></div>
+  <div><div class="fl">SSH 连接 <span class="req">*</span></div><div class="inp">▾ 保定交警 · 测试 · 172.16.28.58（经 172.16.28.99）</div><div class="fh">项目树里的 SSH 连接都能选；经跳板的会自动走隧道</div></div>
+  <div><div class="fl">目标目录 <span class="req">*</span></div><div class="inp mono">/home/packages/</div><div class="fh">目录不存在会自动创建；同名文件已存在时会先问你</div></div>
+  <div><div class="chk"><i></i>上传后解压</div>
+   <div class="term" style="margin-top:6px">cd /home/packages && tar -xzf offline-rpms-oe2403-aarch64.tar.gz</div></div>
+  <div class="d">传完会在服务器上执行 <span class="mono">sha256sum</span> 核对，一致才算成功。</div>
+ </div><div class="f"><span class="btn">取消</span><span class="btn pri">⇪ 开始上传</span></div></div></div>
+</div></div>
+
+<!-- ============ 4 ============ -->
+<div class="cap">图 4 · 后台：工具包管理（只有管理员能上传）</div>
+<div class="capd">后台左侧新增 <b>⇩ 工具包</b>。列表显示每个包的分类、版本、大小、可见范围和下载次数。<b>可见范围</b>：所有登录用户，或只给某几个团队（公司内部的 AISS 包可以只给交付团队）。旧版本保留，客户端会提示「有新版本」；可以下架某个版本。</div>
+<div class="shot" style="height:700px"><div class="top"><span class="logo">Shell<b>Deck</b><small>管理后台</small></span><span class="srv"><i></i>https://172.16.28.99:8443 · v1.1.0</span><span class="me">系统管理员 <span class="av">管</span></span></div>
+<div class="abody" style="height:650px"><div class="nav"><div><span class="ic">▦</span>概览</div><div><span class="ic">⇪</span>版本发布</div><div><span class="ic">▭</span>设备</div><div class="sep"></div><div><span class="ic">⚑</span>团队</div><div><span class="ic">☺</span>账号</div><div class="on"><span class="ic">⇩</span>工具包<span class="new">新</span></div><div class="sep"></div><div><span class="ic">≡</span>操作日志</div></div>
+<div class="main">
+ <h2>⇩ 工具包 <span class="sub">客户端「工具箱 → 软件下载」里看到的内容</span><span style="margin-left:auto;display:flex;gap:8px"><span class="btn">＋ 添加外部链接</span><span class="btn pri">⇪ 上传工具包</span></span></h2>
+ <div class="stats"><div class="stat"><b>14</b><span>个工具包（12 个文件 · 2 个链接）</span></div><div class="stat"><b>3.6 GB</b><span>占用空间 · 服务器剩余 176 GB</span></div><div class="stat"><b>286</b><span>本月下载次数</span></div><div class="stat"><b>21</b><span>台设备下载过</span></div></div>
+ <div class="bar"><span class="seg"><span class="on">全部</span><span>电脑上用</span><span>服务器上用</span><span>外部链接</span><span>已下架</span></span><span class="inp ph" style="width:240px">⌕ 搜名称</span></div>
+ <table><tr><th>名称</th><th>分类</th><th>版本</th><th>大小</th><th>适用系统</th><th>可见范围</th><th>下载</th><th>更新时间</th><th></th></tr>
+  <tr><td><b>Wireshark</b><span class="sub">抓包分析</span></td><td>电脑上用</td><td class="mono">4.4.2</td><td>86 MB</td><td><span class="tag t-win">Windows</span></td><td><span class="vis">所有登录用户</span></td><td>54</td><td class="d">11-28</td><td><span class="lk">编辑</span> · <span class="lk">新版本</span> · <span class="lk">下架</span></td></tr>
+  <tr><td><b>Notepad++</b><span class="sub">文本编辑 · 2 个版本</span></td><td>电脑上用</td><td class="mono">8.7.4</td><td>5 MB</td><td><span class="tag t-win">Windows</span></td><td><span class="vis">所有登录用户</span></td><td>71</td><td class="d">12-01</td><td><span class="lk">编辑</span> · <span class="lk">新版本</span> · <span class="lk">下架</span></td></tr>
+  <tr><td><b>openEuler 24.03 常用离线 RPM</b><span class="sub">python3、socat、nc、tcpdump…</span></td><td>服务器上用</td><td class="mono">2026.11</td><td>640 MB</td><td><span class="tag t-x86">x86_64</span> <span class="tag t-arm">aarch64</span></td><td><span class="vis">所有登录用户</span></td><td>38</td><td class="d">11-30</td><td><span class="lk">编辑</span> · <span class="lk">新版本</span> · <span class="lk">下架</span></td></tr>
+  <tr><td><b>AISS 2.3.0 安装包</b><span class="sub">dpaas-k3s-deploy 完整包</span></td><td>服务器上用</td><td class="mono">2.3.0</td><td>2.1 GB</td><td><span class="tag t-arm">aarch64</span></td><td><span class="vis team">交付一组、交付二组</span></td><td>12</td><td class="d">11-30</td><td><span class="lk">编辑</span> · <span class="lk">新版本</span> · <span class="lk">下架</span></td></tr>
+  <tr><td><b>k3s 离线安装包</b><span class="sub">二进制 + airgap 镜像</span></td><td>服务器上用</td><td class="mono">v1.31.4</td><td>290 MB</td><td><span class="tag t-arm">aarch64</span></td><td><span class="vis">所有登录用户</span></td><td>9</td><td class="d">11-26</td><td><span class="lk">编辑</span> · <span class="lk">新版本</span> · <span class="lk">下架</span></td></tr>
+  <tr><td><b>Docker CE 离线包</b><span class="sub">官方下载页</span></td><td>外部链接</td><td class="mono">—</td><td>—</td><td><span class="tag t-link">链接</span></td><td><span class="vis">所有登录用户</span></td><td>—</td><td class="d">11-20</td><td><span class="lk">编辑</span> · <span class="lk">删除</span></td></tr>
+ </table>
+</div></div></div>
+
+<!-- ============ 5 ============ -->
+<div class="cap">图 5 · 后台：上传工具包（大文件分片上传，可断点续传）</div>
+<div class="capd">网页上传支持几 GB 的大文件：<b>分片上传，断了可以接着传</b>，传完服务器算 SHA-256。也可以用命令行上传（和发版一样用发布令牌），适合在服务器机房里直接传。页面上提醒：<b>只放开源 / 免费 / 公司自有的软件，商业软件（Xshell、Navicat 等）不要放</b>。</div>
+<div class="shot" style="height:720px"><div style="height:100%;background:#0f1115;position:relative">
+ <div class="mask" style="background:rgba(3,5,8,.5)"><div class="dlg" style="width:640px"><div class="h">⇪ 上传工具包<span>✕</span></div><div class="b">
+  <div class="drop"><b>把文件拖到这里</b>，或点击选择 · 最大 8 GB<div style="margin-top:10px;text-align:left"><div style="display:flex;font-size:12px"><span class="mono">dpaas-k3s-deploy-2.3.0-aarch64.tar.gz</span><span style="margin-left:auto;color:#8b95a3">1.3 / 2.1 GB · 61% · 48 MB/s</span></div><div class="prog"><i style="width:61%"></i></div></div></div>
+  <div class="g3"><div><div class="fl">名称 <span class="req">*</span></div><div class="inp">AISS 2.3.0 安装包</div></div><div><div class="fl">版本 <span class="req">*</span></div><div class="inp mono">2.3.0</div></div><div><div class="fl">分类</div><div class="inp">▾ 服务器上用</div></div></div>
+  <div><div class="fl">说明</div><div class="inp">dpaas-k3s-deploy 完整包，上传到 /home 后按安装指南执行</div></div>
+  <div class="g2"><div><div class="fl">适用系统</div><div class="rad"><span>Windows</span><span>x86_64</span><span class="on">aarch64</span></div></div>
+   <div><div class="fl">可见范围</div><div class="rad"><span>所有登录用户</span><span class="on">指定团队</span></div><div class="inp" style="margin-top:6px">交付一组 ✕　交付二组 ✕　＋</div></div></div>
+  <div class="g2"><div><div class="fl">上传到服务器后建议的命令（可选）</div><div class="inp mono ph">如 cd /home && tar -xzf {file}</div><div class="fh">客户端「传到服务器」时作为可勾选项，默认不执行</div></div>
+   <div><div class="fl">替换旧版本</div><div class="chk"><i class="on"></i>作为「AISS 安装包」的新版本</div><div class="fh">旧版本保留，可以在列表里下架</div></div></div>
+  <div class="warn">只放开源、免费或公司自有的软件。Xshell、Navicat、Windows 镜像这类商业软件不要放。</div>
+  <div class="term"><span class="g">命令行上传（发布令牌）：</span><br>node tools/pkg-upload.js --name "AISS 2.3.0 安装包" --version 2.3.0 --category server --arch aarch64 --teams 交付一组,交付二组 dpaas-k3s-deploy-2.3.0-aarch64.tar.gz</div>
+ </div><div class="f"><span class="btn">取消</span><span class="btn pri">保存</span></div></div></div>
+</div></div>
+
+</body></html>

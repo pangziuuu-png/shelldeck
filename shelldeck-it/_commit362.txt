@@ -1,0 +1,17 @@
+0.36.2: security fixes from the 2026-12-01 review
+
+- SSH host key pinning (trust on first use, like OpenSSH known_hosts). The first connection to
+  host:port records the key's SHA256 fingerprint; a different key later refuses the connection
+  before any password is sent, naming both fingerprints. Applies to every hop of a jump chain,
+  so tunnels to databases / Redis behind a faked jump host are refused too. The connection editor
+  shows the recorded fingerprint and has 重置主机指纹 (with confirmation) for reinstalled servers.
+  Previously ssh2 accepted any host key.
+- Read-only guard: these used to pass as reads and now count as writes (most as dangerous):
+  SELECT ... INTO DUMPFILE / OUTFILE, LOAD_FILE, pg_read_file / lo_import / lo_export and other
+  server-file functions, SET GLOBAL / PERSIST, anything changing transaction read/write
+  (SET TRANSACTION READ WRITE, transaction_read_only=0, default_transaction_read_only), SET ROLE /
+  SESSION AUTHORIZATION, pg_terminate_backend / pg_reload_conf etc.; also SELECT ... FOR UPDATE,
+  SELECT ... INTO table / variable, nextval / setval / set_config / advisory locks, and SET of any
+  variable outside a short allow-list. USE, SET NAMES / time_zone / search_path /
+  statement_timeout and SET @var keep working.
+- Tests: unit hostkey (5) + guard-readonly (26); it14.js host key against the test SSH server (6).

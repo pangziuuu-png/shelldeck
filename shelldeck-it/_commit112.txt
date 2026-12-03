@@ -1,0 +1,8 @@
+1.1.2: result tabs without row counts; simpler unlock screen
+
+- SQL result tabs read 信息 · 结果 1 · 结果 2 (the row count after each label is gone; the
+  result bar still shows N 行).
+- Unlock screen shows only clock, date and the password field: no 「ShellDeck · 保险库已锁定」
+  line, no 「为什么要主密码？」, no 「N 个连接 · N 张证书已加密保存」 (on a shared computer the count
+  also told a passer-by what's inside). Footer keeps the version. First run keeps 首次使用 and
+  the explanation. shot69 / shot75 updated.

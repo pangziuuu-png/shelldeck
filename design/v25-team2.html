@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:24px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 30px}
+.pane{background:#0b0d11;border:1px solid #2a323d;border-radius:8px;overflow:hidden;min-height:440px;position:relative;display:flex;align-items:center;justify-content:center}
+.lbl{position:absolute;left:12px;top:9px;font-size:11px;color:#5b6572}
+.dlg{width:560px;background:#161a21;border:1px solid #2a323d;border-radius:10px;box-shadow:0 18px 50px #000a}
+.dlg .h{padding:12px 16px;border-bottom:1px solid #232a34;color:#fff;font-weight:600;display:flex}
+.dlg .h span{margin-left:auto;color:#6b7684;font-weight:400}
+.dlg .b{padding:14px 16px;font-size:12.5px;line-height:1.75}
+.dlg .f{padding:11px 16px;border-top:1px solid #232a34;display:flex;justify-content:flex-end;gap:8px}
+.btn{border:1px solid #2a323d;background:#1a1f27;color:#c9d1d9;border-radius:6px;padding:5px 12px;font-size:12px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.btn.dan{color:#ef6b6b;border-color:#5a2a2c;background:#3a1a1c}
+.tbl{border:1px solid #232a34;border-radius:7px;overflow:hidden;margin-top:6px}
+.tr{display:grid;grid-template-columns:1.2fr 90px 1.6fr;align-items:center;min-height:38px;border-bottom:1px solid #1d232c;padding:0 12px;gap:10px}
+.tr:last-child{border-bottom:none}
+.th{min-height:28px;background:#14181e;color:#6b7684;font-size:11px}
+.role{font-size:10.5px;border-radius:3px;padding:1px 6px;background:#1e2530;color:#8b95a3}
+.r-ow{background:#2a2438;color:#b392f0}.r-mb{background:#13202e;color:#5aa9ff}.r-vw{background:#1c1810;color:#e0a84a}
+.seg{display:inline-flex;background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:2px}
+.seg span{padding:2px 10px;font-size:11.5px;color:#8b95a3;border-radius:4px}
+.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.seg span.on.no{background:#241517;color:#ef6b6b}
+.d{color:#6b7684}.y{color:#e0a84a}.ok{color:#4cc38a}.bad{color:#ef6b6b}
+.warn{background:#1c1810;border:1px solid #4a3a20;border-radius:7px;padding:9px 12px;color:#e0a84a;font-size:12px;line-height:1.7;margin-bottom:10px}
+.info{background:#13202e;border:1px solid #22405a;border-radius:7px;padding:9px 12px;color:#9fb6cc;font-size:12px;line-height:1.7;margin-top:10px}
+.inp{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;font-size:12.5px;color:#c9d1d9}
+.lab{font-size:11.5px;color:#8b95a3;margin:10px 0 5px}
+.ck{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;margin:8px 0;line-height:1.6}
+.ck i{width:14px;height:14px;border-radius:3px;background:#2e8b5f;flex:none;margin-top:3px}
+.ck i.off{background:none;border:1px solid #3b4553}
+.side{width:300px;background:#14181e;border:1px solid #232a34;border-radius:8px;padding:10px 8px;font-size:12.5px}
+.sh{font-size:10.5px;color:#6b7684;margin:2px 6px 6px;font-weight:600}
+.pj{display:flex;align-items:center;gap:6px;padding:5px 7px;color:#fff;font-weight:600}
+.code{font-family:Consolas,monospace;font-size:10px;color:#9fb6cc;background:#13202e;border:1px solid #22405a;border-radius:3px;padding:0 4px;font-weight:400}
+.env{display:flex;align-items:center;gap:6px;padding:3px 7px 3px 22px;color:#8b95a3}
+.tag{font-size:10px;border-radius:3px;padding:0 4px}
+.t-prod{background:#3a1a1c;color:#ef6b6b}.t-test{background:#22303f;color:#5aa9ff}
+.cn{display:flex;align-items:center;gap:6px;padding:4px 7px 4px 38px;color:#c9d1d9}
+.cn .lo{margin-left:auto;font-size:10.5px;color:#e0a84a;border:1px dashed #4a3a20;border-radius:3px;padding:0 5px}
+.ty{font-size:9.5px;font-family:Consolas;background:#1e2530;color:#9fb6cc;border-radius:3px;padding:0 4px}
+.steps{display:flex;gap:6px;margin:8px 0 12px}
+.steps span{flex:1;text-align:center;font-size:11px;padding:5px 0;border-radius:5px;background:#12151b;color:#6b7684;border:1px solid #232a34}
+.steps span.on{background:#13201a;color:#4cc38a;border-color:#2e4a3c}
+.steps span.done{color:#4cc38a}
+.prog{height:6px;border-radius:3px;background:#232a34;overflow:hidden;margin:8px 0 4px}
+.prog b{display:block;height:100%;background:#5aa9ff;width:62%}
+/* web admin */
+.adm{width:100%;height:100%;display:grid;grid-template-rows:40px 1fr;background:#0f1115}
+.atop{display:flex;align-items:center;gap:12px;padding:0 16px;background:#14181e;border-bottom:1px solid #232a34;font-size:12px}
+.atop b{color:#fff}.atop b i{color:#4cc38a;font-style:normal}
+.abody{display:grid;grid-template-columns:150px 1fr;min-height:0}
+.anav{background:#12151b;border-right:1px solid #232a34;padding:12px 8px;font-size:12px}
+.anav div{padding:7px 10px;border-radius:6px;color:#8b95a3;margin-bottom:2px}
+.anav div.on{background:#1a2a22;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.amain{padding:14px 18px;font-size:12px;overflow:hidden}
+.amain h3{color:#fff;font-size:15px;margin-bottom:10px}
+.at{border:1px solid #232a34;border-radius:7px;overflow:hidden;background:#12151b}
+.atr{display:grid;grid-template-columns:1.3fr 70px 70px 1fr 110px;gap:10px;align-items:center;padding:0 12px;min-height:38px;border-bottom:1px solid #1d232c}
+.atr:last-child{border-bottom:none}
+.atr.th{min-height:28px;background:#14181e;color:#6b7684;font-size:10.5px}
+.rule{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:15px 19px;font-size:12.5px;line-height:1.9}
+.rule h4{color:#fff;font-size:13.5px;margin:8px 0 2px}
+.rule h4:first-child{margin-top:0}
+.q{background:#0f1115;border:1px solid #2a323d;border-left:3px solid #e0a84a;border-radius:6px;padding:9px 13px;margin-top:7px;line-height:1.8}
+.q b{color:#e0a84a}
+</style></head><body>
+
+<div class="cap">图 1 · 按项目分权限</div>
+<div class="capd">团队页项目那一行点「改权限」。每个成员默认跟着团队角色走，也可以对这个项目单独设成「可写 / 只读 / 看不到」。看不到的成员在团队页里根本看不到这个项目，也下载不了；已经下载过的，下次同步时会提示「你已经没有这个项目的权限」，本机副本变成普通个人项目，不再同步。</div>
+<div class="row2">
+  <div class="pane"><span class="lbl">项目权限对话框（管理员）</span>
+    <div class="dlg"><div class="h">「某行核心网」的权限<span>✕</span></div><div class="b">
+      <div class="d" style="margin-bottom:6px">BANK-CORE · 运维一组 · 默认：管理员和可写成员能改，只读成员只能看</div>
+      <div class="tbl">
+        <div class="tr th"><div>成员</div><div>团队角色</div><div>这个项目</div></div>
+        <div class="tr"><div>张三（我）</div><div><span class="role r-ow">管理员</span></div><div class="d">管理员总是可写</div></div>
+        <div class="tr"><div>李四</div><div><span class="role r-mb">可写</span></div><div><span class="seg"><span class="on">跟随角色</span><span>可写</span><span>只读</span><span>看不到</span></span></div></div>
+        <div class="tr"><div>王五</div><div><span class="role r-mb">可写</span></div><div><span class="seg"><span>跟随角色</span><span>可写</span><span class="on">只读</span><span>看不到</span></span></div></div>
+        <div class="tr"><div>赵六（实习）</div><div><span class="role r-vw">只读</span></div><div><span class="seg"><span>跟随角色</span><span>可写</span><span>只读</span><span class="on no">看不到</span></span></div></div>
+      </div>
+      <div class="info">「看不到」只挡住以后的访问。赵六如果之前已经下载过，他电脑上的副本还在；要连密码也一起作废，需要在团队设置里换一次团队密码。</div>
+    </div><div class="f"><span class="btn">取消</span><span class="btn pri">保存</span></div></div>
+  </div>
+  <div class="pane"><span class="lbl">团队页项目列表：管理员看到「改权限」，被设成看不到的成员看不到这一行</span>
+    <div class="dlg" style="width:640px"><div class="h">运维一组 · 项目<span></span></div><div class="b" style="padding:0">
+      <div class="tr th" style="grid-template-columns:1.4fr 110px 90px 1fr 90px"><div>项目</div><div>编号</div><div>我的权限</div><div>谁能看</div><div></div></div>
+      <div class="tr" style="grid-template-columns:1.4fr 110px 90px 1fr 90px"><div><b style="color:#fff">某市智慧园区</b></div><div class="d" style="font-family:Consolas;font-size:11px">YF-ZHYQ…018</div><div class="ok">可编辑</div><div class="d">全部成员</div><div><span class="btn" style="padding:2px 8px">改权限</span></div></div>
+      <div class="tr" style="grid-template-columns:1.4fr 110px 90px 1fr 90px"><div><b style="color:#fff">某行核心网</b></div><div class="d" style="font-family:Consolas;font-size:11px">BANK-CORE</div><div class="ok">可编辑</div><div class="d">3 人 · 王五只读 · 赵六看不到</div><div><span class="btn" style="padding:2px 8px">改权限</span></div></div>
+      <div class="tr" style="grid-template-columns:1.4fr 110px 90px 1fr 90px;border-bottom:none"><div><b style="color:#fff">客户 A 验收</b></div><div class="d" style="font-family:Consolas;font-size:11px">KHA-2611</div><div class="ok">可编辑</div><div class="d">全部成员</div><div><span class="btn" style="padding:2px 8px">改权限</span></div></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="cap">图 2 · 「本地私有」：某个连接只留在本机</div>
+<div class="capd">编辑连接时多一个勾选项。勾上后这个连接不会上传到团队，左侧树上带「本地」标记；别人看不到，也不会被别人的同步删掉。适合自己临时加的跳板、私人测试机。已经上传过的连接改成本地私有时，会问要不要同时从团队里删掉。</div>
+<div class="row2">
+  <div class="pane"><span class="lbl">编辑连接对话框（底部新增一项）</span>
+    <div class="dlg" style="width:480px"><div class="h">编辑连接 · my-laptop-tunnel<span>✕</span></div><div class="b">
+      <div class="lab" style="margin-top:0">地址</div><div class="inp">127.0.0.1 : 2222</div>
+      <div class="lab">用户名</div><div class="inp">root</div>
+      <div class="lab">团队同步</div>
+      <div class="ck"><i></i><div>只留在本机，不同步到团队<div class="d" style="font-size:11.5px">这个项目是团队项目「某市智慧园区」。勾上后这个连接和它的密码不会上传，别人也看不到。</div></div></div>
+    </div><div class="f"><span class="btn">取消</span><span class="btn pri">保存</span></div></div>
+  </div>
+  <div class="pane"><span class="lbl">项目树上的标记</span>
+    <div class="side">
+      <div class="sh">团队项目</div>
+      <div class="pj">▾ 某市智慧园区 <span class="code">YF-ZHYQ-2026-018</span><span class="ok" style="margin-left:auto">⟳</span></div>
+      <div class="env">▾ <span class="tag t-prod">生产</span> 生产</div>
+      <div class="cn"><span class="ty">SSH</span>app-01</div>
+      <div class="cn"><span class="ty">MY</span>db-master</div>
+      <div class="env">▾ <span class="tag t-test">测试</span> 测试</div>
+      <div class="cn"><span class="ty">SSH</span>test-app</div>
+      <div class="cn"><span class="ty">SSH</span>my-laptop-tunnel<span class="lo" title="只在本机，不同步">本地</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="cap">图 3 · 换团队密码（成员离职后用）</div>
+<div class="capd">管理员在团队页「团队设置」里换。换的是团队密钥本身：本机用新密钥把团队里所有密码、私钥、证书重新加密后上传，旧密钥作废。离职的人就算留着旧密码和旧密文也解不开新的。其他成员下次同步时会提示「团队密码已更换」，输入新密码后继续用。</div>
+<div class="row2">
+  <div class="pane"><span class="lbl">第 1 步：确认</span>
+    <div class="dlg" style="width:500px"><div class="h">换团队密码 · 运维一组<span>✕</span></div><div class="b">
+      <div class="steps"><span class="on">1 确认</span><span>2 新密码</span><span>3 重新加密</span></div>
+      <div class="warn">⚠ 换完以后所有成员都要输入新的团队密码才能继续同步。请先想好怎么把新密码告诉还在团队里的人。</div>
+      会做的事：<br>· 生成新的团队密钥，用新密码保护<br>· 把团队里 4 个项目、共 37 个密码 / 私钥 / 证书用新密钥重新加密上传<br>· 旧密钥和旧密文作废
+      <div class="lab">输入当前团队密码确认</div><div class="inp" style="width:100%">••••••••••••</div>
+    </div><div class="f"><span class="btn">取消</span><span class="btn pri">下一步</span></div></div>
+  </div>
+  <div class="pane"><span class="lbl">第 3 步：重新加密中 / 其他成员看到的提示</span>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="dlg" style="width:500px"><div class="h">换团队密码 · 运维一组<span></span></div><div class="b">
+        <div class="steps"><span class="done">✓ 确认</span><span class="done">✓ 新密码</span><span class="on">3 重新加密</span></div>
+        正在重新加密并上传…（23 / 37）
+        <div class="prog"><b></b></div>
+        <div class="d" style="font-size:11.5px">中途断网也没关系：全部上传成功前旧密钥仍然有效，重试即可。</div>
+      </div></div>
+      <div class="dlg" style="width:500px"><div class="h">团队密码已更换<span>✕</span></div><div class="b">
+        「运维一组」的管理员张三在 11:20 换了团队密码。请向他要新的团队密码。
+        <div class="lab">新的团队密码</div><div class="inp" style="width:100%">••••••••••••</div>
+      </div><div class="f"><span class="btn">以后再说</span><span class="btn pri">确定</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="cap">图 4 · 网页管理后台：团队</div>
+<div class="capd">管理后台左侧多一个「团队」页：能看到有哪些团队、成员、项目和团队日志，可以停用团队、把人移出团队。看不到任何密码（服务器本来就没有明文），也不能改项目内容——项目内容只在客户端里改。</div>
+<div class="row2">
+  <div class="pane" style="min-height:420px"><span class="lbl">团队列表</span>
+    <div class="adm" style="position:absolute;inset:26px 0 0 0;height:auto"><div class="atop"><b>◆ Shell<i>Deck</i></b><span class="d">管理后台</span></div>
+      <div class="abody"><div class="anav"><div>概览</div><div>版本发布</div><div>设备</div><div>账号</div><div class="on">团队</div><div>操作日志</div></div>
+        <div class="amain"><h3>团队</h3>
+          <div class="at">
+            <div class="atr th"><div>团队</div><div>成员</div><div>项目</div><div>最近同步</div><div></div></div>
+            <div class="atr"><div><b style="color:#fff">运维一组</b><div class="d" style="font-size:11px">管理员 张三</div></div><div>6</div><div>4</div><div class="d">今天 11:20 · 李四</div><div><span class="btn" style="padding:2px 8px">详情 ›</span></div></div>
+            <div class="atr"><div><b style="color:#fff">交付二组</b><div class="d" style="font-size:11px">管理员 王五</div></div><div>3</div><div>2</div><div class="d">昨天 18:02</div><div><span class="btn" style="padding:2px 8px">详情 ›</span></div></div>
+            <div class="atr"><div><b style="color:#6b7684;text-decoration:line-through">临时项目组</b><div class="bad" style="font-size:11px">已停用</div></div><div>2</div><div>1</div><div class="d">11月20日</div><div><span class="btn" style="padding:2px 8px">详情 ›</span></div></div>
+          </div>
+        </div></div></div>
+  </div>
+  <div class="pane" style="min-height:420px"><span class="lbl">团队详情</span>
+    <div class="adm" style="position:absolute;inset:26px 0 0 0;height:auto"><div class="atop"><b>◆ Shell<i>Deck</i></b><span class="d">管理后台</span></div>
+      <div class="abody"><div class="anav"><div>概览</div><div>版本发布</div><div>设备</div><div>账号</div><div class="on">团队</div><div>操作日志</div></div>
+        <div class="amain"><h3>运维一组 <span class="d" style="font-size:12px;font-weight:400">6 个成员 · 4 个项目</span><span style="float:right"><span class="btn dan" style="padding:3px 10px">停用团队</span></span></h3>
+          <div class="d" style="margin-bottom:6px">成员</div>
+          <div class="at" style="margin-bottom:10px">
+            <div class="atr" style="grid-template-columns:1fr 80px 1fr 80px"><div>张三</div><div><span class="role r-ow">管理员</span></div><div class="d">今天 11:20</div><div></div></div>
+            <div class="atr" style="grid-template-columns:1fr 80px 1fr 80px"><div>李四</div><div><span class="role r-mb">可写</span></div><div class="d">今天 10:24</div><div><span class="btn" style="padding:2px 8px">移出</span></div></div>
+            <div class="atr" style="grid-template-columns:1fr 80px 1fr 80px"><div>赵六</div><div><span class="role r-vw">只读</span></div><div class="d">3 天前</div><div><span class="btn" style="padding:2px 8px">移出</span></div></div>
+          </div>
+          <div class="d" style="margin-bottom:6px">项目（只读查看，不含密码）</div>
+          <div class="at">
+            <div class="atr" style="grid-template-columns:1.3fr 1fr 70px 1fr"><div>某市智慧园区</div><div class="d" style="font-family:Consolas;font-size:11px">YF-ZHYQ-2026-018</div><div>12 项</div><div class="d">今天 11:20 · 张三</div></div>
+            <div class="atr" style="grid-template-columns:1.3fr 1fr 70px 1fr"><div>某行核心网</div><div class="d" style="font-family:Consolas;font-size:11px">BANK-CORE</div><div>8 项</div><div class="d">昨天 · 李四</div></div>
+          </div>
+        </div></div></div>
+  </div>
+</div>
+
+<div class="cap">要你定的</div>
+<div class="rule">
+  <h4>这一期做的 4 件事</h4>
+  按项目分权限 · 连接「本地私有」 · 换团队密码 · 网页后台的团队页
+  <div class="q"><b>1.</b> 网页后台的管理员能不能直接把人移出团队、停用团队？（团队自己的管理员在客户端里本来就能做。我建议后台也能做，方便有人离职时统一处理。）</div>
+  <div class="q"><b>2.</b> 换团队密码时，如果有成员本机还有没同步的改动，换完后他那些改动需要先输入新密码再同步。可以接受吗？（另一种是换之前强制所有人先同步，但离职的人不配合就卡住了，所以不建议。）</div>
+  <div class="q"><b>3.</b> 「看不到」的成员已经下载过的副本：变成他自己的个人项目，继续留在他电脑上（我们没法远程删除）。这个说明在界面上写清楚就行，对吗？</div>
+</div>
+</body></html>

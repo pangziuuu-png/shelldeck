@@ -1,0 +1,6 @@
+0.37.2: fix old panels staying visible after lock/unlock; title bar shows the real version
+
+lock() dropped the views but left their panes in panesEl, which start() reuses after unlock.
+The stale panes kept .on and were drawn under the new session's active tab (设置 over 证书中心).
+lock() now empties panesEl. The title bar version comes from package.json (was hardcoded v0.34.0).
+Regression: shelldeck-it/shot67.js lock/unlock scenarios.

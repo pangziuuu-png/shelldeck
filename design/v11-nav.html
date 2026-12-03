@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{background:#05070a;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9}
+.wrap{padding:20px 30px}
+h2{color:#fff;font-size:16px;margin:6px 0 4px}
+.sub{color:#8b95a3;font-size:12.5px;margin-bottom:12px;line-height:1.7}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:#0f1115;border:1px solid #232a34;border-radius:8px;overflow:hidden}
+.ph{padding:7px 12px;background:#14181e;border-bottom:1px solid #232a34;font-size:12.5px;color:#fff;display:flex;gap:8px;align-items:center}
+.bad{color:#ef6b6b}.good{color:#4cc38a}
+.rail{width:52px;background:#12151b;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:4px;float:left;height:320px;border-right:1px solid #232a34}
+.rail div{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#6b7684}
+.rail .on{background:#1f2a24;color:#4cc38a}
+.rail .home{color:#9fb6cc}
+.note{display:flex;gap:8px;font-size:12.5px;line-height:1.7;margin:6px 0}
+.n{color:#e0a84a;flex:none}
+.frame{border:1px solid #2a323d;border-radius:6px;overflow:hidden;margin-top:10px}
+.titlebar{display:flex;align-items:center;gap:10px;background:#161a21;padding:6px 10px;font-size:12px;border-bottom:1px solid #232a34}
+.logo{font-weight:700;color:#fff}.logo b{color:#4cc38a}
+.body{display:flex;height:150px}
+.side{width:150px;background:#14181e;border-right:1px solid #232a34;font-size:11.5px;padding:6px}
+.side .grp{color:#8b95a3;padding:3px 4px;font-weight:600}
+.side .it{padding:2px 4px 2px 14px;color:#c9d1d9}.side .it.sel{background:#1e2530;border-radius:3px;color:#fff}
+.tabs{display:flex;background:#12151b;font-size:11.5px}
+.tab{padding:5px 10px;color:#8b95a3;border-right:1px solid #1d232c}.tab.on{background:#0f1115;color:#fff;box-shadow:inset 0 2px 0 #4cc38a}
+.main{flex:1;display:flex;flex-direction:column}
+.content{flex:1;background:#0f1115;padding:8px;color:#5b6572;font-size:11px}
+.railmini{width:36px;background:#12151b;border-right:1px solid #232a34;display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:3px;font-size:13px;color:#6b7684}
+.railmini .on{color:#4cc38a}
+.homebtn{background:#1f2a24;color:#4cc38a;border-radius:6px}
+</style></head><body><div class="wrap">
+<h2>现在的问题</h2>
+<div class="sub">左侧其实有三样东西都在"管连接"，功能重叠，所以别扭：<br>
+① 最左图标栏的 <b style="color:#9fb6cc">▤</b>（点了打开"总览"标签）　② 项目树（一直显示所有连接）　③ "总览"标签页（又把所有连接铺成卡片）<br>
+另外收起/展开项目树的 « 按钮在左下角，和 ▤ 分开，两个按钮管一件事。</div>
+
+<h2 style="margin-top:18px">建议：把它们理顺成"一栏 + 一个主页"</h2>
+<div class="cols">
+<div class="panel">
+<div class="ph">改法一览</div>
+<div style="padding:12px 14px">
+<div class="note"><span class="n">1</span><div><b style="color:#fff">▤ 按钮 = 收起/展开项目栏的开关</b>（替代左下角的 «，合成一个）。项目栏就是浏览连接的地方，点 ▤ 收起让位给标签页，再点展开。不再用它打开"总览"标签。</div></div>
+<div class="note"><span class="n">2</span><div><b style="color:#fff">"总览"改成真正的主页</b>：不再是一个可关闭、又重复列全部连接的标签。顶部放一个固定的 <span class="good">🏠 主页</span> 按钮，点开显示：最近用的、证书快过期提醒、连接数统计、快捷新建/导入——而不是把项目树里已经有的连接再铺一遍。</div></div>
+<div class="note"><span class="n">3</span><div><b style="color:#fff">项目树是唯一的连接导航</b>：双击连接开标签。不再和"总览"卡片重复。</div></div>
+<div class="note"><span class="n">4</span><div>命令库、端口转发、证书、历史还在图标栏，点开各自的标签（这几个本来就是"工具页"，不重复）。</div></div>
+</div>
+</div>
+<div class="panel">
+<div class="ph">展开态（默认）</div>
+<div style="padding:10px">
+<div class="frame">
+<div class="titlebar"><div class="logo">◆ Shell<b>Deck</b></div><span style="color:#8b95a3">v0.11</span></div>
+<div class="body">
+<div class="railmini"><div class="homebtn">🏠</div><div class="on">▤</div><div>⌘</div><div>⇄</div><div>🔑</div><div>⏱</div><div style="margin-top:auto">⚙</div></div>
+<div class="side"><div class="grp">▾ liteaiss</div><div class="grp" style="padding-left:10px">▾ 开发</div><div class="it sel">SSH 172.16.28.131</div><div class="it">RDS redis</div><div class="it">MY mysql</div><div class="it">ES es</div></div>
+<div class="main"><div class="tabs"><div class="tab on">SSH 131-ssh</div><div class="tab">RDS redis</div><div class="tab">MY mysql</div></div><div class="content">终端 / 查询内容…</div></div>
+</div>
+</div>
+<div class="note" style="margin-top:10px"><span class="n">·</span>🏠 主页单独一个按钮，和项目栏开关分开；点它弹出主页标签（或浮层）</div>
+</div>
+</div>
+</div>
+
+<div class="panel" style="margin-top:16px">
+<div class="ph">收起态（点 ▤ 之后）</div>
+<div style="padding:10px">
+<div class="frame">
+<div class="titlebar"><div class="logo">◆ Shell<b>Deck</b></div><span style="color:#8b95a3">v0.11</span></div>
+<div class="body">
+<div class="railmini"><div class="homebtn">🏠</div><div class="on">▸</div><div>⌘</div><div>⇄</div><div>🔑</div><div>⏱</div><div style="margin-top:auto">⚙</div></div>
+<div class="main"><div class="tabs"><div class="tab on">SSH 131-ssh</div><div class="tab">RDS redis</div><div class="tab">MY mysql</div></div><div class="content" style="flex:1">项目栏收起，标签页占满整个宽度。再点 ▤（现在显示 ▸）展开。</div></div>
+</div>
+</div>
+<div class="note" style="margin-top:10px"><span class="n">·</span>▤ 收起后变 ▸，和现在左下角的 « 行为合并，只保留图标栏这一个开关</div>
+</div>
+</div>
+
+<div class="sub" style="margin-top:16px">要点：图标栏 ▤ 管"项目栏开关"，🏠 管"主页"，两者分开不再混在一起；"总览"不再重复铺连接。<br>你觉得这个方向对吗？或者你更想要别的分法（比如干脆去掉"总览"、只留项目树 + 主页浮层）？定了我再出细化的高保真图。</div>
+</div></body></html>

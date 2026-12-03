@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:20px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:0 30px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 30px}
+.pane{background:#0f1115;border:1px solid #2a323d;border-radius:8px;overflow:hidden;min-height:420px;position:relative}
+.pane .lbl{position:absolute;left:12px;top:10px;font-size:11px;color:#5b6572}
+.center{display:flex;align-items:center;justify-content:center;min-height:420px;background:#0b0d11}
+.dlg{width:430px;background:#161a21;border:1px solid #2a323d;border-radius:10px;box-shadow:0 20px 60px #000a}
+.dlg .h{padding:14px 18px;border-bottom:1px solid #232a34;color:#fff;font-weight:600;display:flex}
+.dlg .h span{margin-left:auto;color:#6b7684}
+.dlg .b{padding:16px 18px}
+.dlg .f{padding:12px 18px;border-top:1px solid #232a34;display:flex;justify-content:flex-end;gap:8px}
+.sec{font-size:12px;color:#8b95a3;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.sec:first-child{margin-top:0}
+.sec .req{color:#ef6b6b}
+.inp{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:7px 10px;font-size:12.5px;color:#c9d1d9;width:100%}
+.inp.mono{font-family:Consolas,monospace;letter-spacing:.3px}
+.inp.focus{border-color:#2e8b5f}
+.inp.bad{border-color:#5a2a2c}
+.hint{font-size:11.5px;color:#6b7684;margin-top:5px;line-height:1.6}
+.hint.ok{color:#4cc38a}.hint.bad{color:#ef6b6b}
+.btn{border:1px solid #2a323d;background:#161a21;color:#c9d1d9;border-radius:6px;padding:6px 14px;font-size:12.5px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.btn.dis{opacity:.45}
+.code{font-family:Consolas,monospace;font-size:10.5px;color:#9fb6cc;background:#13202e;border:1px solid #22405a;border-radius:4px;padding:0 5px;letter-spacing:.3px}
+.code.big{font-size:12px;padding:1px 7px}
+/* sidebar */
+.side{width:280px;background:#14181e;border-right:1px solid #232a34;height:420px;padding:10px 8px;font-size:12.5px}
+.side .sh{display:flex;align-items:center;font-size:11px;color:#6b7684;letter-spacing:1px;margin:30px 6px 8px}
+.side .sh span{margin-left:auto;color:#5aa9ff;letter-spacing:0}
+.srch{display:flex;align-items:center;gap:7px;background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:5px 9px;color:#c9d1d9;font-size:12px;margin:0 2px 8px}
+.srch mark{background:#33281a;color:#e0a84a;border-radius:2px;padding:0 1px}
+.pj{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:5px;color:#fff;font-weight:600}
+.pj .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj mark{background:#33281a;color:#e0a84a;border-radius:2px;padding:0 1px;font-weight:600}
+.env{display:flex;align-items:center;gap:7px;padding:4px 8px 4px 26px;color:#8b95a3}
+.tag{font-size:10.5px;border-radius:3px;padding:0 5px}
+.t-prod{background:#3a1a1c;color:#ef6b6b}.t-test{background:#22303f;color:#5aa9ff}.t-dev{background:#1a2a22;color:#4cc38a}
+.cn{display:flex;align-items:center;gap:7px;padding:4px 8px 4px 44px;color:#c9d1d9}
+.dot{width:7px;height:7px;border-radius:50%;background:#4cc38a}
+/* project page header */
+.ph{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #232a34}
+.ph b{color:#fff;font-size:14px}
+.crumb{color:#8b95a3;font-size:12.5px}
+.info{padding:16px 18px;display:grid;grid-template-columns:110px 1fr;gap:10px 14px;font-size:12.5px;align-items:center}
+.info .k{color:#6b7684}
+.info .v{color:#c9d1d9}
+.lock{font-size:11px;color:#6b7684;margin-left:8px}
+/* table */
+.tbl{border:1px solid #232a34;border-radius:8px;overflow:hidden;margin:14px 18px}
+.tr{display:grid;grid-template-columns:30px 1fr 150px 90px 1fr;align-items:center;min-height:40px;border-bottom:1px solid #1d232c;padding:0 12px;gap:10px;font-size:12.5px}
+.tr:last-child{border-bottom:none}
+.th{min-height:32px;background:#14181e;color:#6b7684;font-size:11.5px}
+.ok{color:#4cc38a}.warn{color:#e0a84a}.d{color:#6b7684}
+.warnbox{display:flex;gap:8px;background:#1c1810;border:1px solid #4a3a20;border-radius:8px;padding:10px 14px;font-size:12px;color:#e0a84a;margin:0 0 12px;line-height:1.7}
+.choice{border:1px solid #2a323d;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:12.5px;line-height:1.6}
+.choice.on{border-color:#2e8b5f;background:#13201a}
+.choice b{color:#fff}
+.choice .d{font-size:11.5px}
+.rule{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:16px 20px;font-size:12.5px;line-height:1.9}
+.rule h4{color:#fff;font-size:13.5px;margin-bottom:6px}
+.rule code{font-family:Consolas,monospace;color:#9fb6cc;background:#0b0d11;border:1px solid #232a34;border-radius:4px;padding:0 5px}
+.rule .ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+</style></head><body>
+
+<div class="cap">图 1 · 新建项目：名称 + 编号</div>
+<div class="capd">编号必填，默认按名称自动生成一个建议值（拼音首字母 + 年月），可以改。编号建好后不能改，以后上传到团队、在团队里下载、导出导入都按编号认项目；名称可以随时改。编号重复会当场提示。</div>
+<div class="row3">
+  <div class="pane center"><span class="lbl">刚打开</span>
+    <div class="dlg"><div class="h">新建项目<span>✕</span></div>
+      <div class="b">
+        <div class="sec">项目名称 <span class="req">*</span></div><div class="inp focus">某市智慧园区</div>
+        <div class="sec">项目编号 <span class="req">*</span></div><div class="inp mono">SZYQ-2611</div>
+        <div class="hint">按名称自动生成的建议编号，可以改成公司的项目编号。建好后不能改。</div>
+        <div class="sec">备注</div><div class="inp" style="color:#5b6572">客户、地址、合同号等（可选）</div>
+      </div>
+      <div class="f"><span class="btn">取消</span><span class="btn pri">创建</span></div></div>
+  </div>
+  <div class="pane center"><span class="lbl">改成公司编号</span>
+    <div class="dlg"><div class="h">新建项目<span>✕</span></div>
+      <div class="b">
+        <div class="sec">项目名称 <span class="req">*</span></div><div class="inp">某市智慧园区</div>
+        <div class="sec">项目编号 <span class="req">*</span></div><div class="inp mono focus">YF-ZHYQ-2026-018</div>
+        <div class="hint ok">✓ 可以用</div>
+        <div class="sec">备注</div><div class="inp">甲方：某市城投；合同 HT-2026-0931</div>
+      </div>
+      <div class="f"><span class="btn">取消</span><span class="btn pri">创建</span></div></div>
+  </div>
+  <div class="pane center"><span class="lbl">编号重复 / 格式不对</span>
+    <div class="dlg"><div class="h">新建项目<span>✕</span></div>
+      <div class="b">
+        <div class="sec">项目名称 <span class="req">*</span></div><div class="inp">某市智慧园区二期</div>
+        <div class="sec">项目编号 <span class="req">*</span></div><div class="inp mono bad">YF-ZHYQ-2026-018</div>
+        <div class="hint bad">本机已有项目「某市智慧园区」用了这个编号</div>
+        <div class="sec">备注</div><div class="inp" style="color:#5b6572">客户、地址、合同号等（可选）</div>
+      </div>
+      <div class="f"><span class="btn">取消</span><span class="btn pri dis">创建</span></div></div>
+  </div>
+</div>
+
+<div class="cap">图 2 · 编号显示在哪里</div>
+<div class="capd">左侧项目树在名称后面显示编号小标签；搜索框可以搜编号。项目页顶部显示编号，下面「项目信息」里可以改名称和备注，编号只读。</div>
+<div class="row2">
+  <div class="pane" style="display:flex"><span class="lbl">左侧项目树 · 搜索编号</span>
+    <div class="side">
+      <div class="srch" style="margin-top:28px">⌕ <span><mark>018</mark></span></div>
+      <div class="pj">▾ <span class="nm">某市智慧园区</span><span class="code">YF-ZHYQ-2026-<mark>018</mark></span></div>
+      <div class="env">▾ <span class="tag t-prod">生产</span> 生产</div>
+      <div class="cn"><i class="dot"></i>app-01</div>
+      <div class="cn"><i class="dot" style="background:#3b4553"></i>db-master</div>
+      <div class="env">▸ <span class="tag t-test">测试</span> 测试</div>
+      <div class="sh" style="margin-top:18px">不搜索时<span></span></div>
+      <div class="pj">▸ <span class="nm">某市智慧园区</span><span class="code">YF-ZHYQ-2026-018</span></div>
+      <div class="pj">▸ <span class="nm">liteaiss</span><span class="code">LITEAISS</span></div>
+      <div class="pj">▸ <span class="nm">某区雪亮工程运维</span><span class="code">XLGC-2510</span></div>
+    </div>
+    <div style="flex:1;background:#0f1115"></div>
+  </div>
+  <div class="pane"><span class="lbl">项目页顶部 + 项目信息</span>
+    <div style="height:28px"></div>
+    <div class="ph"><span class="crumb">某市智慧园区 ›</span><span class="code big">YF-ZHYQ-2026-018</span><b>全部环境</b><span class="d" style="font-size:12px">5 个连接 · 3 个控制台 · 2 个证书</span>
+      <span style="margin-left:auto;display:flex;gap:8px"><span class="btn">⇪ 导出项目</span><span class="btn pri">＋ 新建连接</span></span></div>
+    <div class="info">
+      <span class="k">项目名称</span><span class="v"><span class="inp" style="display:inline-block;width:320px">某市智慧园区</span></span>
+      <span class="k">项目编号</span><span class="v"><span class="code big">YF-ZHYQ-2026-018</span><span class="lock">🔒 建好后不能改，团队同步和导入导出按它认项目</span></span>
+      <span class="k">备注</span><span class="v"><span class="inp" style="display:inline-block;width:420px">甲方：某市城投；合同 HT-2026-0931</span></span>
+      <span class="k">创建时间</span><span class="v d">2026-11-26 09:12</span>
+      <span class="k"></span><span class="v"><span class="btn pri">保存</span></span>
+    </div>
+  </div>
+</div>
+
+<div class="cap">图 3 · 老项目补编号 / 导入时按编号对应</div>
+<div class="capd">升级后，以前建的项目会自动生成一个编号（名称拼音首字母，重复加 -2），第一次打开时提示一次，可以逐个改成公司的编号，改完才定下来。导入项目包时先按编号找本机项目，编号一样就合并；编号不同但名称一样，会问你是合并还是另建。</div>
+<div class="row2">
+  <div class="pane center"><span class="lbl">升级后第一次打开（只出现一次）</span>
+    <div class="dlg" style="width:640px"><div class="h">给项目设置编号<span>✕</span></div>
+      <div class="b">
+        <div style="font-size:12.5px;line-height:1.7;margin-bottom:10px">以后项目要能上传到团队、从团队下载，需要一个唯一编号。下面是按名称自动生成的建议，可以改成公司的项目编号；确认后编号就不能再改了。</div>
+        <div class="tbl" style="margin:0">
+          <div class="tr th"><div></div><div>项目名称</div><div>编号</div><div>连接数</div><div></div></div>
+          <div class="tr"><div>1</div><div>liteaiss</div><div><span class="inp mono" style="padding:4px 8px">LITEAISS</span></div><div class="d">12</div><div class="ok" style="font-size:11.5px">✓</div></div>
+          <div class="tr"><div>2</div><div>某区雪亮工程运维</div><div><span class="inp mono" style="padding:4px 8px">XLGC-2510</span></div><div class="d">8</div><div class="ok" style="font-size:11.5px">✓</div></div>
+          <div class="tr"><div>3</div><div>测试环境</div><div><span class="inp mono bad" style="padding:4px 8px">CSHJ</span></div><div class="d">2</div><div class="warn" style="font-size:11.5px">和第 4 个重复</div></div>
+          <div class="tr"><div>4</div><div>测试环境（备份）</div><div><span class="inp mono bad" style="padding:4px 8px">CSHJ</span></div><div class="d">2</div><div class="warn" style="font-size:11.5px">和第 3 个重复</div></div>
+        </div>
+      </div>
+      <div class="f"><span class="btn">以后再说</span><span class="btn pri dis">确认编号</span></div></div>
+  </div>
+  <div class="pane center"><span class="lbl">导入项目包：编号不同但名称相同</span>
+    <div class="dlg" style="width:520px"><div class="h">导入项目包<span>✕</span></div>
+      <div class="b">
+        <div class="warnbox">⚠ 包里的项目「某市智慧园区」编号是 <b>YF-ZHYQ-2026-018</b>，本机同名项目的编号是 <b>SZYQ-2611</b>，可能不是同一个项目</div>
+        <div class="choice on"><b>○ 另建一个新项目</b>（推荐）<div class="d">编号 YF-ZHYQ-2026-018，名称自动加「（导入）」，以后可以改名</div></div>
+        <div class="choice"><b>○ 合并到本机的「某市智慧园区」</b><div class="d">本机项目编号保持 SZYQ-2611 不变</div></div>
+        <div class="hint" style="margin-top:10px">编号一样时直接合并，不会出现这一步。旧版本导出的包没有编号，按名称对应（和现在一样）。</div>
+      </div>
+      <div class="f"><span class="btn">取消</span><span class="btn pri">下一步</span></div></div>
+  </div>
+</div>
+
+<div class="cap">编号规则</div>
+<div class="rule">
+  <h4>格式</h4>
+  大写字母、数字和 <code>-</code> <code>_</code> <code>.</code>，2～40 位，必须以字母或数字开头。输入小写会自动转成大写，不能有空格和中文。
+  <div class="ex">可以：<code>YF-ZHYQ-2026-018</code><code>LITEAISS</code><code>XLGC-2510</code><code>P2026.031</code>　不行：<code>智慧园区</code><code>yf zhyq</code><code>-ABC</code></div>
+  <h4 style="margin-top:10px">唯一</h4>
+  本机内不能重复。以后上传到团队时，在团队内也不能重复；有冲突会在上传前提示，不会覆盖别人的项目。
+  <h4 style="margin-top:10px">不能改</h4>
+  编号是项目的身份，团队同步、导入导出都按它对应，所以建好后只读。真要换编号，可以导出后用新编号导入成新项目。名称、备注随时能改。
+</div>
+</body></html>

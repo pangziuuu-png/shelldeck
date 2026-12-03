@@ -1,0 +1,46 @@
+// Local server for the UI test: PGlite + seeded data; prints "READY <url>" when listening.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { buildApp } from '../dist/src/app.js';
+import { migrate } from '../dist/src/db.js';
+import { DiskStorage } from '../dist/src/storage.js';
+import { hashPassword } from '../dist/src/auth.js';
+import { pgliteDb } from '../dist/test/helpers.js';
+
+process.env.NODE_ENV = 'test';
+const db = await pgliteDb(); await migrate(db);
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-ui-'));
+const srv = buildApp({ db, storage: new DiskStorage(dir), config: { port: 0, host: '127.0.0.1', databaseUrl: '', storageDir: dir, publicUrl: '', trustProxy: false, sessionHours: 12, maxUploadMb: 50 } });
+await srv.listen({ port: 0, host: '127.0.0.1' });
+const base = `http://127.0.0.1:${srv.server.address().port}`;
+await db.query(`INSERT INTO users(id, username, password_hash, role) VALUES ($1,'admin',$2,'admin')`, [crypto.randomUUID(), await hashPassword('Admin-pass-123')]);
+const call = async (m, p, body, t, raw) => (await srv.inject({ method: m, url: p, headers: { ...(t ? { authorization: `Bearer ${t}` } : {}), ...(raw ? { 'content-type': 'application/octet-stream' } : {}) }, payload: body })).json();
+const T = (await call('POST', '/api/v1/auth/login', { username: 'admin', password: 'Admin-pass-123' })).token;
+const mk = async (version, channel, rollout, extra = {}) => {
+  const r = await call('POST', '/api/v1/admin/releases', { version, channel, notes: extra.notes ?? `${version} 更新说明` }, T);
+  await call('PUT', `/api/v1/admin/releases/${r.id}/files?kind=nsis&name=${encodeURIComponent(`ShellDeck Setup ${version}.exe`)}`, crypto.randomBytes(3000), T, true);
+  await call('PUT', `/api/v1/admin/releases/${r.id}/files?kind=blockmap&name=${encodeURIComponent(`ShellDeck Setup ${version}.exe.blockmap`)}`, Buffer.from('bm'), T, true);
+  await call('PUT', `/api/v1/admin/releases/${r.id}/files?kind=portable&name=${encodeURIComponent(`ShellDeck-${version}-portable.exe`)}`, crypto.randomBytes(2000), T, true);
+  await call('POST', `/api/v1/admin/releases/${r.id}/publish`, { rollout }, T);
+  if (extra.status) await call('PATCH', `/api/v1/admin/releases/${r.id}`, { status: extra.status }, T);
+  return r.id;
+};
+await mk('0.19.2', 'stable', 100, { status: 'withdrawn' });
+await mk('0.19.3', 'stable', 100, { status: 'paused' });
+await mk('0.20.0', 'stable', 100);
+await mk('0.21.0', 'stable', 30, { notes: '· 新增：管理后台\n· 接口调试：Header 输入联想\n· 修复：背景图下拉框透明的问题' });
+await mk('0.22.0-beta.1', 'beta', 100);
+const did = (i) => `ui-device-${String(i).padStart(10, '0')}`;
+let n = 0;
+for (const [v, c] of [['0.20.0', 31], ['0.21.0', 12], ['0.19.3', 2], ['0.19.2', 1]]) for (let i = 0; i < c; i++, n++) await srv.inject({ url: `/api/v1/update/check?version=${v}&device=${did(n)}&portable=${n % 5 === 0 ? 1 : 0}` });
+for (let i = 0; i < 3; i++, n++) await srv.inject({ url: `/api/v1/update/check?version=0.22.0-beta.1&channel=beta&device=${did(n)}` });
+const rel = (await call('GET', '/api/v1/admin/releases', null, T)).find((r) => r.version === '0.21.0');
+const f = (k) => rel.files.find((x) => x.kind === k);
+for (let i = 0; i < 5; i++) await srv.inject({ url: `/files/${f('nsis').id}/${encodeURIComponent(f('nsis').name)}` });
+await srv.inject({ url: `/files/${f('portable').id}/${encodeURIComponent(f('portable').name)}` });
+await call('POST', '/api/v1/admin/users', { username: 'zhangsan', password: 'Zhangsan-pass-1', displayName: '张三' }, T);
+await call('POST', '/api/v1/auth/logout', null, T);
+await srv.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { username: 'admin', password: 'wrong' } });
+console.log(`READY ${base}`);

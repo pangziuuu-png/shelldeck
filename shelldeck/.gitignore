@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+# build / test logs and scratch files
+*.log
+_*.js
+_*.txt
+# test-only Vite configs (pages under ../shelldeck-it)
+vite.montest.mjs
+vite.popout.mjs

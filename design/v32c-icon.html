@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding:22px 30px 30px}
+h1{color:#fff;font-size:16px;margin-bottom:6px}
+.sub{color:#8b95a3;font-size:12.5px;margin-bottom:18px;line-height:1.7}.sub b{color:#e6edf3}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#12151b;border:1px solid #232a34;border-radius:10px;padding:16px 18px}
+.card h2{color:#fff;font-size:15px;margin-bottom:3px}
+.card .d{color:#8b95a3;font-size:12px;line-height:1.6;min-height:38px}
+.row{display:flex;align-items:center;gap:16px;margin-top:8px}
+.big{flex:none}
+.sizes{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:6px}
+.sz{display:flex;align-items:flex-end;gap:12px;justify-content:center;padding:8px;border-radius:7px}
+.sz.light{background:#f3f4f6}.sz.dark{background:#1b1f26}
+.sz span{font-size:9.5px;color:#8b95a3;display:block;text-align:center;margin-top:3px}
+.task{margin-top:10px;background:#202020;border-radius:7px;height:40px;display:flex;align-items:center;gap:9px;padding:0 12px}
+.task .ic{width:32px;height:32px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:#3a3a3a;box-shadow:inset 0 -2px 0 #60cdff}
+.task .ph{width:22px;height:22px;border-radius:5px;background:#3d3d3d}
+.task .lab{color:#ccc;font-size:11px;margin-left:auto}
+.rule{margin-top:18px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:14px 20px;font-size:12.5px;line-height:1.9}
+.rule h4{color:#fff;font-size:13.5px;margin:6px 0 2px}.rule h4:first-child{margin-top:0}
+</style></head><body>
+<h1>方案 B · 叠起来的卡片 · 再加 9 种配色（7～15）</h1>
+<div class="sub">接着上一张的编号往下排，上一张的 1～6 也都还能选。这次加了<b>渐变色</b>、<b>双色撞色</b>和<b>浅色底</b>几种风格。每种都给了大图、实际尺寸（48 / 32 / 16）和任务栏里的样子。</div>
+<div class="grid" id="grid"></div>
+<div class="rule"><h4>怎么选</h4>回复编号就行（1～15 都可以），也可以混着说，比如「11 的渐变，但用 1 的蓝色」。
+<h4>软件主色</h4>选好后顺便说一句：软件里的按钮、选中颜色要不要一起换。</div>
+<script>
+// Option B shape. back / mid = the two cards behind, face = front card fill, line = outline + prompt.
+// grad: [from, to] gives the two back cards and the outline a gradient instead of flat colours.
+const P = [
+  { n: '7 · 珊瑚红', d: '偏粉的红色，醒目但不刺眼，比纯红温和，有活力。', back: '#7a2338', mid: '#a8304c', face: '#1f0d12', line: '#ff6b81' },
+  { n: '8 · 琥珀金', d: '金黄色，暖、亮，在深色任务栏里很显眼，带一点「高级」的感觉。', back: '#6b4a0c', mid: '#946812', face: '#1c150a', line: '#ffc23d' },
+  { n: '9 · 薄荷绿', d: '比现在的绿更浅、更清新，保留绿色的同时更年轻。', back: '#1b6650', mid: '#23896b', face: '#0c1a16', line: '#6ff0c2' },
+  { n: '10 · 蓝青渐变', d: '从深蓝过渡到青色，有光泽感，最像现在主流软件的图标风格。', back: '#1d3f78', mid: '#137382', face: '#0b1620', line: '#3fd4e6', grad: ['#4d9bff', '#3fd4e6'] },
+  { n: '11 · 日落渐变', d: '橙到粉的渐变，最活泼、最有记忆点，桌面上一眼就看到。', back: '#8a3a1a', mid: '#a53a5e', face: '#1f0f14', line: '#ff7a59', grad: ['#ffb347', '#ff5e8a'] },
+  { n: '12 · 紫粉渐变', d: '紫色到粉色，柔和、时尚，和常见运维工具的冷色系区分开。', back: '#3a2a78', mid: '#7a2f7f', face: '#140f22', line: '#c48bff', grad: ['#8f7bff', '#ff7ac6'] },
+  { n: '13 · 墨绿 + 金', d: '深墨绿的卡片配金色线条，沉稳、有质感，像正式的企业软件。', back: '#173a2c', mid: '#1f4d3a', face: '#0d1a14', line: '#e6c36a' },
+  { n: '14 · 深蓝 + 橙', d: '深蓝卡片、橙色提示符，蓝橙互补色，对比最强，小尺寸也很清楚。', back: '#1a2f5c', mid: '#23407d', face: '#0d1526', line: '#ff8f3d' },
+  { n: '15 · 白底蓝线', d: '浅色卡片、蓝色线条，在浅色桌面和浅色任务栏上最干净；深色背景上对比也够。', back: '#b9cdf2', mid: '#dbe6fb', face: '#ffffff', line: '#2563eb' },
+];
+let gid = 0;
+// Gradient defs are inlined per svg (unique ids), so every size renders on its own.
+const paint = (p) => {
+  if (!p.grad) return { defs: '', back: p.back, mid: p.mid, line: p.line };
+  const id = `g${gid++}`;
+  return {
+    defs: `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.grad[0]}"/><stop offset="1" stop-color="${p.grad[1]}"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.grad[0]}" stop-opacity=".55"/><stop offset="1" stop-color="${p.grad[1]}" stop-opacity=".55"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.grad[0]}" stop-opacity=".8"/><stop offset="1" stop-color="${p.grad[1]}" stop-opacity=".8"/></linearGradient></defs>`,
+    back: `url(#${id}b)`, mid: `url(#${id}m)`, line: `url(#${id})`,
+  };
+};
+const big = (p, s) => { const c = paint(p); return `<svg width="${s}" height="${s}" viewBox="0 0 256 256">${c.defs}<rect x="44" y="20" width="168" height="120" rx="22" fill="${c.back}"/><rect x="28" y="48" width="200" height="140" rx="24" fill="${c.mid}"/><rect x="12" y="80" width="232" height="160" rx="28" fill="${p.face}" stroke="${c.line}" stroke-width="6"/><path d="M52 132 L92 160 L52 188" fill="none" stroke="${c.line}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><rect x="106" y="180" width="54" height="16" rx="8" fill="${c.line}"/></svg>`; };
+const small = (p, s) => { const c = paint(p); return `<svg width="${s}" height="${s}" viewBox="0 0 16 16">${c.defs}<rect x="3" y="1" width="10" height="6" rx="1.5" fill="${c.mid}"/><rect x="0.5" y="4.5" width="15" height="11" rx="2.5" fill="${p.face}" stroke="${c.line}"/><path d="M3.5 8 L6 10 L3.5 12" fill="none" stroke="${c.line}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+const grid = document.getElementById('grid');
+for (const p of P) {
+  const sz = (bg) => `<div class="sz ${bg}">${[[big, 48, '48'], [small, 32, '32'], [small, 16, '16']].map(([f, s, l]) => `<div>${f(p, s)}<span>${l}</span></div>`).join('')}</div>`;
+  grid.insertAdjacentHTML('beforeend', `<div class="card"><h2>${p.n}</h2><div class="d">${p.d}</div>
+    <div class="row"><div class="big">${big(p, 150)}</div><div class="sizes">${sz('light')}${sz('dark')}</div></div>
+    <div class="task"><div class="ph"></div><div class="ph"></div><div class="ic">${small(p, 22)}</div><div class="ph"></div><span class="lab">任务栏</span></div></div>`);
+}
+</script></body></html>

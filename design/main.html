@@ -1,0 +1,125 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:960px;background:#0f1115;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;font-size:13px;overflow:hidden}
+.app{display:grid;grid-template-rows:38px 1fr 26px;height:100%}
+.title{display:flex;align-items:center;background:#161a21;border-bottom:1px solid #232a34;padding:0 12px;gap:14px}
+.logo{font-weight:700;color:#fff}.logo b{color:#4cc38a}
+.search{flex:0 0 420px;margin-left:120px;background:#0f1115;border:1px solid #2a323d;border-radius:6px;padding:5px 10px;color:#6b7684}
+.search kbd{float:right;font-size:11px;border:1px solid #2a323d;border-radius:3px;padding:0 4px}
+.win{margin-left:auto;color:#6b7684;letter-spacing:14px}
+.body{display:grid;grid-template-columns:52px 250px 1fr;min-height:0}
+.rail{background:#12151b;border-right:1px solid #232a34;display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:6px}
+.rail div{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#6b7684}
+.rail .on{background:#1f2a24;color:#4cc38a}
+.side{background:#14181e;border-right:1px solid #232a34;padding:10px 8px}
+.side h4{font-size:11px;color:#6b7684;letter-spacing:1px;margin:10px 6px 6px;display:flex;justify-content:space-between}
+.h{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px}
+.h.sel{background:#1e2530;color:#fff}
+.dot{width:7px;height:7px;border-radius:50%;background:#4cc38a;flex:none}.dot.off{background:#3a434f}.dot.warn{background:#e0a84a}
+.h small{margin-left:auto;color:#5b6572;font-size:11px}
+.grp{color:#8b95a3;padding:6px 8px;font-weight:600}
+.ind{padding-left:20px}
+.newbtn{margin:8px 6px 0;border:1px dashed #2f3844;border-radius:6px;padding:7px;text-align:center;color:#8b95a3}
+.main{display:grid;grid-template-rows:36px 1fr 150px;min-width:0;min-height:0}
+.tabs{display:flex;background:#12151b;border-bottom:1px solid #232a34}
+.tab{padding:0 16px;display:flex;align-items:center;gap:8px;border-right:1px solid #1d232c;color:#8b95a3}
+.tab.on{background:#0b0d11;color:#fff;box-shadow:inset 0 2px 0 #4cc38a}
+.tab .x{color:#4b5563;margin-left:6px}
+.work{display:grid;grid-template-columns:1fr 560px;min-height:0}
+.term{background:#0b0d11;padding:14px 16px;font-family:Consolas,"Cascadia Mono",monospace;font-size:13.5px;line-height:1.55;border-right:1px solid #232a34;position:relative;overflow:hidden}
+.g{color:#4cc38a}.b{color:#5aa9ff}.y{color:#e0a84a}.m{color:#c678dd}.d{color:#5b6572}.r{color:#ef6b6b}
+.cursor{display:inline-block;width:8px;height:16px;background:#4cc38a;vertical-align:middle}
+.hint{position:absolute;left:250px;top:350px;background:#1a1f27;border:1px solid #2c3540;border-radius:6px;width:340px;box-shadow:0 8px 24px #0008;font-family:"Segoe UI","Microsoft YaHei";font-size:12px}
+.hint div{padding:5px 10px}.hint .s{background:#22303f}.hint span{float:right;color:#6b7684}
+.ttool{position:absolute;right:12px;top:10px;display:flex;gap:6px}
+.ttool span{background:#161a21;border:1px solid #232a34;border-radius:4px;padding:2px 8px;font-family:"Segoe UI","Microsoft YaHei";font-size:11px;color:#8b95a3}
+.sftp{display:grid;grid-template-rows:34px 30px 1fr;background:#12151b;min-height:0}
+.sh{display:flex;align-items:center;padding:0 12px;gap:10px;border-bottom:1px solid #232a34}
+.sh b{color:#fff}.seg{margin-left:auto;display:flex;border:1px solid #2a323d;border-radius:5px;overflow:hidden;font-size:11px}
+.seg span{padding:3px 9px;color:#8b95a3}.seg .on{background:#1f2a24;color:#4cc38a}
+.path{display:flex;align-items:center;padding:0 12px;gap:6px;color:#8b95a3;font-size:12px;border-bottom:1px solid #1d232c}
+.path i{font-style:normal;color:#c9d1d9}.sync{margin-left:auto;color:#4cc38a;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:#6b7684;font-weight:500;padding:6px 12px;border-bottom:1px solid #1d232c;font-size:11px}
+td{padding:6px 12px;border-bottom:1px solid #171b22}
+tr.sel td{background:#1b2a3a}
+.ic{display:inline-block;width:16px;margin-right:6px}
+.drop{margin:10px 12px;border:1.5px dashed #2e4a3c;border-radius:8px;padding:14px;text-align:center;color:#6fb892;background:#13201a}
+.queue{border-top:1px solid #232a34;background:#12151b;display:grid;grid-template-rows:30px 1fr}
+.qh{display:flex;align-items:center;gap:18px;padding:0 14px;border-bottom:1px solid #1d232c;color:#8b95a3}
+.qh .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a;padding:6px 0}
+.qh .sp{margin-left:auto;font-size:12px}
+.qr{display:grid;grid-template-columns:24px 320px 1fr 100px 90px 70px;align-items:center;padding:7px 14px;gap:10px;font-size:12.5px}
+.bar{height:5px;background:#232a34;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#4cc38a}
+.status{display:flex;align-items:center;gap:18px;background:#121a16;border-top:1px solid #232a34;padding:0 12px;font-size:11.5px;color:#8b95a3}
+</style></head><body><div class="app">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">文件</span><span class="d">会话</span><span class="d">视图</span><span class="d">工具</span>
+<div class="search">搜索主机、命令、文件… <kbd>Ctrl K</kbd></div><div class="win">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇅</div><div>🔑</div><div>⌁</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side">
+<h4>会话 <span>＋ ⋯</span></h4>
+<div class="grp">▾ 生产环境</div>
+<div class="h ind sel"><span class="dot"></span>web-prod-01<small>10.0.1.11</small></div>
+<div class="h ind"><span class="dot"></span>web-prod-02<small>10.0.1.12</small></div>
+<div class="h ind"><span class="dot warn"></span>db-master<small>经跳板</small></div>
+<div class="grp">▾ 测试环境</div>
+<div class="h ind"><span class="dot off"></span>test-api<small>10.2.0.5</small></div>
+<div class="h ind"><span class="dot off"></span>test-redis<small>10.2.0.9</small></div>
+<div class="grp">▸ 个人 VPS (3)</div>
+<h4>最近</h4>
+<div class="h"><span class="dot off"></span>gitlab-runner</div>
+<div class="h"><span class="dot off"></span>k8s-node-03</div>
+<h4>快捷命令</h4>
+<div class="h d">⚡ 查看磁盘占用</div><div class="h d">⚡ 重启 nginx</div><div class="h d">⚡ tail 应用日志</div>
+<div class="newbtn">＋ 新建连接</div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab on"><span class="dot"></span>web-prod-01<span class="x">✕</span></div><div class="tab"><span class="dot"></span>web-prod-02<span class="x">✕</span></div><div class="tab"><span class="dot warn"></span>db-master<span class="x">✕</span></div><div class="tab d">＋</div></div>
+<div class="work">
+<div class="term">
+<div class="ttool"><span>分屏</span><span>广播输入</span><span>录制</span><span>⋯</span></div>
+<div class="d">Last login: Mon Nov 23 09:41:02 2026 from 10.0.0.8</div>
+<div><span class="g">deploy@web-prod-01</span>:<span class="b">/var/www/app</span>$ df -h /</div>
+<div>Filesystem&nbsp;&nbsp;Size&nbsp;&nbsp;Used&nbsp;Avail Use% Mounted on</div>
+<div>/dev/vda1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;99G&nbsp;&nbsp;&nbsp;61G&nbsp;&nbsp;&nbsp;34G&nbsp;&nbsp;<span class="y">65%</span> /</div>
+<div><span class="g">deploy@web-prod-01</span>:<span class="b">/var/www/app</span>$ systemctl status nginx</div>
+<div><span class="g">●</span> nginx.service - A high performance web server</div>
+<div>&nbsp;&nbsp;&nbsp;Active: <span class="g">active (running)</span> since Sun 2026-11-22 22:10:44 CST</div>
+<div>&nbsp;&nbsp;Main PID: 1182 (nginx)</div>
+<div><span class="g">deploy@web-prod-01</span>:<span class="b">/var/www/app</span>$ ls releases/</div>
+<div><span class="b">20261118</span>&nbsp;&nbsp;<span class="b">20261120</span>&nbsp;&nbsp;<span class="b">20261123</span>&nbsp;&nbsp;<span class="m">current</span></div>
+<div><span class="g">deploy@web-prod-01</span>:<span class="b">/var/www/app</span>$ tail -f logs/app.log</div>
+<div class="d">[09:42:11] INFO&nbsp;&nbsp;GET /api/orders 200 34ms</div>
+<div class="d">[09:42:12] INFO&nbsp;&nbsp;GET /api/user/me 200 12ms</div>
+<div><span class="r">[09:42:13] ERROR</span> <span class="d">redis timeout after 3000ms</span></div>
+<div>^C</div>
+<div><span class="g">deploy@web-prod-01</span>:<span class="b">/var/www/app</span>$ sudo systemctl re<span class="cursor"></span></div>
+<div class="hint"><div class="s">sudo systemctl restart nginx<span>历史 · 3次</span></div><div>sudo systemctl reload nginx<span>历史</span></div><div>sudo systemctl restart app<span>快捷命令</span></div></div>
+</div>
+<div class="sftp">
+<div class="sh"><b>文件</b><span class="d">SFTP · 复用当前 SSH 连接</span><div class="seg"><span class="on">远程</span><span>本地</span><span>双栏</span></div></div>
+<div class="path">/ <i>var</i> / <i>www</i> / <i>app</i><span class="sync">● 跟随终端目录</span></div>
+<div style="overflow:hidden"><table>
+<tr><th>名称</th><th>大小</th><th>修改时间</th><th>权限</th></tr>
+<tr><td><span class="ic">📁</span>releases</td><td class="d">—</td><td>11-23 09:30</td><td class="d">drwxr-xr-x</td></tr>
+<tr><td><span class="ic">📁</span>logs</td><td class="d">—</td><td>11-23 09:42</td><td class="d">drwxr-xr-x</td></tr>
+<tr><td><span class="ic">📁</span>shared</td><td class="d">—</td><td>10-02 14:11</td><td class="d">drwxr-xr-x</td></tr>
+<tr><td><span class="ic">🔗</span>current → releases/20261123</td><td class="d">—</td><td>11-23 09:30</td><td class="d">lrwxrwxrwx</td></tr>
+<tr class="sel"><td><span class="ic">📄</span>.env</td><td>1.2 KB</td><td>11-20 18:03</td><td class="d">-rw-------</td></tr>
+<tr><td><span class="ic">📄</span>docker-compose.yml</td><td>2.8 KB</td><td>11-18 11:20</td><td class="d">-rw-r--r--</td></tr>
+<tr><td><span class="ic">📄</span>deploy.sh</td><td>4.1 KB</td><td>11-18 11:20</td><td class="d">-rwxr-xr-x</td></tr>
+<tr><td><span class="ic">📦</span>backup-1120.tar.gz</td><td>318 MB</td><td>11-20 03:00</td><td class="d">-rw-r--r--</td></tr>
+</table>
+<div class="drop">拖入文件即上传到当前目录<br>双击文件用本地编辑器打开，保存后自动回传</div></div>
+</div></div>
+<div class="queue">
+<div class="qh"><span class="on">传输队列 (3)</span><span>已完成 (12)</span><span>失败 (0)</span><span class="sp">总速度 <b class="g">18.6 MB/s</b>　·　全部暂停　·　清空</span></div>
+<div>
+<div class="qr"><span class="g">↑</span><span>dist.zip → web-prod-01:/var/www/app/releases</span><div class="bar"><i style="width:72%"></i></div><span>72% · 84 MB</span><span class="d">12.4 MB/s</span><span class="d">剩 3s</span></div>
+<div class="qr"><span class="b">↓</span><span>backup-1120.tar.gz → D:\backup</span><div class="bar"><i style="width:31%;background:#5aa9ff"></i></div><span>31% · 318 MB</span><span class="d">6.2 MB/s</span><span class="d">剩 35s</span></div>
+<div class="qr"><span class="d">⏸</span><span class="d">nginx.conf → db-master:/etc/nginx</span><div class="bar"><i style="width:0"></i></div><span class="d">等待中</span><span class="d">—</span><span class="d">—</span></div>
+</div></div>
+</div></div>
+<div class="status"><span class="g">● 已连接</span><span>deploy@10.0.1.11:22</span><span>SSH-2.0 · ed25519</span><span>延迟 18ms</span><span>CPU 23% · 内存 4.1/8G</span><span style="margin-left:auto">UTF-8 · xterm-256color · 132×38</span></div>
+</div></body></html>

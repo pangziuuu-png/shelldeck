@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1600px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:780px}
+.shot .app{height:780px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 210px 1fr}
+.side .grp.apin{color:#fff;background:#1e2530;border-radius:5px;box-shadow:inset 2px 0 0 #4cc38a}
+.api{display:grid;grid-template-columns:232px 1fr;height:calc(100% - 36px);min-height:0}
+.al{background:#14181e;border-right:1px solid #232a34;padding:10px 8px;font-size:12px;overflow:hidden}
+.al .in{width:100%;margin-bottom:8px;color:#5b6572}
+.al h5{font-size:11px;color:#6b7684;letter-spacing:.5px;margin:10px 6px 5px;display:flex}
+.al h5 span{margin-left:auto;color:#5aa9ff;font-weight:400}
+.ar{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:5px;color:#c9d1d9;white-space:nowrap;overflow:hidden}
+.ar.f{color:#8b95a3;font-weight:600}
+.ar.l1{padding-left:20px}
+.ar.sel{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.ar small{margin-left:auto;color:#5b6572;font-size:10.5px}
+.m{font-family:Consolas,monospace;font-size:10px;font-weight:700;width:38px;flex:none}
+.m-get{color:#4cc38a}.m-post{color:#e0a84a}.m-put{color:#5aa9ff}.m-del{color:#ef6b6b}
+.st2{font-family:Consolas,monospace;font-size:10.5px}
+.ok{color:#4cc38a}.bad{color:#ef6b6b}
+.ed{display:flex;flex-direction:column;min-width:0;min-height:0}
+.it{display:flex;background:#12151b;border-bottom:1px solid #232a34;font-size:12px;height:34px}
+.it span{padding:0 14px;display:flex;align-items:center;gap:7px;color:#8b95a3;border-right:1px solid #1d232c}
+.it span.on{background:#0f1115;color:#fff;box-shadow:inset 0 2px 0 #4cc38a}
+.rl{display:flex;gap:8px;padding:10px 14px 4px;align-items:center}
+.sel2{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;font-size:12.5px;color:#c9d1d9;white-space:nowrap}
+.url{flex:1;background:#0f1115;border:1px solid #2e8b5f;border-radius:5px;padding:6px 10px;font-family:Consolas,monospace;font-size:12.5px;color:#c9d1d9}
+.url .v{color:#e0a84a}
+.send{background:#2e8b5f;color:#fff;border-radius:5px;padding:6px 18px;font-weight:600;font-size:12.5px}
+.res{padding:2px 14px 8px;font-size:11.5px;color:#6b7684;display:flex;gap:10px;align-items:center}
+.res .mono{color:#9fb6cc}
+.route{display:inline-flex;align-items:center;gap:5px;border:1px solid #22405a;color:#58a6ff;border-radius:10px;padding:1px 9px;font-size:11px}
+.sub{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid #232a34;font-size:12px}
+.sub span{padding:6px 12px;color:#8b95a3;border-bottom:2px solid transparent}
+.sub span.on{color:#fff;border-bottom-color:#4cc38a}
+.sub small{color:#5b6572;margin-left:4px}
+.kv{width:100%;border-collapse:collapse;font-size:12px}
+.kv td{border-bottom:1px solid #1a1f27;padding:5px 8px;font-family:Consolas,monospace;color:#c9d1d9}
+.kv td.k{width:220px}
+.kv .v{color:#e0a84a}
+.chk{width:12px;height:12px;border-radius:3px;background:#2e8b5f;display:inline-block;vertical-align:middle}
+.extract{margin:8px 14px;background:#13201a;border:1px solid #2e4a3c;border-radius:6px;padding:7px 10px;font-size:11.5px;color:#c9d1d9}
+.extract b{color:#4cc38a}
+.split{height:1px;background:#2a323d;margin:4px 0 0}
+.rh{display:flex;align-items:center;gap:12px;padding:8px 14px;font-size:12px;border-bottom:1px solid #232a34}
+.badge{font-family:Consolas,monospace;font-weight:700;color:#4cc38a;background:#1f2a24;border-radius:4px;padding:1px 8px}
+.rh .d2{color:#8b95a3}
+.rh .tabs2{margin-left:auto;display:flex;gap:2px}
+.rh .tabs2 span{padding:2px 10px;border-radius:4px;color:#8b95a3}
+.rh .tabs2 span.on{background:#1e2530;color:#fff}
+pre.json{margin:0;padding:10px 14px;font-family:Consolas,monospace;font-size:12px;line-height:1.6;color:#c9d1d9;overflow:hidden}
+.jk{color:#9fb6cc}.js{color:#4cc38a}.jn{color:#e0a84a}.jb{color:#c678dd}
+.row3{margin:0 30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.dlg{background:#161a21;border:1px solid #2a323d;border-radius:10px;overflow:hidden}
+.dh{padding:11px 14px;border-bottom:1px solid #232a34;color:#fff;font-weight:600;font-size:13px}
+.db{padding:12px 14px;font-size:12px;line-height:1.7}
+.df{padding:9px 14px;border-top:1px solid #232a34;display:flex;gap:8px;justify-content:flex-end;background:#12151b}
+.code{background:#0b0d11;border:1px solid #232a34;border-radius:5px;padding:8px 10px;font-family:Consolas,monospace;font-size:11.5px;color:#c9d1d9;white-space:pre-wrap;word-break:break-all;line-height:1.55}
+.arrow{text-align:center;color:#4cc38a;margin:6px 0}
+.ev{width:100%;border-collapse:collapse;font-size:11.5px}
+.ev th{color:#6b7684;font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid #232a34;background:none;font-size:11px}
+.ev td{padding:5px 6px;border-bottom:1px solid #1a1f27;font-family:Consolas,monospace;color:#c9d1d9}
+.ev td.g2{color:#6b7684}
+.lock{color:#e0a84a}
+.warnb{background:#241517;border:1px solid #5a2a2c;border-radius:6px;padding:8px 10px;color:#f19a9a;margin-bottom:8px}
+.note{margin:16px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+</style></head><body>
+
+<div class="cap">① 每个项目一个「接口调试」标签页（和 SQL 标签页一样：左边接口列表，右边可以同时开多个请求）</div>
+<div class="capd">项目树里每个项目多一个「接口」节点，点开就是这个标签页。请求按项目保存，发送时选环境：同一个请求，切到测试就发给测试的 IP，切到生产就发给生产的 IP。</div>
+<div class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.19</span></div>
+  <div class="body">
+    <div class="rail"><div class="on">▤</div><div>🏠</div><div>🌐</div><div>🔑</div><div>⌘</div><div>⇄</div></div>
+    <div class="side">
+      <h4>项目</h4>
+      <div class="grp">▾ liteaiss</div>
+      <div class="grp i1"><span class="tag t-prod">生产</span><small>2</small></div>
+      <div class="grp i1"><span class="tag t-test">测试</span><small>4</small></div>
+      <div class="grp i1"><span class="tag t-dev">开发</span><small>6</small></div>
+      <div class="grp i1 apin">⚡ 接口<small style="margin-left:auto;color:#5b6572">9</small></div>
+      <div class="grp" style="margin-top:6px">▸ 某银行项目</div>
+    </div>
+    <div class="main" style="display:block">
+      <div class="tabs" style="height:36px"><div class="tab">▤ 项目</div><div class="tab"><span class="dot"></span><span class="ty ty-ssh">SSH</span>131-ssh</div><div class="tab on">⚡ liteaiss 接口</div></div>
+      <div class="api">
+        <div class="al">
+          <div class="in" style="padding:5px 8px">⌕ 搜索接口 / 路径</div>
+          <h5>收藏 <span>＋ 新建 ⇩ 导入 curl</span></h5>
+          <div class="ar f">▾ 📁 认证</div>
+          <div class="ar l1"><span class="m m-post">POST</span>登录</div>
+          <div class="ar l1"><span class="m m-get">GET</span>当前用户</div>
+          <div class="ar f">▾ 📁 告警</div>
+          <div class="ar l1 sel"><span class="m m-get">GET</span>查询告警列表</div>
+          <div class="ar l1"><span class="m m-post">POST</span>新建告警</div>
+          <div class="ar l1"><span class="m m-del">DEL</span>删除告警</div>
+          <div class="ar f">▸ 📁 Nacos Open API <small>3</small></div>
+          <h5>历史 <span>清空</span></h5>
+          <div class="ar"><span class="m m-get">GET</span>/api/alarm/list<small class="st2 ok">200</small></div>
+          <div class="ar"><span class="m m-post">POST</span>/api/login<small class="st2 ok">200</small></div>
+          <div class="ar"><span class="m m-get">GET</span>/api/alarm/list<small class="st2 bad">500</small></div>
+          <div class="ar"><span class="m m-put">PUT</span>/api/alarm/12<small class="st2 ok">204</small></div>
+        </div>
+        <div class="ed">
+          <div class="it"><span><b class="m m-post" style="width:auto">POST</b>登录</span><span class="on"><b class="m m-get" style="width:auto">GET</b>查询告警列表</span><span>＋</span></div>
+          <div class="rl">
+            <span class="sel2"><span class="tag t-test">测试</span> ▾</span>
+            <span class="sel2" style="color:#4cc38a;font-weight:700;font-family:Consolas">GET ▾</span>
+            <div class="url">http://<span class="v">{ip}</span>:8080/api/alarm/list?level=ERROR&amp;page=1</div>
+            <span class="send">发送 ▶</span>
+            <span class="btn">保存</span>
+          </div>
+          <div class="res">实际发送 <span class="mono">http://172.16.28.131:8080/api/alarm/list?level=ERROR&amp;page=1</span>
+            <span class="route">⇄ 经 SSH「172.16.28.131」· 跳板 jump-bastion</span>
+            <span class="sel2" style="padding:1px 8px;font-size:11px">路由：自动 ▾</span></div>
+          <div class="sub"><span>Params<small>2</small></span><span class="on">Headers<small>2</small></span><span>Body</span><span>认证<small>Bearer</small></span><span>响应后提取<small>1</small></span></div>
+          <table class="kv">
+            <tr><td class="k"><span class="chk"></span> Authorization</td><td>Bearer <span class="v">{token}</span></td></tr>
+            <tr><td class="k"><span class="chk"></span> X-Tenant-Id</td><td><span class="v">{tenant}</span></td></tr>
+            <tr><td class="k" style="color:#5b6572">新增 Header…</td><td></td></tr>
+          </table>
+          <div class="split"></div>
+          <div class="rh"><span class="badge">200 OK</span><span class="d2">38 ms</span><span class="d2">1.2 KB</span><span class="d2">经 SSH 隧道</span>
+            <span class="tabs2"><span class="on">Body</span><span>Headers 8</span><span>复制为 curl</span><span>存为文件</span></span></div>
+<pre class="json">{
+  <span class="jk">"code"</span>: <span class="jn">0</span>,
+  <span class="jk">"msg"</span>: <span class="js">"success"</span>,
+  <span class="jk">"data"</span>: {
+    <span class="jk">"total"</span>: <span class="jn">3</span>,
+    <span class="jk">"list"</span>: [
+      { <span class="jk">"id"</span>: <span class="jn">12</span>, <span class="jk">"level"</span>: <span class="js">"ERROR"</span>, <span class="jk">"msg"</span>: <span class="js">"redis timeout"</span>, <span class="jk">"acked"</span>: <span class="jb">false</span> },
+      { <span class="jk">"id"</span>: <span class="jn">15</span>, <span class="jk">"level"</span>: <span class="js">"ERROR"</span>, <span class="jk">"msg"</span>: <span class="js">"磁盘使用率 91%"</span>, <span class="jk">"acked"</span>: <span class="jb">true</span> },
+      ▸ { … 1 项 }
+    ]
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="cap" style="margin-top:26px">② curl 互转、环境变量、生产保护</div>
+<div class="row3">
+  <div class="dlg">
+    <div class="dh">粘贴 curl 直接变成请求</div>
+    <div class="db">
+      <div class="code">curl -X POST 'http://172.16.28.131:8080/api/login' -H 'Content-Type: application/json' -d '{"username":"admin","password":"***"}'</div>
+      <div class="arrow">↓ 在地址栏或「导入 curl」里粘贴，自动拆成方法 / 地址 / Header / Body</div>
+      <div class="code"><span style="color:#e0a84a">POST</span> http://<span style="color:#e0a84a">{ip}</span>:8080/api/login
+Content-Type: application/json
+{"username":"admin","password":"***"}</div>
+      <div class="d" style="margin-top:6px;font-size:11.5px">地址里的 IP 和当前环境 SSH 的一样时，自动换成 {ip}。反过来，任何请求都能「复制为 curl」，发给同事或贴到终端里。</div>
+    </div>
+  </div>
+  <div class="dlg">
+    <div class="dh">环境变量（按环境取不同的值）</div>
+    <div class="db">
+      <table class="ev">
+        <tr><th>变量</th><th>生产</th><th>测试</th><th>开发</th></tr>
+        <tr><td class="g2">{ip}</td><td class="g2">172.16.28.9</td><td class="g2">172.16.28.131</td><td class="g2">—</td></tr>
+        <tr><td>{tenant}</td><td>1001</td><td>2001</td><td>2001</td></tr>
+        <tr><td>{token} <span class="lock">🔒</span></td><td>••••••</td><td>••••••</td><td>••••••</td></tr>
+      </table>
+      <div class="d" style="margin-top:8px;font-size:11.5px;line-height:1.7">{ip} 自动取各环境的 SSH 地址，不用填。带 🔒 的加密保存（和密码一样进保险库）。<br>
+      「响应后提取」：登录接口返回后，把 <span class="mono" style="color:#9fb6cc">data.token</span> 自动填进 {token}，后面的请求直接带上，不用手动复制。</div>
+    </div>
+  </div>
+  <div class="dlg">
+    <div class="dh">生产环境保护</div>
+    <div class="db">
+      <div class="warnb">⚠ 你要往<b>生产</b>环境发 <b>DELETE</b> 请求</div>
+      <div class="code">DELETE http://172.16.28.9:8080/api/alarm/12</div>
+      <div class="d" style="margin-top:8px;font-size:11.5px;line-height:1.7">生产环境的 POST / PUT / PATCH / DELETE 发送前要确认；GET 不拦。和数据库、Redis 的危险操作规则一致。</div>
+    </div>
+    <div class="df"><span class="btn">取消</span><span class="btn dan">确认发送</span></div>
+  </div>
+</div>
+
+<div class="note"><b>要点</b><br>
+1. <b>入口</b>：项目树里每个项目多一个「⚡ 接口」节点，项目页面也加一个「接口」小标签；点开是这个项目的接口调试标签页，左边是收藏（可以建文件夹）和历史，右边能同时开多个请求。<br>
+2. <b>自动走跳板</b>（Postman 做不到的地方）：路由默认「自动」，先直连，连不上就经这个环境的 SSH（包括它的跳板链）发出去，不用手动建端口转发；也可以固定成「直连」或「经 SSH」。响应栏会写明这次走的是哪条路。HTTPS 照样能用，内网常见的自签名证书可以勾「忽略证书错误」。<br>
+3. <b>变量</b>：地址、Header、Body 里都能用 {变量}；{ip} 自动取环境 SSH 地址，其他变量（token、租户号…）按环境分别填，敏感的加密保存。<br>
+4. <b>响应</b>：状态码、耗时、大小；JSON 自动格式化、可折叠、可搜索；超过 5MB 只显示前面一部分，可以存成文件。<br>
+5. <b>保存</b>：收藏和历史（每个项目最近 100 条）都跟着项目走，项目包导出导入时一起带上，B 拿到就有一整套接口。token 这类加密变量导出时和密码一样处理。<br>
+6. <b>不做</b>：测试脚本、断言、Mock 服务、团队协作、WebSocket / gRPC。这些是 Postman 的重功能，现场排障用不上，做进来反而复杂。<br>
+<br>
+<b>要你确认</b>：<br>
+① 生产环境的 POST / PUT / DELETE：弹窗确认一下就够，还是要像数据库危险操作那样输入连接名？<br>
+② 「响应后提取变量」（登录拿 token 自动带上）要不要第一版就做？我建议做，现场调接口最烦的就是来回复制 token。<br>
+③ 有没有你们项目常用、但我没想到的认证方式，比如签名鉴权、Cookie 会话？
+</div>
+</body></html>

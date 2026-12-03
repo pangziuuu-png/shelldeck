@@ -1,0 +1,1 @@
+{"name":"shelldeck-it","private":true,"dependencies":{"@electric-sql/pglite":"^0.5.17","@electric-sql/pglite-socket":"^0.2.20","mysql-memory-server":"^1.18.0","redis-memory-server":"^0.17.2","ssh2":"^1.17.0","zmodem.js":"^0.1.10"}}

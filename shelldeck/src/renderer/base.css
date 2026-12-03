@@ -1,0 +1,42 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:100vw;height:100vh;background:var(--bg);font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);font-size:13px;overflow:hidden}
+.app{display:grid;grid-template-rows:38px 1fr 26px;height:100%}
+.title{display:flex;align-items:center;background:var(--bg-3);border-bottom:1px solid var(--line);padding:0 12px;gap:14px}
+.logo{font-weight:700;color:var(--text-hi);display:inline-flex;align-items:center;gap:6px}.logo b{color:var(--accent)}
+.logo .logo-mk{width:16px;height:16px;flex:none}
+.search{flex:0 0 420px;margin-left:120px;background:var(--bg);border:1px solid var(--line-3);border-radius:6px;padding:5px 10px;color:var(--text-3)}
+.search kbd{float:right;font-size:11px;border:1px solid var(--line-3);border-radius:3px;padding:0 4px}
+.win{margin-left:auto;color:var(--text-3);letter-spacing:14px}
+.body{display:grid;grid-template-columns:52px 260px minmax(0,1fr);min-height:0}
+.rail{background:var(--bg-1);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:6px}
+.rail div{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-3)}
+.rail .on{background:var(--accent-soft);color:var(--accent)}
+.side{background:var(--bg-2);border-right:1px solid var(--line);padding:10px 8px;overflow:hidden}
+.side h4{font-size:11px;color:var(--text-3);letter-spacing:1px;margin:10px 6px 6px;display:flex;justify-content:space-between}
+.h{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px}
+.h.sel{background:var(--sel-soft);color:var(--text-hi)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}.dot.off{background:var(--line-4)}.dot.warn{background:var(--yellow)}
+.h small{margin-left:auto;color:var(--text-3);font-size:11px}
+.grp{color:var(--text-2);padding:5px 8px;font-weight:600;display:flex;gap:6px;align-items:center}
+.i1{padding-left:20px}.i2{padding-left:34px}
+.tag{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600}
+.t-prod{background:var(--red-soft);color:var(--red)}.t-test{background:var(--blue-soft);color:var(--blue)}.t-dev{background:var(--accent-soft);color:var(--accent)}
+.ty{font-size:10px;width:30px;text-align:center;border-radius:3px;padding:1px 0;flex:none;font-weight:600}
+.ty-ssh{background:var(--blue-soft);color:var(--text-code)}.ty-rds{background:var(--red-soft);color:var(--red)}.ty-kfk{background:var(--tag-purple-bg);color:var(--tag-purple)}
+.ty-es{background:var(--tag-yellow-bg);color:var(--tag-yellow)}.ty-my{background:var(--tag-blue-bg);color:var(--tag-blue)}.ty-pg{background:var(--tag-blue-bg);color:var(--tag-blue)}.ty-nc{background:var(--tag-cyan-bg);color:var(--tag-cyan)}.ty-zk{background:var(--tag-green-bg);color:var(--tag-green)}
+.main{display:grid;grid-template-rows:36px 1fr;min-width:0;min-height:0}
+.tabs{display:flex;background:var(--bg-1);border-bottom:1px solid var(--line)}
+.tab{padding:0 14px;display:flex;align-items:center;gap:8px;border-right:1px solid var(--line-2);color:var(--text-2)}
+.tab.on{background:var(--bg);color:var(--text-hi);box-shadow:inset 0 2px 0 var(--accent)}
+.tab .x{color:var(--line-4);margin-left:4px}
+.g{color:var(--accent)}.b{color:var(--blue)}.y{color:var(--yellow)}.m{color:var(--purple)}.d{color:var(--text-3)}.r{color:var(--red)}
+.status{display:flex;align-items:center;gap:18px;background:var(--status-bg);border-top:1px solid var(--line);padding:0 12px;font-size:11.5px;color:var(--text-2)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-3);background:var(--bg-4);border-radius:5px;padding:5px 12px;color:var(--text);font-size:12px}
+.btn.pri{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--text-hi)}.btn.dan{border-color:var(--red-line);color:var(--red);background:var(--red-bg)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--text-3);font-weight:500;padding:7px 12px;border-bottom:1px solid var(--line);font-size:11.5px;background:var(--bg-1)}
+td{padding:7px 12px;border-bottom:1px solid var(--line-2)}
+tr.sel td{background:var(--sel)}
+.mono{font-family:Consolas,"Cascadia Mono","Microsoft YaHei",monospace}
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}

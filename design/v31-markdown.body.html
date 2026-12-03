@@ -1,0 +1,78 @@
+<div class="cap">图 1 · Markdown：左边写，右边实时预览</div><div class="capd">写交付文档、部署说明、看别人给的 README。<b>左右两栏，滚动同步</b>；上面一排按钮插入常用格式（不会写 Markdown 也能用）。可以拖进 .md 文件打开，也能另存。</div><div class="shot" style="height:640px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.30 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML</div><div class="it on"><i>MD</i>Markdown<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试</div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换</div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">证书</div><div class="it"><i>🔒</i>证书解析</div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL</div><div class="it"><i>⏰</i>Cron 表达式</div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>Markdown</b><span class="d">编辑 · 预览 · 整理格式 · 导出</span></div>
+<div class="bar"><span class="seg"><span>只看编辑</span><span class="on">左右分栏</span><span>只看预览</span></span>
+<span class="seg"><span><b>B</b></span><span><i>I</i></span><span>H</span><span>• 列表</span><span>☑ 清单</span><span>⊞ 表格</span><span>&lt;/&gt; 代码</span><span>🔗 链接</span></span>
+<span style="margin-left:auto" class="btn">拖入 / 打开 .md</span><span class="btn">✨ 整理格式</span><span class="btn">复制为富文本</span><span class="btn pri">导出 ▾</span></div>
+<div class="grid2" style="flex:1;min-height:0">
+<div class="code" style="white-space:pre;line-height:1.7"><span class="t"># liteaiss 部署说明</span>
+
+<span class="t">## 环境</span>
+
+| 环境 | 地址 | 说明 |
+| ---- | ---- | ---- |
+| 生产 | 172.16.28.54 | 只读 |
+| 测试 | 10.255.60.221 | |
+
+<span class="t">## 步骤</span>
+
+- [x] 备份数据库
+- [ ] 上传安装包到 <span class="s">`/opt/liteaiss`</span>
+- [ ] 重启服务
+
+<span class="a">```bash</span>
+systemctl restart liteaiss
+<span class="a">```</span>
+
+> 注意：生产环境先在测试跑一遍。</div>
+<div style="background:#0f1115;border:1px solid #232a34;border-radius:7px;padding:12px 18px;font-size:13px;line-height:1.75;overflow:hidden">
+<div style="font-size:20px;font-weight:700;color:#fff;border-bottom:1px solid #232a34;padding-bottom:6px;margin-bottom:8px">liteaiss 部署说明</div>
+<div style="font-size:16px;font-weight:700;color:#fff;margin:6px 0">环境</div>
+<div class="tbl" style="font-size:12.5px"><div class="tr th" style="grid-template-columns:70px 140px 1fr"><span>环境</span><span>地址</span><span>说明</span></div><div class="tr" style="grid-template-columns:70px 140px 1fr"><span>生产</span><span class="mono">172.16.28.54</span><span>只读</span></div><div class="tr" style="grid-template-columns:70px 140px 1fr"><span>测试</span><span class="mono">10.255.60.221</span><span></span></div></div>
+<div style="font-size:16px;font-weight:700;color:#fff;margin:10px 0 4px">步骤</div>
+<div>☑ 备份数据库</div><div>☐ 上传安装包到 <span class="mono" style="background:#1a1f27;padding:0 5px;border-radius:4px">/opt/liteaiss</span></div><div>☐ 重启服务</div>
+<div class="code" style="margin:8px 0">systemctl restart liteaiss</div>
+<div style="border-left:3px solid #2a323d;padding-left:10px;color:#8b95a3">注意：生产环境先在测试跑一遍。</div>
+</div></div>
+<div class="bar"><span class="d">1,284 字 · 42 行 · 已自动保存草稿</span></div>
+</div></div></div>
+
+<div class="cap">图 2 · 整理格式 + Excel 表格粘进来自动变 Markdown 表格</div><div class="capd"><b>「✨ 整理格式」一键把乱的文档理顺</b>：表格列对齐、列表符号统一、标题前后空行、去掉多余空行和行尾空格。点之前先给你看改了哪些地方，确认再应用。从 Excel / WPS / 网页复制一块表格粘进编辑区，<b>自动转成 Markdown 表格</b>。</div><div class="shot" style="height:400px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.30 · 🧰 工具箱 · Markdown</span></div><div class="wk">
+<div class="bar"><b style="color:#fff">整理格式</b><span class="d">会做这些改动（共 7 处）：</span><span style="margin-left:auto" class="btn">取消</span><span class="btn pri">应用</span></div>
+<div class="grid2">
+<div><div class="lab">整理前</div><div class="code" style="line-height:1.7">|环境|地址|说明|
+|-|-|-|
+|生产|172.16.28.54|只读|
+|测试|10.255.60.221||
+* 备份数据库
++ 上传安装包
+<span class="d">(空行)</span>
+<span class="d">(空行)</span>
+##步骤</div></div>
+<div><div class="lab">整理后</div><div class="code" style="line-height:1.7">| 环境 | 地址          | 说明 |
+| ---- | ------------- | ---- |
+| 生产 | 172.16.28.54  | 只读 |
+| 测试 | 10.255.60.221 |      |
+
+- 备份数据库
+- 上传安装包
+
+## 步骤</div></div></div>
+<div class="note">✓ 表格列已对齐（中文按 2 个宽度算，等宽字体下是齐的）　✓ 列表符号统一成 -　✓ 多余空行合并　✓「##步骤」补上空格，不然不会变成标题</div>
+<div class="warn" style="margin-top:2px">📋 刚才粘贴的是 Excel 表格（3 行 × 4 列），已经转成 Markdown 表格。 <span class="cp">撤销，按原样粘贴</span></div>
+</div></div>
+
+<div class="cap">图 3 · 导出和复制</div><div class="capd"><b>复制为富文本</b>：直接粘进飞书文档、Word、邮件，标题、表格、代码块格式都保留。导出 .md、.html（单文件，样式内置，发给别人双击就能看）、PDF。</div><div class="shot" style="height:250px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.30 · 🧰 工具箱 · Markdown</span></div><div class="wk">
+<div class="bar"><span style="margin-left:auto"></span><span class="btn">复制为富文本</span><span class="btn pri">导出 ▾</span></div>
+<div style="align-self:flex-end;width:300px;background:#161a21;border:1px solid #2a323d;border-radius:8px;padding:6px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.5)">
+<div style="padding:6px 10px;border-radius:5px;background:#1e2530;color:#fff">导出 .md 文件</div>
+<div style="padding:6px 10px">导出 .html（单文件，双击能看）</div>
+<div style="padding:6px 10px">导出 PDF</div>
+<div style="padding:6px 10px;border-top:1px solid #232a34;margin-top:4px" class="d">复制 Markdown 原文</div>
+<div style="padding:6px 10px" class="d">复制 HTML 源码</div>
+</div>
+</div></div>
+
+<div class="rule"><h4>支持的写法</h4>常用 Markdown 全部支持（GitHub 风格）：标题、粗体斜体、列表、任务清单 [ ]、表格、代码块（带语法高亮：bash / json / yaml / sql / java 等）、引用、链接、图片、分割线。
+<h4>安全</h4>别人给的 .md 也放心打开：显示前会过滤掉文档里的脚本、iframe 和网页事件；外链图片默认不加载（不联网），点一下才加载；链接点了在系统浏览器打开，不在软件里跳转。
+<h4>草稿</h4>正在写的内容自动保存在本机，关掉标签页、重启软件都还在；点「新建」清空。只存在本机，不上传。
+<h4>实现</h4>用开源库 marked（MIT，体积很小）解析，DOMPurify 过滤；导出 PDF 用软件自带的打印功能，不需要装 Office。放在工具箱「格式」分组。</div>

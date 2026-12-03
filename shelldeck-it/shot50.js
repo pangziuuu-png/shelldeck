@@ -1,0 +1,80 @@
+// v0.29: Cron tool in the real renderer + project tree folded by default.
+const { app, BrowserWindow, ipcMain } = require('electron');
+const fs = require('fs'), os = require('os'), path = require('path');
+const APP = path.join(__dirname, '..', 'shelldeck', 'dist');
+const { Store } = require(path.join(APP, 'main', 'store'));
+const { Api } = require(path.join(APP, 'main', 'api'));
+app.disableHardwareAcceleration();
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 's50-'));
+const s = new Store(tmp); s.unlock('demo-master');
+let win;
+const a = new Api(s, (ch, ...x) => win && !win.isDestroyed() && win.webContents.send(ch, ...x));
+a.saveProject({ name: 'liteaiss', code: 'LITEAISS' });
+const p = s.data.projects[0];
+const env = (k) => s.data.envs.find((e) => e.projectId === p.id && e.kind === k);
+const base = (envId, name, extra = {}) => ({ id: '', envId, name, type: 'ssh', host: '127.0.0.1', port: 1, username: 'root', jumpChain: [], readOnly: false, confirmDanger: true, owner: 'personal', createdAt: 0, ...extra });
+a.saveConnection(base(env('prod').id, '172.16.28.54'), 'x');
+a.saveConnection(base(env('dev').id, '172.16.28.131-redis', { type: 'redis', port: 6379 }), 'x');
+s.save(); s.lock();
+for (const m of Object.getOwnPropertyNames(Api.prototype).filter((x) => x !== 'constructor')) ipcMain.handle('api:' + m, async (_e, ...x) => { try { return { ok: true, value: await a[m](...x) }; } catch (e) { return { ok: false, error: e.message }; } });
+for (const ch of ['dlg:openFiles', 'dlg:openText', 'dlg:saveDir', 'diag', 'os:openLocal', 'os:showItem', 'bg:read', 'bg:pick', 'bg:clear', 'update:info', 'update:busy']) ipcMain.handle(ch, () => null);
+for (const m of ['status', 'login', 'logout', 'overview', 'localState', 'share', 'download', 'preview', 'sync', 'detach']) ipcMain.handle('team:' + m, () => ({ ok: true, value: { loggedIn: false } }));
+const out = path.join(__dirname, 'shots50'); fs.mkdirSync(out, { recursive: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const shot = async (n) => { await wait(400); fs.writeFileSync(path.join(out, n + '.png'), (await win.webContents.capturePage()).toPNG()); };
+const js = (code) => win.webContents.executeJavaScript(`(async()=>{const s=ms=>new Promise(r=>setTimeout(r,ms));const q=(sel,t)=>[...document.querySelectorAll(sel)].find(x=>x.offsetParent!==null&&(!t||x.textContent.includes(t)));const setv=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};const txt=(sel)=>[...document.querySelectorAll(sel)].filter(x=>x.offsetParent!==null).map(x=>x.textContent.trim());${code}})()`).catch((e) => { console.log('JSERR ' + String(e).slice(0, 300)); return 'ERR'; });
+const checks = [];
+const ok = (n, c, d) => { checks.push({ n, pass: !!c }); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  ' + JSON.stringify(d).slice(0, 400))); };
+app.whenReady().then(async () => {
+  win = new BrowserWindow({ width: 1500, height: 900, show: true, webPreferences: { preload: path.join(APP, 'main', 'preload.js'), contextIsolation: true, sandbox: false } });
+  win.webContents.on('console-message', (_e, l, m) => { if (l >= 2) console.log('CONSOLE ' + m.slice(0, 200)); });
+  await win.webContents.session.clearStorageData({ storages: ['localstorage'] });
+  await win.loadFile(path.join(APP, 'renderer', 'index.html')); await wait(800);
+  await js(`const pw=document.querySelector('.lock input');if(pw){pw.value='demo-master';document.querySelector('.lock .btn.pri').click();}await s(2500);`);
+
+  // ---- tree folded by default
+  const t0 = await js(`return {rows: txt('.side .grp, .side .h'), open: document.querySelectorAll('.side .twisty.open').length}`);
+  ok('tree: only the project row shows, folded', t0.rows.length === 1 && t0.open === 0, t0);
+  await js(`q('.side .grp','liteaiss').click();await s(400);`);
+  const t1 = await js(`return {envs: document.querySelectorAll('.side .env-row').length, leaves: document.querySelectorAll('.side .h.i3').length}`);
+  ok('tree: opening the project shows envs, still folded', t1.envs === 3 && t1.leaves === 0, t1);
+  const saved = await js(`return localStorage.getItem('sd.expanded')`);
+  ok('tree: expansion remembered', saved && JSON.parse(saved).length === 1, saved);
+  await js(`const i=document.querySelector('.side-search');i.value='redis';i.dispatchEvent(new Event('input',{bubbles:true}));await s(300);`);
+  ok('tree: search still unfolds', (await js(`return document.querySelectorAll('.side .h.i3').length`)) === 1, null);
+  await js(`const i=document.querySelector('.side-search');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));await s(300);`);
+
+  // ---- cron
+  await js(`[...document.querySelectorAll('.rail>.rb')].find(x=>x.title==='工具箱').click();await s(600);q('.tl-it','Cron').click();await s(400);`);
+  await js(`setv(document.querySelector('.tl-cron-in'),'30 2 * * 1-5 /opt/liteaiss/bin/backup.sh >> /var/log/backup.log 2>&1');await s(300);`);
+  const c1 = await js(`return {sum: document.querySelector('.tl-cron-sum b')?.textContent, cmd: document.querySelector('.tl-cron-cmd')?.textContent, runs: txt('.tl-cron-two > div:last-child .tl-tr').length, fields: txt('.tl-cron-two > div:first-child .tl-tr').slice(1), conv: txt('.tl-cron-row .v')}`);
+  ok('cron: summary + command', c1.sum === '周一到周五，02:30' && c1.cmd === '/opt/liteaiss/bin/backup.sh >> /var/log/backup.log 2>&1', c1);
+  ok('cron: 10 runs, 5 field rows', c1.runs === 10 && c1.fields.length === 5 && c1.fields[4].includes('周一到周五'), c1);
+  ok('cron: converted to quartz/spring', c1.conv.includes('0 30 2 ? * MON-FRI') && c1.conv.includes('0 30 2 * * MON-FRI'), c1.conv);
+  await shot('1-parse');
+  await js(`setv(document.querySelector('.tl-cron-in'),'0 0 1 * 1');await s(300);`);
+  ok('cron: linux dom+dow warning', (await js(`return txt('.tl-cron-out .tl-warn')[0]||''`)).includes('任意一个'), null);
+  await js(`setv(document.querySelector('.tl-cron-in'),'0 0 2 * * 1');await s(300);`);
+  const c2 = await js(`return {err: txt('.tl-cron-out .tl-warn.bad')[0]||'', bad: !!document.querySelector('.tl-cron-sum.bad')}`);
+  ok('cron: quartz missing ? is an error', c2.bad && c2.err.includes('?'), c2);
+  await shot('2-warn');
+  await js(`q('.tl-work .tl-seg span','Spring').click();await s(300);`);
+  ok('cron: same expr as Spring is fine (Monday)', (await js(`return document.querySelector('.tl-cron-sum b').textContent`)) === '周一，02:00', null);
+  await js(`q('.tl-work .tl-seg span','自动识别').click();setv(document.querySelector('.tl-cron-in'),'61 * * * *');await s(300);`);
+  ok('cron: bad value error', (await js(`return txt('.tl-cron-out .tl-warn.bad')[0]||''`)).includes('超出范围'), null);
+  await js(`q('.tl-work button','每月最后一天').click();await s(300);`);
+  ok('cron: preset L shows quartz-only note', (await js(`return document.querySelector('.tl-cron-sum b').textContent + '|' + txt('.tl-cron-row')[0]`)).includes('最后一天'), null);
+  // generator
+  await js(`q('.tl-work .tl-seg span','生成').click();await s(300);q('.tl-work .tl-seg span','工作日').click();await s(300);`);
+  const g = await js(`return txt('.tl-work .tl-kv .v')`);
+  ok('gen: workday 02:30 three spellings', g[0] === '30 2 * * 1-5' && g[1] === '0 30 2 ? * MON-FRI' && g[2] === '0 30 2 * * MON-FRI', g);
+  await shot('3-gen');
+  await js(`q('.tl-work .tl-seg span','每周').click();await s(200);q('.tl-work .tl-seg span','周五').click();await s(300);`);
+  ok('gen: weekly Mon+Fri', (await js(`return txt('.tl-work .tl-kv .v')[0]`)) === '30 2 * * 1,5', await js(`return txt('.tl-work .tl-kv .v')[0]`));
+  await js(`q('.tl-work button','放到解析里看').click();await s(400);`);
+  ok('gen -> parse handoff', (await js(`return document.querySelector('.tl-cron-in').value + '|' + document.querySelector('.tl-cron-sum b').textContent`)) === '30 2 * * 1,5|周一、周五，02:30', await js(`return document.querySelector('.tl-cron-in').value + '|' + document.querySelector('.tl-cron-sum b')?.textContent`));
+  await js(`document.documentElement.setAttribute('data-theme','light');setv(document.querySelector('.tl-cron-in'),'0 0/30 9-17 ? * MON-FRI');await s(400);`);
+  await shot('4-light');
+  console.log(`DONE ${checks.filter((x) => x.pass).length}/${checks.length}`);
+  app.quit();
+});

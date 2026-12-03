@@ -1,0 +1,6 @@
+0.37.4: clicking the terminal search arrows no longer copies
+
+The search bar sits inside the terminal box, so a click on its up/down buttons counted as a
+mouse selection in 0.37.3 and copied the match that search had just selected. Copy-on-select now
+only reacts to presses on the xterm element itself. shot68 clicks the arrows with real mouse
+events (8 copies on 0.37.3, 0 now).

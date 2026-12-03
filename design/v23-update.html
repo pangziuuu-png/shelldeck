@@ -1,0 +1,156 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:20px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 30px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 30px}
+.pane{background:#0f1115;border:1px solid #2a323d;border-radius:8px;overflow:hidden;min-height:400px;position:relative}
+.lbl{position:absolute;left:12px;top:10px;font-size:11px;color:#5b6572;z-index:2}
+/* fake app chrome */
+.app{position:absolute;inset:0;display:grid;grid-template-rows:34px 1fr 26px}
+.ttl{display:flex;align-items:center;gap:10px;padding:0 12px;background:#161a21;border-bottom:1px solid #232a34;font-size:12px}
+.ttl b{color:#fff}.ttl b i{color:#4cc38a;font-style:normal}
+.ttl .ver{color:#6b7684}
+.ttl .upd{margin-left:auto;display:flex;align-items:center;gap:6px;background:#13201a;border:1px solid #2e4a3c;color:#7fd3a6;border-radius:12px;padding:2px 10px;font-size:11.5px}
+.ttl .upd i{width:7px;height:7px;border-radius:50%;background:#4cc38a}
+.ttl .upd.warn{background:#241517;border-color:#5a2a2c;color:#f19a9a}.ttl .upd.warn i{background:#ef6b6b}
+.mid{display:grid;grid-template-columns:42px 170px 1fr;min-height:0}
+.rl{background:#12151b;border-right:1px solid #232a34}
+.sd{background:#14181e;border-right:1px solid #232a34}
+.ct{background:#0b0d11;position:relative}
+.term{padding:10px 12px;font-family:Consolas,monospace;font-size:11.5px;color:#8b95a3;line-height:1.7}
+.term b{color:#4cc38a;font-weight:400}
+.sb{display:flex;align-items:center;gap:14px;padding:0 12px;background:#121a16;border-top:1px solid #232a34;font-size:11px;color:#6b7684}
+/* toast card */
+.card{position:absolute;right:14px;bottom:36px;width:340px;background:#161a21;border:1px solid #2a323d;border-radius:10px;box-shadow:0 12px 36px #000a;padding:14px 16px;font-size:12.5px}
+.card h4{color:#fff;font-size:13.5px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h4 .x{margin-left:auto;color:#6b7684;font-weight:400}
+.card .sub{color:#6b7684;font-size:11.5px;margin-bottom:8px}
+.card .notes{background:#0f1115;border:1px solid #232a34;border-radius:6px;padding:8px 10px;line-height:1.7;font-size:12px;color:#c9d1d9;margin-bottom:10px}
+.card .acts{display:flex;gap:8px;justify-content:flex-end}
+.btn{border:1px solid #2a323d;background:#1a1f27;color:#c9d1d9;border-radius:6px;padding:5px 12px;font-size:12px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.btn.ghost{background:none;border-color:transparent;color:#8b95a3}
+.prog{height:6px;border-radius:3px;background:#232a34;overflow:hidden;margin:8px 0 4px}
+.prog b{display:block;height:100%;background:#5aa9ff;width:46%}
+.pmeta{display:flex;justify-content:space-between;font-size:11px;color:#6b7684;font-family:Consolas,monospace}
+.ok{color:#4cc38a}.bad{color:#ef6b6b}.d{color:#6b7684}
+/* mandatory */
+.mask{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center}
+.dlg{width:420px;background:#161a21;border:1px solid #2a323d;border-radius:10px;box-shadow:0 20px 60px #000a}
+.dlg .h{padding:14px 18px;border-bottom:1px solid #232a34;color:#fff;font-weight:600}
+.dlg .b{padding:14px 18px;font-size:12.5px;line-height:1.75}
+.dlg .f{padding:12px 18px;border-top:1px solid #232a34;display:flex;justify-content:flex-end;gap:8px}
+.warnbox{background:#241517;border:1px solid #5a2a2c;color:#f19a9a;border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:10px}
+/* settings */
+.set{position:absolute;inset:0;display:grid;grid-template-columns:150px 1fr}
+.sn{background:#12151b;border-right:1px solid #232a34;padding:30px 8px 0}
+.sn div{padding:7px 10px;border-radius:6px;color:#8b95a3;margin-bottom:2px;font-size:12.5px}
+.sn div.on{background:#1a2a22;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.sbody{padding:30px 24px 0;overflow:hidden}
+.sbody h3{color:#fff;font-size:15px;margin-bottom:2px}
+.sbody .s2{color:#6b7684;font-size:11.5px;margin-bottom:14px}
+.sec{font-size:12px;color:#8b95a3;font-weight:600;margin:14px 0 8px}
+.inp{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;font-size:12.5px;color:#c9d1d9;font-family:Consolas,monospace}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:6px 12px;font-size:12px;margin-top:10px}
+.kv .k{color:#6b7684}
+.fp{font-family:Consolas,monospace;font-size:11px;color:#9fb6cc;word-break:break-all}
+.ck{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+.ck i{width:13px;height:13px;border-radius:3px;background:#2e8b5f;display:inline-block}
+.ck i.off{background:none;border:1px solid #3b4553}
+.pill{font-size:11px;border-radius:10px;padding:1px 8px}
+.pill.ok{background:#13201a;color:#4cc38a;border:1px solid #2e4a3c}
+.trust{background:#1c1810;border:1px solid #4a3a20;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:12px;line-height:1.7;color:#e0a84a}
+.flow{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:16px 20px;font-size:12.5px;line-height:1.9}
+.flow h4{color:#fff;font-size:13.5px;margin-bottom:4px}
+.flow code{font-family:Consolas,monospace;color:#9fb6cc;background:#0b0d11;border:1px solid #232a34;border-radius:4px;padding:0 5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+</style></head><body>
+
+<div class="cap">图 1 · 有新版本 → 下载 → 重启升级（安装版）</div>
+<div class="capd">启动后和每隔 4 小时检查一次。有新版本时标题栏右上角出现绿色「有新版本」，右下角弹一张卡片，带更新说明。点「下载」后后台下载（支持增量），可以继续用；下完提示「重启升级」，也可以等下次关闭时自动装。下载的文件会校验 sha512，不对就不装。</div>
+<div class="row3">
+  <div class="pane"><span class="lbl">① 发现新版本</span><div class="app">
+    <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="ver">v0.21</span><span class="upd"><i></i>有新版本 0.22.0</span></div>
+    <div class="mid"><div class="rl"></div><div class="sd"></div><div class="ct"><div class="term"><b>root@app-01</b>:~# tail -f /var/log/app.log<br>…</div>
+      <div class="card"><h4>有新版本 0.22.0 <span class="x">✕</span></h4><div class="sub">当前 0.21.0 · 安装包 77.6 MB（增量下载会更小）</div>
+        <div class="notes">· 新增：检查更新、自动升级<br>· 项目编号：导入时按编号对应<br>· 修复：背景图下拉框透明</div>
+        <div class="acts"><span class="btn ghost">跳过这个版本</span><span class="btn">稍后</span><span class="btn pri">下载</span></div></div></div></div>
+    <div class="sb"><span>已连接 3</span></div></div></div>
+  <div class="pane"><span class="lbl">② 下载中（可以继续工作）</span><div class="app">
+    <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="ver">v0.21</span><span class="upd"><i></i>下载中 46%</span></div>
+    <div class="mid"><div class="rl"></div><div class="sd"></div><div class="ct"><div class="term"><b>root@app-01</b>:~# tail -f /var/log/app.log<br>…</div>
+      <div class="card"><h4>正在下载 0.22.0 <span class="x">—</span></h4>
+        <div class="prog"><b></b></div><div class="pmeta"><span>12.4 / 26.8 MB（增量）</span><span>4.2 MB/s · 剩 4 秒</span></div>
+        <div class="acts" style="margin-top:10px"><span class="btn">取消</span><span class="btn">后台下载</span></div></div></div></div>
+    <div class="sb"><span>已连接 3</span></div></div></div>
+  <div class="pane"><span class="lbl">③ 下载完成</span><div class="app">
+    <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="ver">v0.21</span><span class="upd"><i></i>可以升级到 0.22.0</span></div>
+    <div class="mid"><div class="rl"></div><div class="sd"></div><div class="ct"><div class="term"><b>root@app-01</b>:~# tail -f /var/log/app.log<br>…</div>
+      <div class="card"><h4><span class="ok">✓</span> 0.22.0 已下载并校验 <span class="x">✕</span></h4>
+        <div class="sub" style="margin-bottom:10px">重启后完成升级，大约 10 秒。<b style="color:#e0a84a;font-weight:400">现在有 3 个连接、1 个文件传输进行中</b>，重启会断开。</div>
+        <div class="acts"><span class="btn">关闭软件时再装</span><span class="btn pri">立即重启升级</span></div></div></div></div>
+    <div class="sb"><span>已连接 3</span></div></div></div>
+</div>
+
+<div class="cap">图 2 · 强制升级 / 便携版</div>
+<div class="capd">后台设了「低于某版本必须升级」时，启动后弹窗，不能关，只能下载升级（下载期间软件可以正常用，下完必须重启）。便携版没法自己替换自己：提示有新版本，点「下载新版」把新的 exe 存到当前 exe 旁边，校验后打开所在文件夹，旧的手动删掉即可；数据在 ShellDeckData 文件夹里，新旧版本通用。</div>
+<div class="row2">
+  <div class="pane"><span class="lbl">强制升级（不能关闭）</span><div class="app">
+    <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="ver">v0.19.3</span><span class="upd warn"><i></i>需要升级</span></div>
+    <div class="mid"><div class="rl"></div><div class="sd"></div><div class="ct"></div></div><div class="sb"></div></div>
+    <div class="mask"><div class="dlg"><div class="h">需要升级到 0.22.0</div><div class="b">
+      <div class="warnbox">⚠ 当前版本 0.19.3 已停止支持，低于 0.21.0 的版本必须升级后才能继续使用。</div>
+      <b style="color:#fff">0.22.0 更新内容</b><br>· 修复：生产环境危险命令确认可被绕过的问题<br>· 新增：检查更新、自动升级
+      <div class="prog" style="margin-top:12px"><b style="width:0"></b></div><div class="pmeta"><span>77.6 MB</span><span></span></div></div>
+      <div class="f"><span class="btn pri">下载并升级</span></div></div></div></div>
+  <div class="pane"><span class="lbl">便携版</span><div class="app">
+    <div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="ver">v0.21 便携版</span><span class="upd"><i></i>有新版本 0.22.0</span></div>
+    <div class="mid"><div class="rl"></div><div class="sd"></div><div class="ct">
+      <div class="card" style="width:380px"><h4>有新版本 0.22.0（便携版）<span class="x">✕</span></h4><div class="sub">便携版不能自动替换，下载新的 exe 后换着用就行</div>
+        <div class="notes">· 新增：检查更新、自动升级<br>· 项目编号：导入时按编号对应</div>
+        <div class="sub" style="margin-bottom:10px">保存到：<span style="font-family:Consolas;color:#9fb6cc">D:\工具\ShellDeck-0.22.0-portable.exe</span><br>数据在旁边的 ShellDeckData 文件夹，新版直接能用</div>
+        <div class="acts"><span class="btn">稍后</span><span class="btn pri">下载新版</span></div></div></div></div>
+    <div class="sb"></div></div></div>
+</div>
+
+<div class="cap">图 3 · 设置 → 升级与服务器</div>
+<div class="capd">服务器地址默认是打包时带的（现在是 172.16.28.99:8443，证书也一起打包，只信任这一张）。可以改地址：点「测试连接」，对方是自签证书时显示指纹，确认「信任」后才保存；以后证书变了会拦下提示，不会静默连上。正式证书（域名）按正常 HTTPS 校验。地址为空或连不上，只是不检查更新，其他功能照常。</div>
+<div class="row2">
+  <div class="pane" style="min-height:470px"><span class="lbl">默认配置</span><div class="set">
+    <div class="sn"><div>外观与输入</div><div>快捷键</div><div class="on">升级与服务器</div></div>
+    <div class="sbody"><h3>升级与服务器</h3><div class="s2">当前版本 0.21.0（安装版）· 上次检查：今天 10:24，已是最新</div>
+      <div class="row"><span class="btn pri">检查更新</span><span class="d" style="font-size:12px">✓ 已是最新版本</span></div>
+      <div class="sec">自动检查</div>
+      <div class="ck"><i></i>启动时和每 4 小时检查一次</div>
+      <div class="ck"><i class="off"></i>接收测试版（beta 渠道）</div>
+      <div class="sec">服务器</div>
+      <div class="row"><span class="inp" style="width:300px">https://172.16.28.99:8443</span><span class="pill ok">✓ 已连接</span></div>
+      <div class="kv"><span class="k">证书</span><span>打包内置（自签，只信任这一张）</span><span class="k">指纹</span><span class="fp">SHA256 6F:2A:91:…:C4:0E</span><span class="k">设备 ID</span><span class="fp">dev-k3Jx9…Qw（匿名，只用于灰度和统计）</span></div>
+      <div class="row" style="margin-top:12px"><span class="btn">修改服务器…</span><span class="btn ghost">恢复默认</span></div></div></div></div>
+  <div class="pane" style="min-height:470px"><span class="lbl">改成别的地址：自签证书需要确认指纹</span><div class="set">
+    <div class="sn"><div>外观与输入</div><div>快捷键</div><div class="on">升级与服务器</div></div>
+    <div class="sbody"><h3>升级与服务器</h3><div class="s2">修改服务器</div>
+      <div class="sec" style="margin-top:0">服务器地址</div>
+      <div class="row"><span class="inp" style="width:300px">https://10.20.1.8:8443</span><span class="btn">测试连接</span></div>
+      <div class="trust">⚠ 这台服务器用的是自签证书，请和服务器管理员核对指纹一致后再信任：<br><span class="fp" style="color:#e0a84a">SHA256 91:7C:0B:3E:…:A8:12</span><br>升级包会从这个地址下载，只信任你确认过的服务器。</div>
+      <div class="row" style="margin-top:12px"><span class="btn">取消</span><span class="btn pri">信任并保存</span></div></div></div></div>
+</div>
+
+<div class="cap">实现要点</div>
+<div class="flow"><div class="cols">
+  <div><h4>客户端</h4>
+    · 用 electron-updater 的 generic 源，指向 <code>/update/win-x64/{渠道}/latest.yml</code>，请求头带版本和匿名设备 ID（服务端据此算灰度和强制升级）<br>
+    · 只对升级用的网络会话做证书校验替换：主机名和指纹都对得上才放行，其他网站照常校验<br>
+    · 下载完先校验 sha512 再装；安装失败保留旧版<br>
+    · 重启前检查有没有连接 / 传输在进行，有就提醒<br>
+    · 地址和信任的指纹存在本机设置里；也支持便携版旁边放 <code>shelldeck.config.json</code> 预设（批量部署用）</div>
+  <div><h4>打包和发布</h4>
+    · 打包时读 <code>build/update.json</code>（地址）和 <code>build/server.pem</code>（证书）一起打进安装包，换服务器只改这两个文件重新打包<br>
+    · 发布流程不变：<code>npm run dist</code> → <code>node tools/publish.js</code> → 后台调灰度<br>
+    · 安装包没有代码签名：Windows 可能弹 SmartScreen；sha512 能防下载损坏，防不了服务器本身被换，代码签名证书以后可以加<br>
+    · 0.21 及更早的版本没有升级功能，需要手动装一次 0.22，之后就能自动升级</div>
+</div></div>
+</body></html>

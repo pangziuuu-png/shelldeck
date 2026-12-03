@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{background:#05070a}
+.cap{position:absolute;color:#fff;font-size:14px;font-weight:600}
+.cap small{display:block;color:#8b95a3;font-weight:400;font-size:12px;margin-top:4px;line-height:1.6}
+.box{position:absolute;background:#0f1115;border:1px solid #232a34;border-radius:8px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:0 12px;height:40px;border-bottom:1px solid #232a34;font-size:12.5px}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 10px;color:#c9d1d9;font-family:Consolas,monospace;font-size:12.5px}
+.ed{font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;padding:10px 12px;color:#c9d1d9;background:#0b0d11;white-space:pre}
+.k{color:#79b8ff}.s1{color:#a5d6a7}.n1{color:#e0a84a}.cm{color:#5b6572}
+.note{position:absolute;background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.6}
+.meth{width:88px;font-weight:600;color:#58a6ff;background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 8px}
+.pop{position:absolute;background:#1a1f27;border:1px solid #2c3540;border-radius:8px;box-shadow:0 12px 40px #000a;overflow:hidden;font-size:12.5px}
+.pop .ph0{padding:6px 12px;color:#6b7684;font-size:11.5px;border-bottom:1px solid #232a34;display:flex}
+.it{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;padding:6px 12px}
+.it.on{background:#1e2a36}.it .c{font-family:Consolas,monospace;color:#9fb6cc}.it kbd{font-size:10.5px;color:#5b6572;border:1px solid #2a323d;border-radius:3px;padding:0 4px}
+.chip{display:inline-block;font-family:Consolas,monospace;font-size:11px;border:1px solid #2a323d;border-radius:3px;padding:1px 6px;color:#9fb6cc;margin:2px 3px}
+.fieldbar{display:flex;align-items:center;gap:6px;padding:4px 10px;border-top:1px solid #1d232c;font-size:11.5px;color:#6b7684}
+.cl{cursor:pointer}
+</style></head><body>
+
+<div class="cap" style="left:40px;top:20px">① 中间集群信息可收起<small>点标题左边的 ◂ 收起（或拖分隔线到最小）。收起后左边只剩一条窄条，点 ▸ 再展开，位置全给查询控制台</small></div>
+<div class="box" style="left:40px;top:76px;width:30px;height:250px;background:#12151b">
+<div style="writing-mode:vertical-rl;color:#8b95a3;font-size:12px;padding:10px 6px;text-align:center">▸　集群 · Green</div>
+</div>
+<div class="box" style="left:90px;top:76px;width:470px;height:250px">
+<div class="bar"><span class="cl" style="color:#4cc38a">◂</span><b style="color:#fff;font-size:13px">集群 docker-cluster</b><span class="g">● Green</span><span style="margin-left:auto" class="d">每 10 秒刷新</span></div>
+<div style="padding:12px;color:#8b95a3;font-size:12px">（集群状态 / 文档数 / 存储 / 内存 / 索引列表… 和现在一样，只是可以整块收起）</div>
+</div>
+<div class="note" style="left:580px;top:86px;width:360px">收起状态下，查询控制台横向变宽，写 DSL、看结果都更宽敞；下次打开记住收起/展开</div>
+
+<div class="cap" style="left:40px;top:350px">② 右上：换方法给示例，Tab 补全<small>切 GET / POST / PUT / DELETE 时，如果请求体为空，自动填一个该方法的常用示例（可直接改）。右上角「示例 ▾」可选更多模板</small></div>
+<div class="box" style="left:40px;top:410px;width:900px;height:250px">
+<div class="bar"><span class="meth">POST ▾</span><span class="in" style="flex:1">orders/_search</span><span class="btn pri">▶ 执行</span><span class="btn">示例 ▾</span></div>
+<div class="ed">{
+  <span class="k">"size"</span>: <span class="n1">20</span>,
+  <span class="k">"query"</span>: { <span class="k">"bool"</span>: { <span class="k">"filter"</span>: [
+    { <span class="k">"term"</span>: { <span class="k">"status"</span>: <span class="s1">"paid"</span> } },
+    { <span class="k">"range"</span>: { <span class="k">"created_at"</span>: { <span class="k">"gte"</span>: <span class="s1">"now-7d"</span> } } }
+  ] } },
+  <span class="k">"sort"</span>: [ { <span class="k">"created_at"</span>: <span class="s1">"desc"</span> } ]<span style="background:#2e8b5f;color:#fff"> </span>
+}</div>
+<div class="fieldbar"><span>字段补全（输入时下拉，Tab 选中）：</span><span class="chip">order_no</span><span class="chip">user_name</span><span class="chip">status</span><span class="chip">created_at</span><span class="chip">amount</span></div>
+</div>
+<div class="pop" style="left:120px;top:470px;width:360px">
+<div class="ph0"><span>切到 POST · 示例已填</span><span style="margin-left:auto">Tab 接受　Esc 关</span></div>
+<div class="it on"><span>按字段匹配</span><span class="c">term / match</span><kbd>当前</kbd></div>
+<div class="it"><span>多值 in</span><span class="c">terms</span><span></span></div>
+<div class="it"><span>时间范围</span><span class="c">range + now-7d</span><span></span></div>
+<div class="it"><span>聚合统计</span><span class="c">aggs · terms</span><span></span></div>
+<div class="it"><span>全部</span><span class="c">match_all</span><span></span></div>
+</div>
+<div class="note" style="left:960px;top:410px;width:360px">· GET：示例是 _search?size=20 或 _cat/indices<br>· PUT：示例是建索引 / 改 settings 的骨架<br>· DELETE：示例是 /索引名（并走连接名确认）<br>· 请求体非空时不覆盖你已写的内容，只在空的时候给示例<br>· 字段名、索引名输入时下拉，Tab 补全</div>
+
+<div class="cap" style="left:40px;top:690px">③ 右中字段区重做：从一排挤在一起的小标签，改成「只在需要时出现的补全下拉」<small>平时不显示那一大排字段。在编辑器里打字时，才在光标下方弹出匹配的字段/索引名，↑↓ 选，Tab 或回车补全</small></div>
+<div class="box" style="left:40px;top:752px;width:620px;height:150px">
+<div class="ed" style="height:100%">{ <span class="k">"query"</span>: { <span class="k">"term"</span>: { <span class="s1">"ord</span><span style="background:#2e8b5f;color:#fff">|</span> } } }</div>
+<div class="pop" style="left:120px;top:38px;width:260px">
+<div class="it on" style="grid-template-columns:1fr auto"><span class="c">order_no</span><span class="d">keyword</span></div>
+<div class="it" style="grid-template-columns:1fr auto"><span class="c">order_id</span><span class="d">long</span></div>
+<div class="it" style="grid-template-columns:1fr auto"><span class="c">order_no.keyword</span><span class="d">keyword</span></div>
+</div>
+</div>
+<div class="note" style="left:680px;top:752px;width:360px">· 不再占固定高度，编辑器更高<br>· 想看全部字段：点右上「字段 ▾」按钮，弹出可搜索的字段列表，点一个插入<br>· mapping 里的类型也显示（keyword / long / date…）方便判断</div>
+</body></html>

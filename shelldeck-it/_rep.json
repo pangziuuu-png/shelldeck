@@ -1,0 +1,46 @@
+{
+ "garbledCodes": [
+  232,
+  174,
+  190,
+  229,
+  164,
+  135,
+  231,
+  166,
+  187,
+  231,
+  186,
+  191
+ ],
+ "routes": [
+  {
+   "score": 1,
+   "enc": "gbk",
+   "why": "GBK 的内容被当成 UTF-8 显示了",
+   "text": "猫庐戮氓陇聡莽娄禄莽潞驴",
+   "isOrig": false
+  },
+  {
+   "score": 1,
+   "enc": "utf-8",
+   "why": "UTF-8 的内容被当成 Latin-1 显示了",
+   "text": "设备离线",
+   "isOrig": true
+  },
+  {
+   "score": 0.6,
+   "enc": "gbk",
+   "why": "GBK 的内容被当成 Latin-1 显示了",
+   "text": "璁惧绂荤嚎",
+   "isOrig": false
+  },
+  {
+   "score": 0,
+   "enc": "as-is",
+   "why": "原样（不需要还原）",
+   "text": "è®¾å¤ç¦»çº¿",
+   "isOrig": false
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1600px}
+.viz{--s1:#3987e5;--s2:#d95926;--good:#0ca30c;--warn:#fab219;--crit:#d03b3b;--ink:#c9d1d9;--ink2:#8b95a3;--ink3:#6b7684;--grid:#232a34}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:860px}
+.shot .app{height:860px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 1fr}
+.term{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100% - 36px)}
+.tty{background:#0b0d11;font-family:Consolas,monospace;font-size:12.5px;color:#c9d1d9;padding:10px 14px;line-height:1.6}
+.tty .p{color:#4cc38a}
+.mon{background:#12151b;border-left:1px solid #232a34;padding:12px 14px;overflow:hidden;font-size:12px}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mh b{color:#fff;font-size:13px}
+.mh .live{font-size:11px;color:#4cc38a}
+.mh .seg{margin-left:auto;display:flex;border:1px solid #2a323d;border-radius:5px;overflow:hidden;font-size:11px}
+.mh .seg span{padding:2px 8px;color:#8b95a3}.mh .seg .on{background:#1f2a24;color:#4cc38a}
+.sys{color:#8b95a3;font-size:11.5px;line-height:1.7;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #1d232c}
+.sys b{color:#c9d1d9;font-weight:500}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tile{background:#14181e;border:1px solid #232a34;border-radius:7px;padding:8px 10px}
+.tile .l{color:#8b95a3;font-size:11px;display:flex;align-items:center;gap:6px}
+.tile .v{color:#fff;font-size:20px;font-weight:600;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:11px;color:#8b95a3;font-weight:400;margin-left:3px}
+.tile .s{color:#6b7684;font-size:10.5px}
+.meter{height:6px;background:#232a34;border-radius:3px;overflow:hidden;margin-top:5px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--s1)}
+.meter.warn i{background:var(--warn)}
+.stat{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;padding:0 6px;border-radius:3px}
+.st-warn{color:#fab219;background:#2a2212}
+.st-crit{color:#ef6b6b;background:#2a1517}
+.chart{background:#14181e;border:1px solid #232a34;border-radius:7px;padding:8px 10px;margin-bottom:12px}
+.chart .ct{display:flex;align-items:center;gap:10px;color:#c9d1d9;font-size:11.5px;margin-bottom:4px}
+.chart .lg{margin-left:auto;display:flex;gap:10px;color:#8b95a3;font-size:10.5px}
+.chart .lg i{display:inline-block;width:10px;height:2px;border-radius:1px;vertical-align:middle;margin-right:4px}
+.sec{color:#8b95a3;font-size:11px;font-weight:600;letter-spacing:.5px;margin:10px 0 6px}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{color:#6b7684;font-weight:500;text-align:left;padding:3px 4px;border-bottom:1px solid #232a34;font-size:10.5px;background:none}
+.tbl td{padding:4px 4px;border-bottom:1px solid #1a1f27;color:#c9d1d9;font-variant-numeric:tabular-nums}
+.tbl td.n{text-align:right;font-family:Consolas,monospace}
+.tbl th.n{text-align:right}
+.mono{font-family:Consolas,monospace}
+.dbar{height:5px;background:#232a34;border-radius:3px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-right:6px}
+.dbar i{display:block;height:100%;background:var(--s1);border-radius:3px}
+.dbar.warn i{background:var(--warn)}
+.note{margin:16px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+.grid3{margin:0 30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.box{background:#14181e;border:1px solid #232a34;border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.75}
+.box h3{color:#fff;font-size:13px;margin-bottom:6px}
+.box .k{color:#5aa9ff;font-family:Consolas,monospace;font-size:11.5px}
+.box ul{padding-left:16px}
+</style></head><body class="viz">
+
+<div class="cap">① SSH 终端右侧加「监控」面板（和「文件」面板切换，不用另开窗口）</div>
+<div class="capd">不往服务器装任何东西：复用已有的 SSH 连接，每 3 秒读一次 /proc 里的数据，只读、不改服务器任何东西。和现在的 SFTP 文件面板放在同一个位置，顶部切换「文件 / 监控」。</div>
+<div class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.18</span></div>
+  <div class="body">
+    <div class="rail"><div class="on">▤</div><div>🏠</div><div>🌐</div><div>🔑</div><div>⌘</div></div>
+    <div class="main" style="display:block">
+      <div class="tabs" style="height:36px"><div class="tab on"><span class="dot"></span><span class="ty ty-ssh">SSH</span>172.16.28.131-ssh</div><div class="tab">▤ 项目</div></div>
+      <div class="term">
+        <div class="tty">
+          <div><span class="p">[root@app-01 ~]#</span> systemctl status nacos</div>
+          <div style="color:#4cc38a">● nacos.service - Nacos Server</div>
+          <div>&nbsp;&nbsp;&nbsp;Active: active (running) since Mon 2026-11-24 09:12:01 CST; 1 day 2h ago</div>
+          <div>&nbsp;Main PID: 2741 (java)</div>
+          <div><span class="p">[root@app-01 ~]#</span> <span style="background:#c9d1d9">&nbsp;</span></div>
+        </div>
+        <div class="mon">
+          <div class="mh"><b>监控</b><span class="live">● 每 3 秒刷新</span>
+            <span class="seg"><span>文件</span><span class="on">监控</span></span></div>
+          <div class="sys">
+            <b>app-01</b> · CentOS 7.9 · 内核 3.10.0-1160<br>
+            8 核 · 16 GB 内存 · 运行 <b>12 天 4 小时</b>
+          </div>
+
+          <div class="tiles">
+            <div class="tile"><div class="l">CPU</div><div class="v">38<small>%</small></div>
+              <div class="meter"><i style="width:38%"></i></div>
+              <div class="s" style="margin-top:4px">负载 3.02 / 2.71 / 2.40（8 核）</div></div>
+            <div class="tile"><div class="l">内存 <span class="stat st-warn">⚠ 偏高</span></div><div class="v">86<small>%</small></div>
+              <div class="meter warn"><i style="width:86%"></i></div>
+              <div class="s" style="margin-top:4px">13.8 / 16 GB · 可用 2.2 GB</div></div>
+            <div class="tile"><div class="l">磁盘（最满的）</div><div class="v">71<small>%</small></div>
+              <div class="meter"><i style="width:71%"></i></div>
+              <div class="s" style="margin-top:4px">/data · 剩 58 GB</div></div>
+            <div class="tile"><div class="l">网络 eth0</div><div class="v" style="font-size:15px;margin-top:5px"><span style="color:var(--s1)">↓</span> 12.4 <small>MB/s</small></div>
+              <div class="v" style="font-size:15px;margin:0 0 2px"><span style="color:var(--s2)">↑</span> 3.1 <small>MB/s</small></div>
+              <div class="s">连接数 1,284 · TIME_WAIT 312</div></div>
+          </div>
+
+          <div class="chart">
+            <div class="ct">网络带宽 · 最近 5 分钟<span class="lg"><span><i style="background:var(--s1)"></i>入</span><span><i style="background:var(--s2)"></i>出</span></span></div>
+            <svg width="100%" height="88" viewBox="0 0 330 88" preserveAspectRatio="none">
+              <line x1="0" y1="22" x2="330" y2="22" stroke="#232a34" stroke-width="1"/>
+              <line x1="0" y1="44" x2="330" y2="44" stroke="#232a34" stroke-width="1"/>
+              <line x1="0" y1="66" x2="330" y2="66" stroke="#232a34" stroke-width="1"/>
+              <line x1="0" y1="86" x2="330" y2="86" stroke="#2a323d" stroke-width="1"/>
+              <polyline fill="none" stroke="#3987e5" stroke-width="2" stroke-linejoin="round" points="0,52 22,48 44,55 66,40 88,44 110,30 132,35 154,26 176,32 198,20 220,28 242,22 264,30 286,18 308,24 330,20"/>
+              <polyline fill="none" stroke="#d95926" stroke-width="2" stroke-linejoin="round" points="0,74 22,72 44,75 66,70 88,73 110,66 132,70 154,64 176,68 198,62 220,66 242,63 264,67 286,60 308,65 330,64"/>
+              <text x="2" y="19" fill="#6b7684" font-size="9">16 MB/s</text>
+              <text x="2" y="63" fill="#6b7684" font-size="9">4</text>
+            </svg>
+            <div style="display:flex;justify-content:space-between;color:#6b7684;font-size:9.5px;margin-top:2px"><span>5 分钟前</span><span>现在</span></div>
+          </div>
+
+          <div class="sec">进程 · 按 CPU 排序</div>
+          <table class="tbl">
+            <tr><th>PID</th><th>命令</th><th class="n">CPU</th><th class="n">内存</th></tr>
+            <tr><td class="mono">2741</td><td>java (nacos)</td><td class="n">22.4%</td><td class="n">3.1 GB</td></tr>
+            <tr><td class="mono">3105</td><td>java (powerjob)</td><td class="n">9.8%</td><td class="n">2.4 GB</td></tr>
+            <tr><td class="mono">1880</td><td>redis-server</td><td class="n">3.1%</td><td class="n">1.2 GB</td></tr>
+            <tr><td class="mono">1442</td><td>mysqld</td><td class="n">2.0%</td><td class="n">4.6 GB</td></tr>
+          </table>
+
+          <div class="sec">磁盘</div>
+          <table class="tbl">
+            <tr><th>挂载点</th><th>使用</th><th class="n">剩余</th></tr>
+            <tr><td class="mono">/</td><td><span class="dbar"><i style="width:42%"></i></span>42%</td><td class="n">29 GB</td></tr>
+            <tr><td class="mono">/data</td><td><span class="dbar"><i style="width:71%"></i></span>71%</td><td class="n">58 GB</td></tr>
+            <tr><td class="mono">/var/log</td><td><span class="dbar warn"><i style="width:91%"></i></span>91% <span class="stat st-crit">⚠</span></td><td class="n">1.8 GB</td></tr>
+          </table>
+
+          <div class="sec">监听端口</div>
+          <table class="tbl">
+            <tr><th>端口</th><th>进程</th><th class="n">连接</th></tr>
+            <tr><td class="mono">8848</td><td>java (nacos)</td><td class="n">212</td></tr>
+            <tr><td class="mono">6379</td><td>redis-server</td><td class="n">86</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="cap" style="margin-top:24px">② 监控项清单（我挑的，按交付和排障场景）</div>
+<div class="grid3">
+  <div class="box"><h3>一眼看健康（顶部四格）</h3>
+    <ul>
+      <li><b>CPU</b> 使用率 + 负载（1/5/15 分钟，按核数判断高不高）</li>
+      <li><b>内存</b> 使用率、可用内存（按 MemAvailable 算，不会把缓存误当成占用）、Swap 有没有在用</li>
+      <li><b>磁盘</b> 最满的那个挂载点（满了是现场最常见的故障）</li>
+      <li><b>网络</b> 进出带宽（MB/s）、总连接数、TIME_WAIT 数</li>
+    </ul></div>
+  <div class="box"><h3>排查问题（下面的列表）</h3>
+    <ul>
+      <li><b>网络带宽曲线</b> 最近 5 分钟，入（蓝）出（橙）两条线</li>
+      <li><b>进程 Top</b> 按 CPU 或内存排序，Java 进程显示是哪个服务（nacos、powerjob…）</li>
+      <li><b>磁盘</b> 每个挂载点的使用率和剩余；也看 inode（文件太多也会写不进去）</li>
+      <li><b>监听端口</b> 哪个端口被哪个进程占着、各有多少连接（排查端口冲突、服务没起来）</li>
+    </ul></div>
+  <div class="box"><h3>系统信息 + 提醒</h3>
+    <ul>
+      <li>主机名、系统版本、内核、核数、总内存、运行时长</li>
+      <li>超过阈值标黄/红，带 ⚠ 和文字，不只靠颜色：内存 &gt;85%、磁盘 &gt;85% / &gt;95%、负载 &gt; 核数、Swap 在用</li>
+      <li>阈值可以在设置里改</li>
+    </ul></div>
+</div>
+
+<div class="note"><b>要点</b><br>
+1. <b>不装 agent</b>：复用当前 SSH 连接，单独开一个命令通道，每 3 秒跑一次只读命令（读 /proc/stat、/proc/meminfo、/proc/net/dev、df、ps、ss），一次往返拿全部数据，不影响你在终端里打字。<br>
+2. <b>只读、轻量</b>：不改服务器任何东西，不写文件；单次命令在服务器上耗时一般几十毫秒。切到别的标签页或面板收起时自动暂停，不在后台一直跑。<br>
+3. <b>兼容</b>：CentOS 7、麒麟、统信、Ubuntu 等常见 Linux 都有 /proc；缺 ss 时退回 netstat；不是 Linux（比如交换机）就提示"不支持监控"，不报错。<br>
+4. <b>生产环境照样能看</b>：全是只读命令，只读连接也能用。<br>
+5. <b>不做</b>：历史数据长期保存、告警推送、多台机器汇总大盘——那是监控系统的活（Prometheus / Zabbix），这里只做"连上就能看一眼"。以后需要可以再加「多台服务器一屏看」。<br>
+<br>
+<b>要你确认</b>：① 清单够不够，有没有你现场常看、我没列到的（比如 JVM 堆、Docker 容器、某个服务的进程是否存活）？② 默认 3 秒刷新可以吗？
+</div>
+</body></html>

@@ -1,0 +1,156 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:24px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.75}
+.capd b{color:#e6edf3}
+.shot{position:relative;margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;background:#0f1115;display:grid;grid-template-rows:30px 1fr}
+.ttl{display:flex;align-items:center;gap:10px;padding:0 12px;background:#161a21;border-bottom:1px solid #232a34;font-size:11.5px}
+.ttl b{color:#fff}.ttl b i{color:#4cc38a;font-style:normal}
+.tb{display:grid;grid-template-columns:200px 1fr;min-height:0}
+.tl{background:#14181e;border-right:1px solid #232a34;padding:10px 8px;font-size:12.5px}
+.srch{background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:5px 9px;color:#5b6572;font-size:12px;margin-bottom:6px}
+.tl .g{font-size:10.5px;color:#6b7684;margin:9px 6px 3px;font-weight:600}
+.tl .it{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:6px}
+.tl .it i{width:28px;text-align:center;font-style:normal;color:#8b95a3;font-family:Consolas,monospace;font-size:10.5px}
+.tl .it.on{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}.tl .it.on i{color:#4cc38a}
+.tl .it .new{margin-left:auto;font-size:9.5px;color:#4cc38a;border:1px solid #2e4a3c;border-radius:7px;padding:0 5px}
+.wk{padding:14px 18px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.wh{display:flex;align-items:baseline;gap:10px}.wh b{color:#fff;font-size:14px}
+.d{color:#6b7684}.ok{color:#4cc38a}.bad{color:#ef6b6b}.y{color:#e0a84a}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#0b0d11;border:1px solid #232a34;border-radius:6px;padding:2px}
+.seg span{padding:3px 10px;font-size:12px;color:#8b95a3;border-radius:4px}.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.btn{border:1px solid #2a323d;background:#1a1f27;border-radius:6px;padding:4px 11px;font-size:12px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.lab{font-size:11.5px;color:#8b95a3;display:flex;gap:8px;align-items:center}
+.inp{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:6px 10px;font:12.5px Consolas,"Microsoft YaHei",monospace;color:#c9d1d9;word-break:break-all}
+.area{min-height:62px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{display:grid;grid-template-columns:120px 1fr auto;gap:7px 12px;font-size:12.5px;align-items:baseline}
+.kv .k{color:#6b7684}.kv .v{font-family:Consolas,"Microsoft YaHei",monospace;color:#e6edf3;word-break:break-all}
+.cp{font-size:11px;color:#5aa9ff}
+.note{background:#13202e;border:1px solid #22405a;border-radius:7px;padding:8px 12px;font-size:12px;color:#9fb6cc;line-height:1.7}
+.warn{background:#1c1810;border:1px solid #4a3a20;border-radius:7px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.7}
+.pill{font-size:11px;border-radius:10px;padding:1px 8px}.p-ok{background:#13201a;color:#4cc38a;border:1px solid #2e4a3c}.p-y{background:#1c1810;color:#e0a84a;border:1px solid #4a3a20}
+.tbl{border:1px solid #232a34;border-radius:7px;overflow:hidden;font-size:12px}
+.tr{display:grid;gap:10px;padding:6px 12px;border-bottom:1px solid #1d232c;align-items:center}.tr:last-child{border-bottom:none}
+.th{background:#14181e;color:#6b7684;font-size:11px}
+.mono{font-family:Consolas,monospace}
+.hl{background:#3a2f12;color:#ffd479;border-radius:2px;padding:0 1px}
+.hl2{background:#12303a;color:#7fd6ff;border-radius:2px;padding:0 1px}
+.code{background:#0b0d11;border:1px solid #232a34;border-radius:7px;padding:8px 12px;font:12px/1.65 Consolas,monospace;white-space:pre;color:#c9d1d9;overflow:hidden}
+.code .t{color:#7fb7ff}.code .s{color:#7fd3a6}.code .a{color:#e0a84a}
+.rule{margin:0 30px;background:#12151b;border:1px solid #232a34;border-radius:8px;padding:15px 20px;font-size:12.5px;line-height:1.9}
+.rule h4{color:#fff;font-size:13.5px;margin:10px 0 2px}.rule h4:first-child{margin-top:0}
+.rule code{font-family:Consolas,monospace;color:#9fb6cc;background:#0b0d11;border:1px solid #232a34;border-radius:4px;padding:0 5px}
+</style></head><body>
+
+<div class="cap">图 1 · 国密 SM2（非对称）</div><div class="capd">三个算法放在一个工具里切换。<b>SM2 几个容易和对方对不上的选项直接摆出来</b>：密文顺序 C1C3C2 / C1C2C3、是否带 04 前缀、签名用户 ID。默认值是国标、也是大多数厂商用的那组。密钥对可以现场生成。</div><div class="shot" style="height:620px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.28 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试<span class="new">新</span></div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换<span class="new">新</span></div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">国密 / 证书</div><div class="it on"><i>SM</i>国密 SM2/SM3/SM4<span class="new">新</span></div><div class="it"><i>🔏</i>证书解析<span class="new">新</span></div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>国密 SM2 / SM3 / SM4</b><span class="d">全部在本机计算，不联网，关掉标签页内容就没了</span></div>
+<div class="bar"><span class="seg"><span class="on">SM2 非对称</span><span>SM3 摘要</span><span>SM4 对称</span></span>
+ <span class="seg"><span class="on">加密</span><span>解密</span><span>签名</span><span>验签</span></span></div>
+<div class="grid2">
+ <div><div class="lab">公钥（04 开头，130 位十六进制）<span style="margin-left:auto" class="cp">生成密钥对</span></div><div class="inp">04e91c7f3a0d6b5c4e8f2a1b9c7d3e5f6a8b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f</div></div>
+ <div><div class="lab">私钥（64 位十六进制，解密 / 签名时用）</div><div class="inp d">3945208f7b2144b13f36e38ac6d39f95889393692860b51a42fb81ef4df7c5b8</div></div>
+</div>
+<div class="bar"><span class="d">密文顺序</span><span class="seg"><span class="on">C1C3C2（国标）</span><span>C1C2C3（老版本）</span></span>
+ <span class="d">密文格式</span><span class="seg"><span class="on">Hex</span><span>Base64</span><span>ASN.1</span></span>
+ <span class="d">☑ 带 04 前缀</span>
+ <span class="d">签名用户 ID</span><span class="inp" style="padding:3px 8px">1234567812345678</span></div>
+<div class="grid2">
+ <div><div class="lab">明文</div><div class="inp area">{"phone":"13800138000","name":"张三"}</div></div>
+ <div><div class="lab">密文<span class="ok" style="margin-left:auto">✓ 已加密，146 字节</span><span class="cp">复制</span></div><div class="inp area">04a1f3c2d4…7b9e<br><span class="d">C1 64 字节 · C3 32 字节 · C2 50 字节</span></div></div>
+</div>
+<div class="note">对方解不开时，最常见的原因是「密文顺序」和「04 前缀」不一致。<b>解密时如果按当前设置失败，工具会自动换另一种顺序再试</b>，成功了就提示「对方用的是 C1C2C3」，并把开关切过去。</div></div></div></div><div class="cap">图 2 · SM4（对称）和 SM3（摘要）</div><div class="capd">SM4 支持 ECB / CBC，明文可以是文字或十六进制。<b>密钥和 IV 长度不对会直接标红说明</b>，不会偷偷截断或补零（那样算出来的结果和对方永远对不上）。SM3 用国标里的示例值做了核对，界面上能看到。</div><div class="shot" style="height:500px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.28 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试<span class="new">新</span></div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换<span class="new">新</span></div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">国密 / 证书</div><div class="it on"><i>SM</i>国密 SM2/SM3/SM4<span class="new">新</span></div><div class="it"><i>🔏</i>证书解析<span class="new">新</span></div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>国密 SM2 / SM3 / SM4</b></div>
+<div class="bar"><span class="seg"><span>SM2 非对称</span><span>SM3 摘要</span><span class="on">SM4 对称</span></span><span class="seg"><span class="on">加密</span><span>解密</span></span>
+ <span class="d">模式</span><span class="seg"><span>ECB</span><span class="on">CBC</span></span><span class="d">填充</span><span class="seg"><span class="on">PKCS#7</span><span>不填充</span></span></div>
+<div class="grid2">
+ <div><div class="lab">密钥（16 字节 = 32 位十六进制）<span class="ok">✓ 16 字节</span></div><div class="inp">0123456789abcdeffedcba9876543210</div></div>
+ <div><div class="lab">IV（16 字节）<span class="bad">✕ 只有 12 字节，CBC 模式需要 16 字节</span></div><div class="inp" style="border-color:#5a2a2c">0123456789abcdeffedcba98</div></div>
+</div>
+<div class="grid2"><div><div class="lab">明文<span class="seg" style="margin-left:auto"><span class="on">文字 UTF-8</span><span>十六进制</span></span></div><div class="inp area">db_password=xxxxxx</div></div>
+ <div><div class="lab">密文<span class="seg" style="margin-left:auto"><span class="on">Hex</span><span>Base64</span></span></div><div class="inp area d">（IV 长度不对，先改好再算）</div></div></div>
+<div class="tbl" style="margin-top:6px"><div class="tr th" style="grid-template-columns:110px 1fr"><span>SM3 摘要</span><span>文字「abc」，也可以拖进文件</span></div>
+<div class="tr" style="grid-template-columns:110px 1fr auto"><span class="d">结果</span><span class="mono">66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0</span><span class="pill p-ok">和国标示例一致</span></div></div></div></div></div><div class="cap">图 3 · GBK / 编码转换</div><div class="capd">处理日志、文件、接口返回的乱码。<b>贴进乱码，或者直接拖进文件</b>，工具会按几种常见编码分别还原一遍，排在最前面的是最像正常中文的那个。也能把文字按指定编码转成十六进制 / Base64，或者反过来。</div><div class="shot" style="height:530px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.28 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试<span class="new">新</span></div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it on"><i>GBK</i>GBK / 编码转换<span class="new">新</span></div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">国密 / 证书</div><div class="it"><i>SM</i>国密 SM2/SM3/SM4<span class="new">新</span></div><div class="it"><i>🔏</i>证书解析<span class="new">新</span></div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>GBK / 编码转换</b><span class="d">UTF-8 · GBK / GB18030 · Big5 · Latin-1 · UTF-16</span></div>
+<div class="bar"><span class="seg"><span class="on">乱码还原</span><span>文字 → 字节</span><span>字节 → 文字</span></span><span class="btn">拖入文件 / 选择文件</span></div>
+<div class="lab">贴进乱码，或拖进 .log / .csv / .txt 文件</div>
+<div class="inp area">鏁版嵁搴撹繛鎺ュけ璐ワ細瀵嗙爜閿欒</div>
+<div class="tbl"><div class="tr th" style="grid-template-columns:270px 1fr 60px"><span>推测的原因</span><span>还原后的文字</span><span></span></div>
+<div class="tr" style="grid-template-columns:270px 1fr 60px;background:#13201a"><span>UTF-8 的内容被当成 GBK 显示了 <span class="pill p-ok">最可能</span></span><span>数据库连接失败：密码错误</span><span class="cp">复制</span></div>
+<div class="tr" style="grid-template-columns:270px 1fr 60px"><span class="d">GBK 的内容被当成 UTF-8 显示了</span><span class="d">（不像正常文字）</span><span class="cp">复制</span></div>
+<div class="tr" style="grid-template-columns:270px 1fr 60px"><span class="d">Big5 的内容被当成 UTF-8 显示了</span><span class="d">（不像正常文字）</span><span class="cp">复制</span></div></div>
+<div class="note">拖进文件时，可以把整个文件转成 UTF-8 另存一份，原文件不动。适合 Windows 上导出的 GBK 格式 CSV，或者在服务器上显示乱码的日志。</div></div></div></div><div class="cap">图 4 · 证书解析</div><div class="capd">贴进 PEM、拖进 .crt / .cer / .pem / .p7b 文件都行，<b>普通证书和国密 SM2 证书都能解</b>。一眼看到给谁签的、谁签的、什么时候过期、绑了哪些域名和 IP。是证书链时按顺序列出来，并检查每一级是不是上一级签的。</div><div class="shot" style="height:640px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.28 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试<span class="new">新</span></div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换<span class="new">新</span></div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">国密 / 证书</div><div class="it"><i>SM</i>国密 SM2/SM3/SM4<span class="new">新</span></div><div class="it on"><i>🔏</i>证书解析<span class="new">新</span></div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>证书解析</b><span class="d">RSA · ECC · 国密 SM2　|　PEM · DER · 证书链</span></div>
+<div class="bar"><span class="btn">拖入文件 / 选择文件</span><span class="d">或者把 PEM 贴到下面</span><span style="flex:1"></span><span class="btn">导出为 PEM</span></div>
+<div class="tbl"><div class="tr th" style="grid-template-columns:28px 1fr 160px 150px"><span></span><span>证书链（2 张）</span><span>过期时间</span><span>校验</span></div>
+<div class="tr" style="grid-template-columns:28px 1fr 160px 150px;background:#16202a"><span>①</span><span><b style="color:#fff">*.smartpark.gov.cn</b> <span class="d">服务器证书</span></span><span class="y">2026-12-20（剩 23 天）</span><span><span class="pill p-ok">由 ② 签发 ✓</span></span></div>
+<div class="tr" style="grid-template-columns:28px 1fr 160px 150px"><span>②</span><span>CFCA SM2 OCA1 <span class="d">中间证书</span></span><span class="d">2029-07-04</span><span class="d">链里没有根证书</span></div></div>
+<div class="kv" style="margin-top:4px">
+ <span class="k">使用者</span><span class="v">CN=*.smartpark.gov.cn, O=某市智慧园区运营有限公司, C=CN</span><span class="cp">复制</span>
+ <span class="k">颁发者</span><span class="v">CN=CFCA SM2 OCA1, O=China Financial Certification Authority, C=CN</span><span></span>
+ <span class="k">有效期</span><span class="v">2025-12-20 10:00:00 → <span class="y">2026-12-20 09:59:59（还剩 23 天）</span></span><span></span>
+ <span class="k">算法</span><span class="v">SM2 公钥 · SM3withSM2 签名 <span class="pill p-ok">国密</span></span><span></span>
+ <span class="k">绑定的域名 / IP</span><span class="v">*.smartpark.gov.cn　smartpark.gov.cn　10.8.1.21</span><span class="cp">复制</span>
+ <span class="k">序列号</span><span class="v">3a:f1:09:7c:5e:22:b8:41</span><span class="cp">复制</span>
+ <span class="k">指纹 SHA-256</span><span class="v">8C:4E:…:9A:1F</span><span class="cp">复制</span>
+ <span class="k">用途</span><span class="v">服务器认证（TLS Web Server）· 数字签名 · 密钥协商</span><span></span>
+</div>
+<div class="warn">⚠ 这张证书 23 天后过期。　<b>检查域名</b>：<span class="inp" style="padding:2px 8px">10.8.1.21</span>　<span class="ok">✓ 这个地址在证书里</span></div></div></div></div><div class="cap">图 5 · JSON ⇄ XML</div><div class="capd">对接老系统、WebService、一些政务接口时经常碰到 XML。左边贴一种，右边实时出另一种。<b>属性、同名节点（转成数组）、命名空间</b>的转换规则可以选，默认用最常见的那套。</div><div class="shot" style="height:470px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.28 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it on"><i>⇄X</i>JSON ⇄ XML<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试<span class="new">新</span></div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换<span class="new">新</span></div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">国密 / 证书</div><div class="it"><i>SM</i>国密 SM2/SM3/SM4<span class="new">新</span></div><div class="it"><i>🔏</i>证书解析<span class="new">新</span></div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>JSON ⇄ XML</b></div>
+<div class="bar"><span class="seg"><span class="on">XML → JSON</span><span>JSON → XML</span></span>
+ <span class="d">属性写成</span><span class="seg"><span class="on">@属性名</span><span>_attr 对象</span><span>忽略</span></span>
+ <span class="d">☑ 同名节点合成数组</span><span class="d">☐ 保留命名空间前缀</span><span class="d">缩进</span><span class="seg"><span class="on">2</span><span>4</span></span></div>
+<div class="grid2" style="flex:1">
+<div class="code"><span class="t">&lt;soap:Envelope&gt;</span>
+  <span class="t">&lt;Response</span> <span class="a">code=</span><span class="s">"0"</span><span class="t">&gt;</span>
+    <span class="t">&lt;device</span> <span class="a">id=</span><span class="s">"C-0091"</span><span class="t">&gt;</span>东门 1 号枪机<span class="t">&lt;/device&gt;</span>
+    <span class="t">&lt;device</span> <span class="a">id=</span><span class="s">"C-0092"</span><span class="t">&gt;</span>东门 2 号球机<span class="t">&lt;/device&gt;</span>
+    <span class="t">&lt;total&gt;</span>2<span class="t">&lt;/total&gt;</span>
+  <span class="t">&lt;/Response&gt;</span>
+<span class="t">&lt;/soap:Envelope&gt;</span></div>
+<div class="code">{
+  <span class="t">"Envelope"</span>: { <span class="t">"Response"</span>: {
+    <span class="a">"@code"</span>: <span class="s">"0"</span>,
+    <span class="t">"device"</span>: [
+      { <span class="a">"@id"</span>: <span class="s">"C-0091"</span>, <span class="t">"#text"</span>: <span class="s">"东门 1 号枪机"</span> },
+      { <span class="a">"@id"</span>: <span class="s">"C-0092"</span>, <span class="t">"#text"</span>: <span class="s">"东门 2 号球机"</span> }
+    ],
+    <span class="t">"total"</span>: <span class="s">"2"</span>
+  } }
+}</div></div>
+<div class="bar"><span class="ok">✓ 合法 XML</span><span class="d">数字、true/false 默认保留为字符串（XML 本身不区分类型）；需要的话勾选「数字和布尔转成 JSON 类型」</span></div></div></div></div><div class="cap">图 6 · CSV → SQL</div><div class="capd">把 Excel / CSV 数据变成能直接执行的 SQL。<b>第一行当表头，列类型自动猜</b>（每列都可以改），选数据库类型后生成 INSERT，可选同时生成建表语句。字符串里的单引号会正确转义，不会生成注入或语法错误的 SQL。</div><div class="shot" style="height:560px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.28 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试<span class="new">新</span></div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换<span class="new">新</span></div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">国密 / 证书</div><div class="it"><i>SM</i>国密 SM2/SM3/SM4<span class="new">新</span></div><div class="it"><i>🔏</i>证书解析<span class="new">新</span></div><div class="g">转换</div><div class="it on"><i>CSV</i>CSV → SQL<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>CSV → SQL</b><span class="d">支持逗号 / Tab / 分号分隔，GBK 编码的 CSV 自动识别</span></div>
+<div class="bar"><span class="btn">拖入 CSV / 选择文件</span><span class="d">数据库</span><span class="seg"><span class="on">MySQL</span><span>PostgreSQL</span><span>达梦 / Oracle</span></span>
+ <span class="d">表名</span><span class="inp" style="padding:3px 8px">t_device</span>
+ <span class="d">生成</span><span class="seg"><span class="on">INSERT</span><span>INSERT + 建表</span><span>UPDATE（按主键）</span></span>
+ <span class="d">每条 INSERT</span><span class="seg"><span>1 行</span><span class="on">100 行</span></span></div>
+<div class="tbl"><div class="tr th" style="grid-template-columns:repeat(4,1fr)"><span>device_id <span class="pill p-y">文本</span></span><span>name <span class="pill p-y">文本</span></span><span>port <span class="pill p-ok">整数</span></span><span>online_at <span class="pill p-ok">时间</span></span></div>
+<div class="tr mono" style="grid-template-columns:repeat(4,1fr)"><span>C-0091</span><span>东门 1 号枪机</span><span>554</span><span>2026-11-27 09:00:00</span></div>
+<div class="tr mono" style="grid-template-columns:repeat(4,1fr)"><span>C-0092</span><span>O'Neil 测试机</span><span>554</span><span class="d">（空）→ NULL</span></div></div>
+<div class="code"><span class="t">INSERT INTO</span> `t_device` (`device_id`, `name`, `port`, `online_at`) <span class="t">VALUES</span>
+  (<span class="s">'C-0091'</span>, <span class="s">'东门 1 号枪机'</span>, 554, <span class="s">'2026-11-27 09:00:00'</span>),
+  (<span class="s">'C-0092'</span>, <span class="s">'O''Neil 测试机'</span>, 554, <span class="a">NULL</span>);</div>
+<div class="bar"><span class="ok">✓ 2 行 · 4 列</span><span class="d">空单元格</span><span class="seg"><span class="on">NULL</span><span>空字符串</span></span><span style="flex:1"></span><span class="btn">复制</span><span class="btn pri">另存为 .sql</span></div></div></div></div><div class="cap">图 7 · 正则测试</div><div class="capd">边写边看匹配结果，<b>每个匹配和分组用颜色标出来</b>，下面列出每一处匹配的分组内容。带常用片段（IP、手机号、身份证、日期、日志级别），点一下插入。还能直接试替换。语法按 JavaScript，和 Java / Python 有差异的地方会提示。</div><div class="shot" style="height:560px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.28 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML<span class="new">新</span></div><div class="it"><i>⇆</i>文本对比</div><div class="it on"><i>.*</i>正则测试<span class="new">新</span></div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换<span class="new">新</span></div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">国密 / 证书</div><div class="it"><i>SM</i>国密 SM2/SM3/SM4<span class="new">新</span></div><div class="it"><i>🔏</i>证书解析<span class="new">新</span></div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>正则测试</b></div>
+<div class="bar"><span class="inp" style="flex:1">(\d{4}-\d{2}-\d{2} [\d:]+) (ERROR|WARN) .*?(\d+\.\d+\.\d+\.\d+)</span>
+ <span class="seg"><span class="on">g 全局</span><span>i 忽略大小写</span><span>m 多行</span></span></div>
+<div class="bar"><span class="d">常用：</span><span class="btn">IPv4</span><span class="btn">手机号</span><span class="btn">身份证</span><span class="btn">日期时间</span><span class="btn">日志级别</span><span class="btn">邮箱</span><span class="btn">URL</span></div>
+<div class="lab">测试文本<span style="margin-left:auto" class="ok">✓ 2 处匹配</span></div>
+<div class="code" style="white-space:pre-wrap"><span class="hl">2026-11-27 09:13:02</span> <span class="hl2">ERROR</span> connect timeout to <span class="hl">10.8.1.30</span>:3306
+2026-11-27 09:13:05 INFO  retry 1/5
+<span class="hl">2026-11-27 09:13:08</span> <span class="hl2">WARN</span> slow response from <span class="hl">10.8.1.31</span> (2310ms)</div>
+<div class="tbl"><div class="tr th" style="grid-template-columns:50px 1fr 1fr 1fr"><span>#</span><span>分组 1</span><span>分组 2</span><span>分组 3</span></div>
+<div class="tr mono" style="grid-template-columns:50px 1fr 1fr 1fr"><span>1</span><span>2026-11-27 09:13:02</span><span>ERROR</span><span>10.8.1.30</span></div>
+<div class="tr mono" style="grid-template-columns:50px 1fr 1fr 1fr"><span>2</span><span>2026-11-27 09:13:08</span><span>WARN</span><span>10.8.1.31</span></div></div>
+<div class="bar"><span class="d">替换为</span><span class="inp" style="flex:1;padding:3px 8px">$2 $3</span><span class="d">→ 「ERROR 10.8.1.30」…</span></div></div></div></div><div class="cap">实现要点</div><div class="rule">
+<h4>国密算法从哪来</h4>
+ShellDeck 运行在 Electron 上，它自带的加密库<b>没有国密算法</b>（我已经在程序里实测确认过），所以要加一个纯 JavaScript 的国密库 <code>sm-crypto</code>（国内用得最多的，MIT 协议，不依赖原生代码，打包不受影响）。<b>上线前会做两种核对</b>：一是国标文档里的示例值（SM3「abc」、SM4 标准测试数据、SM2 签名验签），二是这台电脑上 Node 自带的 SM3/SM4 算出的结果，三方一致才算通过。
+<h4>证书</h4>普通证书用系统自带的解析；国密 SM2 证书用 <code>pkijs</code> 解析（打包里已经有，改成正式依赖）。只做解析和链路校验，不联网查吊销状态。
+<h4>编码</h4>GBK 解码用系统自带能力，编码成 GBK 用 <code>iconv-lite</code>（已经在打包里，数据库驱动在用）。
+<h4>安全</h4>密钥、明文都只在当前标签页内存里，不保存、不上传；关掉标签页就没了。CSV → SQL 生成的语句里，字符串统一转义，表名列名加引号，不会因为数据内容产生注入。
+<h4>工具箱分组</h4>左侧列表新增一个「国密 / 证书」分组；JSON ⇄ XML 和正则放在「格式」，GBK 放在「编码」，CSV → SQL 放在「转换」。新工具带个「新」标记，用过一次就消失。
+</div>
+</body></html>

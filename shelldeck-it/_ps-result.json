@@ -1,0 +1,15 @@
+{
+ "res": {
+  "stand-in current exe is running": "OK",
+  "restartPortable ok": "OK",
+  "running exe renamed to .old.exe while it was still running": "OK",
+  "new version sits under the ORIGINAL name": "OK",
+  "no stray copy under the download name": "OK",
+  "the new exe was started from the original path": "OK",
+  "previous recorded backup removed": "OK",
+  "unrelated .old.exe left alone": "OK",
+  "new backup recorded for next time": "OK",
+  "old process asked to quit": "OK"
+ },
+ "fail": []
+}

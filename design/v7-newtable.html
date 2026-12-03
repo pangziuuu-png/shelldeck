@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{background:#05070a}
+.dlg{position:absolute;left:150px;top:60px;width:1300px;height:840px;background:#14181e;border:1px solid #2c3540;border-radius:10px;display:grid;grid-template-rows:48px 46px 34px minmax(0,1fr) 220px 56px;overflow:hidden}
+.dh{display:flex;align-items:center;padding:0 18px;border-bottom:1px solid #232a34;gap:12px}.dh b{color:#fff;font-size:14px}
+.meta{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid #1d232c;font-size:12.5px}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 10px;color:#c9d1d9;font-family:Consolas,monospace;font-size:12.5px}
+.sub{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid #232a34;align-items:stretch}
+.sub span{padding:0 14px;display:flex;align-items:center;color:#8b95a3}.sub .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.cols{overflow:hidden}
+.cols td{padding:4px 8px}
+.cols td .in{display:block;width:100%;padding:4px 8px}
+.cols tr.sel td{background:#16202a}
+.ck{display:inline-block;width:14px;height:14px;border:1px solid #3b4553;border-radius:3px;vertical-align:middle}
+.ck.on{background:#2e8b5f;border-color:#2e8b5f;position:relative}.ck.on::after{content:'✓';color:#fff;font-size:11px;position:absolute;left:2px;top:-2px}
+.tool{display:flex;gap:6px;padding:8px 14px;border-top:1px solid #1d232c}
+.prev{border-top:1px solid #232a34;background:#0b0d11;padding:10px 16px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12.5px;line-height:1.6;color:#9fb6cc;overflow:hidden}
+.prev .k{color:#79b8ff}.prev .s{color:#a5d6a7}
+.ft{display:flex;align-items:center;gap:10px;padding:0 18px;border-top:1px solid #232a34;background:#12151b}
+.note{position:absolute;background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.6;width:250px}
+</style></head><body>
+<div class="dlg">
+<div class="dh"><b>新建表 · liteaiss</b><span class="d" style="font-size:12px">172.16.28.131-mysql · 开发</span><span style="margin-left:auto" class="d">✕</span></div>
+<div class="meta"><span class="d">表名</span><span class="in" style="width:220px">t_alarm_rule</span><span class="d">注释</span><span class="in" style="width:260px;font-family:inherit">告警规则</span>
+<span class="d" style="margin-left:auto">引擎</span><span class="in">InnoDB ▾</span><span class="d">字符集</span><span class="in">utf8mb4 ▾</span><span class="in">utf8mb4_general_ci ▾</span></div>
+<div class="sub"><span class="on">字段 (6)</span><span>索引 (2)</span><span>外键 (0)</span><span>SQL 预览</span></div>
+<div class="cols"><table>
+<tr><th style="width:30px"></th><th style="width:200px">字段名</th><th style="width:170px">类型</th><th style="width:90px">长度</th><th style="width:60px">非空</th><th style="width:60px">主键</th><th style="width:70px">自增</th><th style="width:170px">默认值</th><th>注释</th></tr>
+<tr><td class="d">⋮⋮</td><td><span class="in">id</span></td><td><span class="in">BIGINT ▾</span></td><td><span class="in"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="in d">—</span></td><td><span class="in" style="font-family:inherit">主键</span></td></tr>
+<tr class="sel"><td class="d">⋮⋮</td><td><span class="in" style="border-color:#2e8b5f">camera_id</span></td><td><span class="in">VARCHAR ▾</span></td><td><span class="in">32</span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td></td><td><span class="in"></span></td><td><span class="in" style="font-family:inherit">摄像头编号</span></td></tr>
+<tr><td class="d">⋮⋮</td><td><span class="in">rule_type</span></td><td><span class="in">VARCHAR ▾</span></td><td><span class="in">16</span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td></td><td><span class="in">'INTRUSION'</span></td><td><span class="in" style="font-family:inherit">规则类型</span></td></tr>
+<tr><td class="d">⋮⋮</td><td><span class="in">threshold</span></td><td><span class="in">DECIMAL ▾</span></td><td><span class="in">5,2</span></td><td><span class="ck"></span></td><td><span class="ck"></span></td><td></td><td><span class="in">0.80</span></td><td><span class="in" style="font-family:inherit">置信度阈值</span></td></tr>
+<tr><td class="d">⋮⋮</td><td><span class="in">enabled</span></td><td><span class="in">TINYINT ▾</span></td><td><span class="in">1</span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td></td><td><span class="in">1</span></td><td><span class="in" style="font-family:inherit">是否启用</span></td></tr>
+<tr><td class="d">⋮⋮</td><td><span class="in">created_at</span></td><td><span class="in">DATETIME ▾</span></td><td><span class="in"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td></td><td><span class="in">CURRENT_TIMESTAMP</span></td><td><span class="in" style="font-family:inherit">创建时间</span></td></tr>
+</table>
+<div class="tool"><span class="btn">＋ 添加字段</span><span class="btn">插入字段</span><span class="btn">↑ 上移</span><span class="btn">↓ 下移</span><span class="btn dan">删除字段</span><span class="d" style="margin-left:auto;font-size:12px">常用模板：</span><span class="btn">＋ id 主键</span><span class="btn">＋ created_at / updated_at</span></div>
+</div>
+<div class="prev"><div class="d" style="font-family:inherit;margin-bottom:4px">SQL 预览（实时生成，执行前可以复制）</div>
+<span class="k">CREATE TABLE</span> `liteaiss`.`t_alarm_rule` (<br>
+&nbsp;&nbsp;`id` <span class="k">BIGINT NOT NULL AUTO_INCREMENT</span> COMMENT <span class="s">'主键'</span>,<br>
+&nbsp;&nbsp;`camera_id` <span class="k">VARCHAR</span>(32) <span class="k">NOT NULL</span> COMMENT <span class="s">'摄像头编号'</span>,<br>
+&nbsp;&nbsp;`rule_type` <span class="k">VARCHAR</span>(16) <span class="k">NOT NULL DEFAULT</span> <span class="s">'INTRUSION'</span> COMMENT <span class="s">'规则类型'</span>,<br>
+&nbsp;&nbsp;… <br>
+&nbsp;&nbsp;<span class="k">PRIMARY KEY</span> (`id`), <span class="k">KEY</span> `idx_camera` (`camera_id`)<br>
+) <span class="k">ENGINE</span>=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 COMMENT=<span class="s">'告警规则'</span>;</div>
+<div class="ft"><span class="g" style="font-size:12px">✓ 字段名不重复 · 主键已设置</span><span style="margin-left:auto" class="btn">取消</span><span class="btn">复制 SQL</span><span class="btn pri">创建表</span></div>
+</div>
+<div class="note" style="left:1470px;top:170px;width:120px">PostgreSQL 一样，类型下拉换成 PG 的类型，没有引擎和字符集</div>
+<div class="note" style="left:1470px;top:540px;width:120px">生产环境点「创建表」要输入连接名；只读连接没有这个菜单</div>
+</body></html>

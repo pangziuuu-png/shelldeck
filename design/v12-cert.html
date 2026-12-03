@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 10px;line-height:1.7}
+.shot{margin:0 30px 10px;width:1540px;height:640px;border:1px solid #2a323d;border-radius:8px;overflow:hidden}
+.shot .app{height:640px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 1fr}
+.cp{display:grid;grid-template-columns:250px 1fr;min-height:0}
+.tree{background:#14181e;border-right:1px solid #232a34;padding:10px 8px;font-size:12.5px}
+.tree h4{font-size:11px;color:#6b7684;letter-spacing:1px;margin:4px 6px 8px}
+.tn{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;color:#c9d1d9}
+.tn.sel{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.tn.drop{background:#13201a;outline:1px dashed #4cc38a;color:#fff}
+.tn small{margin-left:auto;color:#5b6572;font-size:11px}
+.tn .warn{color:#e0a84a;font-size:11px;margin-left:auto}
+.l1{padding-left:22px}.l2{padding-left:36px}
+.rt{display:flex;flex-direction:column;min-width:0}
+.rh{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #232a34}
+.rh b{color:#fff;font-size:14px}
+.crumb{color:#8b95a3;font-size:12.5px}
+.dz{margin:14px 18px 6px;border:1.5px dashed #2a323d;border-radius:8px;padding:14px;text-align:center;color:#6b7684;font-size:12.5px}
+.dz b{color:#c9d1d9}
+.dz.hot{border-color:#4cc38a;background:#13201a;color:#7fd3a6}
+.tbl{padding:6px 18px;overflow:hidden}
+.chk{display:inline-block;width:13px;height:13px;border:1px solid #3b4553;border-radius:3px;vertical-align:-2px}
+.chk.on{background:#2e8b5f;border-color:#2e8b5f;position:relative}
+.chk.on:after{content:'✓';color:#fff;font-size:10px;position:absolute;left:2px;top:-2px}
+.k{font-size:11px;padding:1px 6px;border-radius:3px;font-weight:600}
+.k-ca{background:#1c2c38;color:#58a6ff}.k-crt{background:#1f2f27;color:#56d364}.k-key{background:#2a2438;color:#b392f0}.k-ssh{background:#22303f;color:#9fb6cc}
+.skip td{color:#5b6572}
+.pass{background:#0f1115;border:1px solid #4a3a20;border-radius:4px;padding:2px 8px;color:#6b7684;font-size:11.5px;width:150px;display:inline-block}
+.foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid #232a34;background:#12151b}
+.note{margin:0 30px 6px;font-size:12.5px;line-height:1.8;color:#c9d1d9}
+.note b{color:#e0a84a}
+</style></head><body>
+
+<div class="cap">① 证书中心：左边按 项目 → 环境 归类，右边是该环境的证书</div>
+<div class="capd">「通用」放各处都用的（比如个人 SSH 私钥）。老版本导入的证书升级后都先放在「通用」里，可以拖到某个环境下。快到期的环境在左边直接标黄。</div>
+<div class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.12</span></div>
+  <div class="body">
+    <div class="rail"><div>▤</div><div>🏠</div><div>⌘</div><div>⇄</div><div class="on">🔑</div><div>⏱</div></div>
+    <div class="main"><div class="tabs"><div class="tab">🏠 主页</div><div class="tab on">🔑 证书中心</div></div>
+    <div class="cp">
+      <div class="tree">
+        <h4>证书归属</h4>
+        <div class="tn">🌐 通用<small>2</small></div>
+        <div class="tn" style="margin-top:6px">▾ liteaiss</div>
+        <div class="tn l1"><span class="tag t-prod">生产</span><span class="warn">⚠ 1</span></div>
+        <div class="tn l1 sel"><span class="tag t-test">测试</span><small>4</small></div>
+        <div class="tn l1"><span class="tag t-dev">开发</span><small>3</small></div>
+        <div class="tn" style="margin-top:6px">▾ 某银行项目</div>
+        <div class="tn l1"><span class="tag t-prod">生产</span><small>5</small></div>
+        <div class="tn l1"><span class="tag t-test">UAT</span><small>5</small></div>
+        <div class="tn" style="margin-top:6px">▸ 智慧园区</div>
+      </div>
+      <div class="rt">
+        <div class="rh"><span class="crumb">liteaiss ›</span><b>测试</b><span class="d" style="font-size:12px">4 个证书 · 被 3 个连接引用</span>
+          <span style="margin-left:auto;display:flex;gap:8px"><span class="btn">📁 选择文件夹</span><span class="btn">＋ 粘贴 PEM</span></span></div>
+        <div class="dz">把服务器上拿下来的证书<b>文件夹</b>或<b>文件</b>拖到这里，自动识别类型，证书名默认用文件名</div>
+        <div class="tbl"><table>
+          <tr><th>名称</th><th>类型</th><th>主题 / 说明</th><th>有效期</th><th>被引用</th><th></th></tr>
+          <tr><td>ca.crt</td><td><span class="k k-ca">CA 证书</span></td><td class="d">CN=liteaiss-test-ca</td><td class="g">2028-03-01（剩 827 天）</td><td class="d">es-test、kafka-test</td><td class="d">✎ 🗑</td></tr>
+          <tr><td>client.crt</td><td><span class="k k-crt">客户端证书</span></td><td class="d">CN=app-client</td><td class="y">2026-12-12（剩 18 天）</td><td class="d">kafka-test</td><td class="d">✎ 🗑</td></tr>
+          <tr><td>client.key</td><td><span class="k k-key">客户端私钥</span></td><td class="d">与 client.crt 配对 ✓</td><td class="d">—</td><td class="d">kafka-test</td><td class="d">✎ 🗑</td></tr>
+          <tr><td>id_rsa_deploy</td><td><span class="k k-ssh">SSH 私钥</span></td><td class="d">RSA 4096 · 有口令</td><td class="d">—</td><td class="d">—</td><td class="d">✎ 🗑</td></tr>
+        </table></div>
+      </div>
+    </div></div>
+  </div>
+</div></div>
+
+<div class="cap">② 拖入文件夹后：不弹窗，直接在这里列出识别结果，确认后导入</div>
+<div class="capd">示例：把 <span class="mono">C:\Users\me\Downloads\certs-uat\</span> 拖到「某银行项目 / UAT」上（拖到左边任一环境上也行，会高亮那个环境）。</div>
+<div class="shot" style="height:600px"><div class="app" style="height:600px">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.12</span></div>
+  <div class="body">
+    <div class="rail"><div>▤</div><div>🏠</div><div>⌘</div><div>⇄</div><div class="on">🔑</div><div>⏱</div></div>
+    <div class="main"><div class="tabs"><div class="tab">🏠 主页</div><div class="tab on">🔑 证书中心</div></div>
+    <div class="cp">
+      <div class="tree">
+        <h4>证书归属</h4>
+        <div class="tn">🌐 通用<small>2</small></div>
+        <div class="tn" style="margin-top:6px">▸ liteaiss</div>
+        <div class="tn" style="margin-top:6px">▾ 某银行项目</div>
+        <div class="tn l1"><span class="tag t-prod">生产</span><small>5</small></div>
+        <div class="tn l1 drop"><span class="tag t-test">UAT</span><small>导入到这里</small></div>
+        <div class="tn" style="margin-top:6px">▸ 智慧园区</div>
+      </div>
+      <div class="rt">
+        <div class="rh"><span class="crumb">某银行项目 ›</span><b>UAT</b><span class="d" style="font-size:12px">来自 certs-uat\ · 识别出 5 个，跳过 2 个</span></div>
+        <div class="tbl"><table>
+          <tr><th style="width:30px"><span class="chk on"></span></th><th>名称（可改）</th><th>类型</th><th>识别结果</th><th>有效期</th></tr>
+          <tr><td><span class="chk on"></span></td><td>ca.pem</td><td><span class="k k-ca">CA 证书</span></td><td class="d">CN=bank-uat-root</td><td class="g">2030-01-01</td></tr>
+          <tr><td><span class="chk on"></span></td><td>kafka/client.crt</td><td><span class="k k-crt">客户端证书</span></td><td class="d">CN=kafka-client</td><td class="g">2027-06-30</td></tr>
+          <tr><td><span class="chk on"></span></td><td>kafka/client.key</td><td><span class="k k-key">客户端私钥</span></td><td class="d">与 kafka/client.crt 配对 ✓</td><td class="d">—</td></tr>
+          <tr><td><span class="chk on"></span></td><td>es/es-http.crt</td><td><span class="k k-crt">客户端证书</span></td><td class="y">与「生产 / es-http.crt」内容相同，已存在</td><td class="g">2027-02-11</td></tr>
+          <tr><td><span class="chk on"></span></td><td>id_rsa</td><td><span class="k k-ssh">SSH 私钥</span></td><td class="y">有口令 <span class="pass">输入口令…</span></td><td class="d">—</td></tr>
+          <tr class="skip"><td><span class="chk"></span></td><td>keystore.jks</td><td>—</td><td>JKS 暂不支持，需先用 keytool 转成 PEM</td><td></td></tr>
+          <tr class="skip"><td><span class="chk"></span></td><td>README.txt</td><td>—</td><td>不是证书，跳过</td><td></td></tr>
+        </table></div>
+        <div class="foot"><span class="d">子文件夹里的文件名带上相对路径，避免两个 client.crt 重名</span><span style="margin-left:auto" class="btn">取消</span><span class="btn pri">导入 5 个到 UAT</span></div>
+      </div>
+    </div></div>
+  </div>
+</div></div>
+
+<div class="note" style="margin-top:14px">
+<b>要点</b><br>
+1. 证书归属 = 项目 → 环境（外加一个「通用」），和左侧项目树结构一致。<br>
+2. 拖文件夹/文件到右侧或左边某个环境上即可，不弹窗，原地预览：自动识别 CA/客户端证书/私钥/SSH 私钥，名称默认用文件名，子目录带相对路径。<br>
+3. 识别不了的（txt、jks、p12）列出来并说明原因，不导入；内容重复的提示已存在；有口令的私钥就地填口令。<br>
+4. 新建/编辑连接选证书时，优先列出这个连接所在环境的证书，其次「通用」，其他环境的折叠在后面。<br>
+5. 证书可在环境之间拖动移动；已有证书升级后先放「通用」。
+</div>
+</body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.body{grid-template-columns:52px minmax(0,1fr)!important}
+.main{min-width:0}
+.side{display:none}
+.rail .collapse{margin-top:auto;font-size:13px;color:#4cc38a;background:#1a2a22}
+.work{display:grid;grid-template-columns:250px 5px minmax(0,1fr);min-height:0}
+.hd{background:#232a34}
+.ot{background:#12151b;display:flex;flex-direction:column;min-height:0;font-size:12.5px}
+.ot .top{padding:8px;display:flex;gap:6px;border-bottom:1px solid #232a34}
+.ot .in{flex:1;background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:4px 9px;color:#6b7684}
+.tr{padding:6px 4px;overflow:hidden}
+.n{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;white-space:nowrap}
+.n small{margin-left:auto;color:#5b6572;font-size:11px}
+.n.sel{background:#1b2a3a;color:#fff}
+.l1{padding-left:22px}.l2{padding-left:36px}
+.right{display:grid;grid-template-rows:34px minmax(0,1fr);min-height:0;min-width:0}
+.st{display:flex;background:#12151b;border-bottom:1px solid #232a34;font-size:12.5px}
+.st span{padding:0 14px;display:flex;align-items:center;gap:6px;color:#8b95a3;border-right:1px solid #1d232c;white-space:nowrap}
+.st .on{background:#0f1115;color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.qv{display:grid;grid-template-rows:minmax(0,1fr) 5px minmax(0,2fr);min-height:0}
+.ed{background:#0b0d11;padding:10px 14px;font-family:Consolas,monospace;font-size:13px;line-height:1.6;display:flex;flex-direction:column}
+.ed .k{color:#79b8ff}
+.tb{margin-top:auto;display:flex;gap:6px}
+.res{display:flex;flex-direction:column;min-height:0}
+.rh{display:flex;gap:12px;padding:6px 12px;font-size:12px;color:#8b95a3;background:#12151b;border-bottom:1px solid #1d232c}
+.res td{font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px}
+.menu{position:absolute;background:#1a1f27;border:1px solid #2c3540;border-radius:7px;padding:5px 0;box-shadow:0 12px 40px #000a;font-size:12.5px;width:210px;z-index:5}
+.menu div{padding:6px 14px;display:flex}.menu div:hover,.menu .hv{background:#1e2a36}
+.menu kbd{margin-left:auto;color:#5b6572;font-size:11px}
+.menu hr{border:none;border-top:1px solid #2a323d;margin:4px 0}
+.note{position:absolute;background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.6;z-index:6}
+.arrow{position:absolute;color:#e0a84a;font-size:20px;z-index:6}
+</style></head><body><div class="app" style="position:relative">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.7 · 运维交付工具</span></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇄</div><div>🔑</div><div>⏱</div><div class="collapse" title="展开项目栏 Ctrl+B">»</div><div style="margin-bottom:10px">⚙</div></div>
+
+<div class="main">
+<div class="tabs"><div class="tab"><span class="ty ty-ssh">SSH</span>172.16.28.131-ssh<span class="x">✕</span></div><div class="tab"><span class="ty ty-rds">RDS</span>172.16.28.131-redis<span class="x">✕</span></div><div class="tab on"><span class="ty ty-my">MY</span>172.16.28.131-mysql<span class="x">✕</span></div></div>
+<div class="work">
+<div class="ot">
+<div class="top"><span class="in">⌕ 搜索表、视图、列…</span><span class="btn" style="padding:3px 8px">⟳</span></div>
+<div class="tr">
+<div class="n"><span>▸</span>🛢 information_schema<small>系统</small></div>
+<div class="n sel"><span>▾</span>🛢 liteaiss<small>3 张表</small></div>
+<div class="n l1"><span>▾</span>▦ 表<small>3</small></div>
+<div class="n l2">▦ t_camera<small>1,204</small></div>
+<div class="n l2">▦ t_event<small>38 万</small></div>
+<div class="n l2">▦ t_user<small>26</small></div>
+<div class="n l1"><span>▸</span>👁 视图<small>0</small></div>
+<div class="n"><span>▸</span>🛢 mysql<small>系统</small></div>
+<div class="n"><span>▸</span>🛢 sys<small>系统</small></div>
+</div>
+</div>
+<div class="hd"></div>
+<div class="right">
+<div class="st"><span>⌨ 查询 1</span><span class="on">⌨ 查询 2</span><span class="d">＋ 新查询</span></div>
+<div class="qv">
+<div class="ed"><div><span class="k">SELECT</span> * <span class="k">FROM</span> t_event <span class="k">WHERE</span> level = 'ALARM' <span class="k">ORDER BY</span> id <span class="k">DESC LIMIT</span> 100;</div>
+<div class="tb"><span class="btn pri">▶ 执行 <span style="opacity:.7;font-size:11px">Ctrl+Enter</span></span><span class="btn">执行计划</span><span class="btn">⌘ 命令库</span><span class="btn">⏱ 历史</span></div></div>
+<div class="hd"></div>
+<div class="res"><div class="rh"><span>100 行</span><span>12ms</span><span style="margin-left:auto">导出 CSV</span></div>
+<div style="overflow:hidden"><table><tr><th>#</th><th>id</th><th>camera_id</th><th>level</th><th>msg</th><th>created_at</th></tr>
+<tr><td class="d">1</td><td>380221</td><td>CAM-A3-017</td><td class="r">ALARM</td><td>区域入侵</td><td>2026-11-24 11:58:02</td></tr>
+<tr><td class="d">2</td><td>380198</td><td>CAM-B1-102</td><td class="r">ALARM</td><td>人员聚集</td><td>2026-11-24 11:55:41</td></tr>
+<tr><td class="d">3</td><td>380177</td><td>CAM-A3-021</td><td class="r">ALARM</td><td>区域入侵</td><td>2026-11-24 11:51:13</td></tr>
+<tr><td class="d">4</td><td>380140</td><td>CAM-N2-004</td><td class="r">ALARM</td><td>烟火识别</td><td>2026-11-24 11:44:09</td></tr>
+<tr><td class="d">5</td><td>380102</td><td>CAM-A1-033</td><td class="r">ALARM</td><td>区域入侵</td><td>2026-11-24 11:39:27</td></tr>
+<tr><td class="d">6</td><td>380088</td><td>CAM-C2-008</td><td class="r">ALARM</td><td>未戴安全帽</td><td>2026-11-24 11:36:50</td></tr>
+</table></div></div>
+</div>
+</div>
+</div>
+</div></div>
+<div class="menu" style="left:225px;top:176px">
+<div>新建查询（使用此库）</div><hr>
+<div class="hv"><b style="color:#fff">＋ 新建表…</b></div>
+<div>＋ 新建视图…</div>
+<div>新建库…</div><hr>
+<div>导出库结构 (DDL)</div>
+<div>刷新<kbd>F5</kbd></div><hr>
+<div style="color:#ef6b6b">删除库…</div>
+</div>
+<div class="note" style="left:58px;top:420px;width:230px">① 项目栏可以收起（左下 » 按钮或 Ctrl+B），连接列表占的位置全给数据库</div>
+<div class="note" style="left:860px;top:150px;width:300px">② 默认上下比例 1 : 2：编辑区占三分之一，结果占三分之二。拖动后记住，双击分隔线恢复</div>
+<div class="note" style="left:440px;top:330px;width:250px">③ 库、表上右键都有「新建表」，打开新建表窗口（下一张图）</div>
+<div class="status"><span class="g">● 已连接</span><span>MySQL 8.0.36</span><span style="margin-left:auto">密码与证书已加密保存</span></div>
+</div></body></html>

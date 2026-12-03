@@ -1,0 +1,270 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px 10px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:880px;background:#0f1115;display:grid;grid-template-rows:48px 1fr}
+.top{display:flex;align-items:center;gap:16px;padding:0 20px;background:#14181e;border-bottom:1px solid #232a34}
+.logo{font-weight:700;color:#fff;font-size:14px}.logo b{color:#4cc38a}
+.logo small{color:#6b7684;font-weight:400;margin-left:8px;font-size:12px}
+.top .srv{font-family:Consolas,monospace;font-size:11.5px;color:#6b7684;background:#0b0d11;border:1px solid #232a34;border-radius:5px;padding:3px 8px}
+.top .srv i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4cc38a;margin-right:6px}
+.top .me{margin-left:auto;display:flex;align-items:center;gap:10px;color:#8b95a3;font-size:12px}
+.av{width:26px;height:26px;border-radius:50%;background:#1e2530;color:#c9d1d9;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.body{display:grid;grid-template-columns:200px 1fr;min-height:0}
+.nav{background:#12151b;border-right:1px solid #232a34;padding:14px 10px}
+.nav div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:7px;color:#8b95a3;margin-bottom:2px;font-size:13px}
+.nav div.on{background:#1a2a22;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.nav .ic{width:16px;text-align:center;opacity:.9}
+.nav .sep{height:1px;background:#232a34;margin:10px 4px;padding:0}
+.nav .soon{color:#4a5360}.nav .soon small{margin-left:auto;font-size:10.5px;border:1px solid #2a323d;border-radius:8px;padding:0 6px;color:#5b6572}
+.main{padding:20px 26px;overflow:hidden;min-height:0}
+h2{font-size:18px;color:#fff;display:flex;align-items:center;gap:12px}
+h2 .sub{font-size:12px;color:#6b7684;font-weight:400}
+.bar{display:flex;align-items:center;gap:10px;margin:14px 0 14px}
+.seg{display:inline-flex;background:#0b0d11;border:1px solid #232a34;border-radius:7px;padding:2px}
+.seg span{padding:4px 14px;font-size:12px;color:#8b95a3;border-radius:5px}.seg span.on{background:#1e2530;color:#fff;font-weight:600}
+.btn{border:1px solid #2a323d;background:#161a21;color:#c9d1d9;border-radius:6px;padding:6px 14px;font-size:12.5px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff;font-weight:600}
+.btn.dan{color:#ef6b6b;border-color:#5a2a2c}
+.grow{flex:1}
+.tbl{border:1px solid #232a34;border-radius:8px;overflow:hidden;background:#12151b}
+.tr{display:grid;grid-template-columns:150px 90px 130px 190px 130px 110px 1fr;align-items:center;min-height:52px;border-bottom:1px solid #1d232c;padding:0 16px;gap:10px}
+.tr:last-child{border-bottom:none}
+.th{min-height:34px;background:#14181e;color:#6b7684;font-size:11.5px}
+.tr.sel{background:#16202a;box-shadow:inset 2px 0 0 #5aa9ff}
+.ver{font-family:Consolas,monospace;font-size:14px;color:#fff;font-weight:600}
+.ver small{display:block;font-family:"Microsoft YaHei";font-size:11px;color:#6b7684;font-weight:400;margin-top:2px}
+.ch{font-size:11px;border-radius:4px;padding:1px 7px;display:inline-block}
+.ch.stable{background:#1a2a22;color:#4cc38a}.ch.beta{background:#2a2438;color:#b392f0}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.st i{width:8px;height:8px;border-radius:50%}
+.st.pub i{background:#4cc38a}.st.pub{color:#c9d1d9}
+.st.paused i{background:#e0a84a}.st.paused{color:#e0a84a}
+.st.draft i{background:#6b7684}.st.draft{color:#8b95a3}
+.st.wd i{background:#3b4553}.st.wd{color:#6b7684;text-decoration:line-through}
+.ro{display:flex;align-items:center;gap:8px;font-size:12px}
+.ro .tk{flex:1;height:6px;border-radius:3px;background:#232a34;overflow:hidden;max-width:110px}
+.ro .tk b{display:block;height:100%;background:#4cc38a;border-radius:3px}
+.ro .tk b.part{background:#5aa9ff}
+.ro span{font-family:Consolas,monospace;color:#c9d1d9;width:34px}
+.force{font-size:11.5px;color:#ef6b6b;background:#241517;border:1px solid #5a2a2c;border-radius:4px;padding:1px 7px}
+.dv{font-family:Consolas,monospace;color:#c9d1d9}
+.dv small{color:#6b7684;font-family:"Microsoft YaHei";font-size:11px;margin-left:4px}
+.ops{display:flex;gap:12px;justify-content:flex-end;font-size:12px}
+.ops a{color:#5aa9ff}.ops a.d{color:#6b7684}
+/* drawer */
+.split{display:grid;grid-template-columns:1fr 440px;gap:18px;min-height:0;height:calc(100% - 92px)}
+.dr{background:#12151b;border:1px solid #232a34;border-radius:8px;padding:18px 20px;overflow:hidden}
+.dr h3{font-size:15px;color:#fff;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.dr .meta{font-size:11.5px;color:#6b7684;margin-bottom:16px}
+.sec{font-size:11.5px;color:#8b95a3;margin:16px 0 8px;font-weight:600}
+.files .f{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #1d232c;border-radius:6px;margin-bottom:6px;background:#0f1115;font-size:12px}
+.files .k{font-size:10.5px;font-family:Consolas,monospace;width:62px;color:#9fb6cc}
+.files .n{flex:1;font-family:Consolas,monospace;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .s{color:#6b7684;font-size:11px}
+.files .ok{color:#4cc38a;font-size:11px}
+.slider{position:relative;height:28px;margin:6px 0 2px}
+.slider .rail{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:#232a34}
+.slider .fill{position:absolute;left:0;top:12px;height:6px;border-radius:3px;background:#5aa9ff;width:30%}
+.slider .knob{position:absolute;left:30%;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid #5aa9ff}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:#5b6572;font-family:Consolas,monospace}
+.chips{display:flex;gap:6px;margin-top:8px}
+.chips span{border:1px solid #2a323d;border-radius:12px;padding:2px 10px;font-size:11.5px;color:#8b95a3}
+.chips span.on{border-color:#22405a;background:#13202e;color:#5aa9ff}
+.hint{font-size:11.5px;color:#6b7684;line-height:1.7;margin-top:6px}
+.inp{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:7px 10px;font-size:12.5px;color:#c9d1d9;font-family:Consolas,monospace}
+.notes{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:10px;font-size:12.5px;line-height:1.7;height:96px;color:#c9d1d9}
+.row{display:flex;align-items:center;gap:10px}
+.drf{display:flex;gap:8px;margin-top:18px;border-top:1px solid #232a34;padding-top:14px}
+/* overview */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.kpi{background:#12151b;border:1px solid #232a34;border-radius:8px;padding:14px 16px}
+.kpi .l{font-size:12px;color:#8b95a3}
+.kpi .v{font-size:28px;color:#fff;font-weight:600;margin-top:6px;font-family:"Segoe UI"}
+.kpi .v small{font-size:13px;color:#6b7684;font-weight:400;margin-left:4px}
+.kpi .d{font-size:11.5px;color:#6b7684;margin-top:4px}
+.kpi .d b{color:#c9d1d9;font-weight:600}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.card{background:#12151b;border:1px solid #232a34;border-radius:8px;padding:16px 18px}
+.card h4{font-size:13.5px;color:#fff;display:flex;align-items:center}
+.card h4 small{margin-left:auto;font-weight:400;color:#6b7684;font-size:11.5px}
+.vb{margin-top:14px}
+.vb .r{display:grid;grid-template-columns:96px 1fr 78px;align-items:center;gap:12px;height:34px}
+.vb .r .lab{font-family:Consolas,monospace;color:#c9d1d9;font-size:12.5px}
+.vb .r .lab small{display:block;font-family:"Microsoft YaHei";font-size:10.5px;color:#6b7684}
+.vb .tk{height:16px;position:relative}
+.vb .tk b{position:absolute;left:0;top:0;bottom:0;background:#3987e5;border-radius:0 4px 4px 0}
+.vb .tk b.old{background:#5b6572}
+.vb .r .n{font-family:Consolas,monospace;color:#c9d1d9;font-size:12px;text-align:right}
+.vb .r .n small{color:#6b7684;margin-left:4px}
+.vb .r.hov{background:#16202a;border-radius:6px;margin:0 -8px;padding:0 8px}
+.tip{position:absolute;background:#1a1f27;border:1px solid #2a323d;border-radius:7px;padding:8px 11px;font-size:11.5px;line-height:1.7;box-shadow:0 8px 24px #0008;color:#c9d1d9;white-space:nowrap}
+.tip b{color:#fff}
+.vb .base{margin:6px 0 0 108px;border-top:1px solid #2a323d;display:flex;justify-content:space-between;font-size:10.5px;color:#5b6572;font-family:Consolas;padding-top:4px;margin-right:90px}
+.leg{display:flex;gap:16px;font-size:11.5px;color:#8b95a3;margin-top:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.feed .e{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #1d232c;font-size:12px}
+.feed .e:last-child{border-bottom:none}
+.feed .t{color:#6b7684;font-family:Consolas,monospace;font-size:11px}
+.feed .w b{color:#fff;font-weight:600}
+.feed .w small{display:block;color:#6b7684;font-size:11px;margin-top:2px}
+.warnbox{display:flex;gap:10px;align-items:flex-start;background:#1c1810;border:1px solid #4a3a20;border-radius:8px;padding:10px 14px;font-size:12px;color:#e0a84a;margin-bottom:14px;line-height:1.7}
+.warnbox b{color:#e0a84a}
+.login{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#16211b,#0f1115 60%)}
+.lbox{width:380px;padding:30px;border:1px solid #232a34;border-radius:12px;background:#14181e}
+.lbox h1{font-size:20px;color:#fff;margin-bottom:6px}.lbox h1 b{color:#4cc38a}
+.lbox p{color:#6b7684;font-size:12px;margin-bottom:20px}
+.lbox label{display:block;font-size:12px;color:#8b95a3;margin:12px 0 6px}
+.lbox .inp{width:100%;font-family:"Segoe UI";padding:9px 12px}
+.lbox .btn{width:100%;margin-top:20px;padding:9px;font-size:13.5px}
+.lbox .err{margin-top:12px;font-size:12px;color:#ef6b6b;background:#241517;border:1px solid #5a2a2c;border-radius:6px;padding:7px 10px}
+</style></head><body>
+
+<div class="cap">图 1 · 版本管理（主页面）</div>
+<div class="capd">左边版本列表，点一行在右边打开详情：文件和校验值、灰度比例滑块、强制升级、更新说明，以及暂停 / 撤回。灰度条蓝色表示还没全量，绿色是 100%。「在用设备」是最近 30 天检查过更新的设备数。</div>
+<div class="shot">
+  <div class="top"><span class="logo">◆ Shell<b>Deck</b><small>管理后台</small></span><span class="srv"><i></i>172.16.28.99:8443</span>
+    <span class="me"><span class="av">AD</span>admin · 管理员 ▾</span></div>
+  <div class="body">
+    <div class="nav">
+      <div><span class="ic">◷</span>概览</div>
+      <div class="on"><span class="ic">⇪</span>版本发布</div>
+      <div><span class="ic">◎</span>设备</div>
+      <div class="sep"></div>
+      <div><span class="ic">☺</span>账号</div>
+      <div><span class="ic">⚿</span>发布令牌</div>
+      <div><span class="ic">≣</span>操作日志</div>
+      <div class="sep"></div>
+      <div class="soon"><span class="ic">⚑</span>团队<small>二期</small></div>
+    </div>
+    <div class="main">
+      <h2>版本发布 <span class="sub">共 6 个版本 · 正式渠道最新 0.21.0</span></h2>
+      <div class="bar"><span class="seg"><span class="on">全部</span><span>正式</span><span>测试</span></span><span class="grow"></span><span class="btn">⇪ 用发布脚本上传…</span><span class="btn pri">＋ 新建版本</span></div>
+      <div class="split">
+        <div class="tbl">
+          <div class="tr th"><div>版本</div><div>渠道</div><div>状态</div><div>灰度</div><div>强制升级</div><div>在用设备</div><div></div></div>
+          <div class="tr sel"><div class="ver">0.21.0<small>今天 10:24 发布</small></div><div><span class="ch stable">正式</span></div><div><span class="st pub"><i></i>已发布</span></div>
+            <div class="ro"><div class="tk"><b class="part" style="width:30%"></b></div><span>30%</span></div><div>—</div><div class="dv">12<small>台</small></div><div class="ops"><a>详情 ›</a></div></div>
+          <div class="tr"><div class="ver">0.22.0-beta.1<small>昨天 18:02</small></div><div><span class="ch beta">测试</span></div><div><span class="st pub"><i></i>已发布</span></div>
+            <div class="ro"><div class="tk"><b style="width:100%"></b></div><span>100%</span></div><div>—</div><div class="dv">3<small>台</small></div><div class="ops"><a>详情 ›</a></div></div>
+          <div class="tr"><div class="ver">0.20.0<small>11月25日</small></div><div><span class="ch stable">正式</span></div><div><span class="st pub"><i></i>已发布</span></div>
+            <div class="ro"><div class="tk"><b style="width:100%"></b></div><span>100%</span></div><div>—</div><div class="dv">31<small>台</small></div><div class="ops"><a>详情 ›</a></div></div>
+          <div class="tr"><div class="ver">0.19.3<small>11月24日</small></div><div><span class="ch stable">正式</span></div><div><span class="st paused"><i></i>已暂停</span></div>
+            <div class="ro"><div class="tk"><b style="width:100%"></b></div><span>100%</span></div><div>—</div><div class="dv">5<small>台</small></div><div class="ops"><a>详情 ›</a></div></div>
+          <div class="tr"><div class="ver">0.19.2<small>11月24日</small></div><div><span class="ch stable">正式</span></div><div><span class="st wd"><i></i>已撤回</span></div>
+            <div class="ro"><div class="tk"><b style="width:0"></b></div><span>—</span></div><div>—</div><div class="dv">1<small>台</small></div><div class="ops"><a class="d">详情 ›</a></div></div>
+          <div class="tr"><div class="ver">0.21.1<small>草稿 · 未发布</small></div><div><span class="ch stable">正式</span></div><div><span class="st draft"><i></i>草稿</span></div>
+            <div class="ro"><span style="color:#6b7684;width:auto;font-family:'Microsoft YaHei'">缺安装包</span></div><div>—</div><div class="dv">—</div><div class="ops"><a>继续编辑 ›</a></div></div>
+        </div>
+        <div class="dr">
+          <h3><span class="ver" style="font-size:16px">0.21.0</span><span class="ch stable">正式</span><span class="st pub"><i></i>已发布</span></h3>
+          <div class="meta">今天 10:24 由 admin 发布 · win-x64</div>
+          <div class="sec">文件</div>
+          <div class="files">
+            <div class="f"><span class="k">安装包</span><span class="n">ShellDeck Setup 0.21.0.exe</span><span class="s">77.6 MB</span><span class="ok">✓ 已校验</span></div>
+            <div class="f"><span class="k">增量</span><span class="n">ShellDeck Setup 0.21.0.exe.blockmap</span><span class="s">84 KB</span><span class="ok">✓</span></div>
+            <div class="f"><span class="k">便携版</span><span class="n">ShellDeck-0.21.0-portable.exe</span><span class="s">71.4 MB</span><span class="ok">✓</span></div>
+          </div>
+          <div class="sec">灰度比例 <span style="font-weight:400;color:#5aa9ff;margin-left:6px">30%（约 15 / 49 台）</span></div>
+          <div class="slider"><div class="rail"></div><div class="fill"></div><div class="knob"></div></div>
+          <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          <div class="chips"><span>10%</span><span class="on">30%</span><span>50%</span><span>全量</span></div>
+          <div class="hint">调大时原来已推送的设备不变，只增加新设备；灰度外的设备继续用上一个全量版本。</div>
+          <div class="sec">强制升级</div>
+          <div class="row"><label style="font-size:12.5px;display:flex;gap:8px;align-items:center"><input type="checkbox"> 低于</label><span class="inp" style="width:110px">0.21.0</span><span style="font-size:12.5px;color:#8b95a3">的客户端必须升级才能用</span></div>
+          <div class="sec">更新说明</div>
+          <div class="notes">· 新增：管理后台检查更新<br>· 接口调试：Header 输入联想<br>· 修复：背景图下拉框透明的问题</div>
+          <div class="drf"><span class="btn pri">保存修改</span><span class="grow"></span><span class="btn">⏸ 暂停推送</span><span class="btn dan">撤回</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cap">图 2 · 概览</div>
+<div class="capd">打开后台的首页：在用设备数、最新版本覆盖率、下载次数。下面左边是各版本在用设备分布（同一种蓝色，最新正式版之外的旧版本用灰色，鼠标移上去显示明细），右边是最近的发布和管理操作。超过 30 天没检查更新的设备不计入。</div>
+<div class="shot">
+  <div class="top"><span class="logo">◆ Shell<b>Deck</b><small>管理后台</small></span><span class="srv"><i></i>172.16.28.99:8443</span>
+    <span class="me"><span class="av">AD</span>admin · 管理员 ▾</span></div>
+  <div class="body">
+    <div class="nav">
+      <div class="on"><span class="ic">◷</span>概览</div>
+      <div><span class="ic">⇪</span>版本发布</div>
+      <div><span class="ic">◎</span>设备</div>
+      <div class="sep"></div>
+      <div><span class="ic">☺</span>账号</div>
+      <div><span class="ic">⚿</span>发布令牌</div>
+      <div><span class="ic">≣</span>操作日志</div>
+      <div class="sep"></div>
+      <div class="soon"><span class="ic">⚑</span>团队<small>二期</small></div>
+    </div>
+    <div class="main">
+      <h2>概览 <span class="sub">最近 30 天</span><span class="grow"></span><span class="seg" style="font-size:12px"><span>7 天</span><span class="on">30 天</span><span>90 天</span></span></h2>
+      <div class="kpis">
+        <div class="kpi"><div class="l">在用设备</div><div class="v">49<small>台</small></div><div class="d">最近 7 天活跃 <b>41</b> 台 · 便携版 <b>9</b></div></div>
+        <div class="kpi"><div class="l">已用上最新正式版 0.21.0</div><div class="v">24<small>%</small></div><div class="d">灰度 30%，<b>12</b> / 49 台已升级</div></div>
+        <div class="kpi"><div class="l">下载次数</div><div class="v">57</div><div class="d">安装包 <b>48</b> · 便携版 <b>9</b></div></div>
+        <div class="kpi"><div class="l">需要强制升级</div><div class="v">0<small>台</small></div><div class="d">没有设置强制升级版本</div></div>
+      </div>
+      <div class="two">
+        <div class="card" style="position:relative">
+          <h4>各版本在用设备<small>按版本从新到旧</small></h4>
+          <div class="vb">
+            <div class="r"><div class="lab">0.22.0-beta.1<small>测试</small></div><div class="tk"><b style="width:9.7%"></b></div><div class="n">3<small>6%</small></div></div>
+            <div class="r hov"><div class="lab">0.21.0<small>最新正式</small></div><div class="tk"><b style="width:38.7%"></b></div><div class="n">12<small>24%</small></div></div>
+            <div class="r"><div class="lab">0.20.0</div><div class="tk"><b class="old" style="width:100%"></b></div><div class="n">31<small>63%</small></div></div>
+            <div class="r"><div class="lab">0.19.3</div><div class="tk"><b class="old" style="width:16.1%"></b></div><div class="n">2<small>4%</small></div></div>
+            <div class="r"><div class="lab">0.19.2<small>已撤回</small></div><div class="tk"><b class="old" style="width:3.2%"></b></div><div class="n">1<small>2%</small></div></div>
+          </div>
+          <div class="vb"><div class="base"><span>0</span><span>10</span><span>20</span><span>30 台</span></div></div>
+          <div class="leg"><span><i style="background:#3987e5"></i>最新正式版及更新（含测试版）</span><span><i style="background:#5b6572"></i>旧版本</span></div>
+          <div class="tip" style="left:300px;top:86px"><b>0.21.0</b> · 正式渠道<br>在用 12 台（24%）· 其中便携版 2 台<br>今天新增 5 台</div>
+        </div>
+        <div class="card feed">
+          <h4>最近动态<small>操作日志 ›</small></h4>
+          <div style="margin-top:8px">
+            <div class="e"><span class="t">今天 10:24</span><span class="w"><b>admin</b> 发布了 0.21.0，灰度 30%<small>来自 172.16.20.14</small></span></div>
+            <div class="e"><span class="t">今天 10:21</span><span class="w"><b>令牌 publish</b> 上传了 0.21.0 的 3 个文件<small>sha512 校验通过</small></span></div>
+            <div class="e"><span class="t">昨天 18:02</span><span class="w"><b>admin</b> 发布了 0.22.0-beta.1（测试渠道）<small>来自 172.16.20.14</small></span></div>
+            <div class="e"><span class="t">昨天 17:40</span><span class="w"><b>admin</b> 暂停了 0.19.3 的推送<small>原因：便携版启动报错</small></span></div>
+            <div class="e"><span class="t">11月25日</span><span class="w"><b>admin</b> 撤回了 0.19.2<small>撤回后不再提供下载</small></span></div>
+            <div class="e"><span class="t">11月25日</span><span class="w"><b>admin</b> 新建了账号 zhangsan（成员）</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cap">图 3 · 登录 / 新建版本 / 危险操作确认</div>
+<div class="capd">登录失败只提示「用户名或密码不对」，连续输错 5 次锁 15 分钟。撤回、开强制升级这类影响所有用户的操作会二次确认，并写清楚影响多少台设备。</div>
+<div class="shot" style="height:560px;grid-template-rows:1fr;grid-template-columns:1fr 1fr 1fr;display:grid">
+  <div class="login" style="border-right:1px solid #232a34"><div class="lbox" style="width:330px">
+    <h1>◆ Shell<b>Deck</b></h1><p>管理后台 · 172.16.28.99</p>
+    <label>用户名</label><div class="inp">admin</div>
+    <label>密码</label><div class="inp">••••••••••</div>
+    <div class="err">用户名或密码不对</div>
+    <div class="btn pri" style="text-align:center">登录</div></div></div>
+  <div style="padding:26px;border-right:1px solid #232a34;background:#12151b">
+    <h3 style="color:#fff;font-size:15px;margin-bottom:14px">新建版本</h3>
+    <div class="sec" style="margin-top:0">版本号</div><div class="inp">0.21.1</div>
+    <div class="sec">渠道</div><span class="seg"><span class="on">正式</span><span>测试</span></span>
+    <div class="sec">安装包</div>
+    <div style="border:1.5px dashed #2a323d;border-radius:8px;padding:22px;text-align:center;color:#8b95a3;font-size:12.5px;line-height:1.8">把 release 目录里的 3 个文件拖到这里<br><span style="font-size:11.5px;color:#5b6572">ShellDeck Setup x.exe · .blockmap · portable.exe</span></div>
+    <div class="files" style="margin-top:10px"><div class="f"><span class="k">安装包</span><span class="n">ShellDeck Setup 0.21.1.exe</span><span class="s" style="color:#5aa9ff">上传中 62%</span></div></div>
+    <div class="hint">也可以在打包的电脑上跑 node tools/publish.js，一条命令上传并发布。</div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;background:#0b0d11">
+    <div style="width:380px;background:#161a21;border:1px solid #2a323d;border-radius:10px;box-shadow:0 20px 60px #000a">
+      <div style="padding:14px 18px;border-bottom:1px solid #232a34;color:#fff;font-weight:600">撤回 0.20.0？</div>
+      <div style="padding:16px 18px;font-size:12.5px;line-height:1.8">
+        <div class="warnbox" style="margin-bottom:10px">⚠ 目前有 <b>31 台</b>设备在用这个版本</div>
+        撤回后：<br>· 不再推送给任何设备，也不再提供下载<br>· 已经装好的继续能用，不会被降级；以后照常收到更新的版本<br>· 撤回不能恢复，要重新推送请发新版本号<br>
+        <div class="sec">输入版本号 0.20.0 确认</div><div class="inp">0.20.0</div>
+      </div>
+      <div style="padding:12px 18px;border-top:1px solid #232a34;display:flex;justify-content:flex-end;gap:8px"><span class="btn">取消</span><span class="btn dan" style="background:#3a1a1c">确认撤回</span></div>
+    </div>
+  </div>
+</div>
+</body></html>

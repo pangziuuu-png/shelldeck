@@ -1,0 +1,13 @@
+0.38.4: command library review fixes
+
+- Corrected built-ins now reach existing users: mergeBuiltinCommands refreshes every built-in
+  from the current version (keeps ★), drops built-ins a newer version removed, never touches
+  user commands. Before, only new ids were added.
+- No passwords typed into commands: the ES commands and the Redis user-unlock command read the
+  credentials from conf/dpaas-deploy.conf (AISS_ES_USER / AISS_ES_PASSWD / AISS_ROOT_PWD /
+  REDIS_PASSWORD) instead of ${es_pass} / ${redis_pass}, which ended up in ShellDeck's history
+  (data.json, not encrypted) and in the server's shell history.
+- SeaweedFS fs.ls / fs.rm used ${dir}, which the SSH tab silently fills with the terminal's current
+  directory (fs.rm -rf <cwd> on the weed filer). Renamed to ${sw_dir}; ES CSV export uses
+  ${deploy_dir}.
+- Tests for all three.

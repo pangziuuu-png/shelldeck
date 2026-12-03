@@ -1,0 +1,172 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070a;width:1600px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;color:#c9d1d9;padding-bottom:28px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:24px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.75;max-width:1500px}
+.capd b{color:#e6edf3}
+.row{display:flex;gap:24px;margin:0 30px;align-items:flex-start}
+.stage{position:relative;border:1px solid #2a323d;border-radius:8px;background:#0b0d11;padding:26px;flex:1;min-height:420px;display:flex;justify-content:center;align-items:flex-start}
+.tag-rec{position:absolute;top:10px;left:12px;font-size:11px;color:#4cc38a;border:1px solid #2e4a3c;border-radius:9px;padding:1px 8px}
+.tag-alt{position:absolute;top:10px;left:12px;font-size:11px;color:#8b95a3;border:1px solid #2a323d;border-radius:9px;padding:1px 8px}
+.dlg{width:600px;border:1px solid #2a323d;border-radius:10px;background:#141820;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dlg .h{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #232a34;color:#fff;font-weight:700}
+.dlg .h span{margin-left:auto;color:#6b7684;font-weight:400}
+.dlg .b{padding:16px 18px 6px}
+.dlg .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #232a34}
+.fl{font-size:11.5px;font-weight:600;color:#8b95a3;margin-bottom:4px}
+.fl .req{color:#ff6b6b}
+.fh{font-size:11px;color:#5b6572;margin-top:4px;line-height:1.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:10px;margin-bottom:12px}
+.fld{margin-bottom:12px}
+.inp{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:7px 10px;color:#c9d1d9;font-size:12.5px;display:flex;align-items:center;gap:8px;min-height:32px}
+.inp.ph{color:#5b6572}
+.inp.focus{border-color:#2e8b5f;box-shadow:0 0 0 2px rgba(46,139,95,.25)}
+.inp .ch{margin-left:auto;color:#6b7684}
+.code{font-family:Consolas,monospace;font-size:10.5px;color:#6b7684;border:1px solid #2a323d;border-radius:4px;padding:0 5px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #2a323d;background:#161a21;color:#c9d1d9;border-radius:6px;padding:6px 14px;font-size:12.5px}
+.btn.pri{background:#2e8b5f;border-color:#2e8b5f;color:#fff}
+/* env segmented buttons */
+.envs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.env{display:flex;align-items:center;gap:8px;border:1px solid #2a323d;border-radius:7px;padding:8px 12px;background:#0f1218;color:#c9d1d9;font-size:12.5px}
+.env i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.env small{margin-left:auto;color:#6b7684;font-size:11px}
+.env.prod i{background:#e5534b}.env.test i{background:#d29922}.env.dev i{background:#4493f8}
+.env.on.prod{border-color:#e5534b;background:#2a1416;color:#fff}
+.env.on.test{border-color:#d29922;background:#2a2112;color:#fff}
+.env.on.dev{border-color:#4493f8;background:#11203a;color:#fff}
+.note{display:flex;gap:6px;align-items:flex-start;border:1px solid #5a2a2e;background:#1d1214;color:#ff9b9b;border-radius:6px;padding:7px 10px;font-size:11.5px;line-height:1.55;margin-top:8px}
+.note.ok{border-color:#23402f;background:#0f1a14;color:#a8d8bb}
+/* dropdown popover */
+.pop{position:absolute;z-index:3;width:270px;border:1px solid #2a323d;border-radius:8px;background:#161a21;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:6px}
+.pop .srch{background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:6px 9px;color:#5b6572;font-size:12px;margin-bottom:6px}
+.pop .sec{font-size:10.5px;color:#6b7684;font-weight:600;margin:8px 6px 4px}
+.pop .it{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;font-size:12.5px}
+.pop .it.on{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.pop .it .code{margin-left:auto}
+.pop .it .flag{color:#4cc38a;font-size:11px}
+.pop .new{border-top:1px solid #232a34;margin-top:6px;padding-top:6px}
+.pop .new .it{color:#4cc38a}
+/* option B two-column picker */
+.pick{position:absolute;z-index:3;width:470px;border:1px solid #2a323d;border-radius:8px;background:#161a21;box-shadow:0 12px 40px rgba(0,0,0,.55);display:grid;grid-template-columns:1fr 170px;overflow:hidden}
+.pick .l{padding:6px;border-right:1px solid #232a34}
+.pick .r{padding:6px;background:#12151b}
+.pick .r .hd{font-size:10.5px;color:#6b7684;font-weight:600;margin:6px 6px 6px}
+.pick .r .e{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;font-size:12.5px}
+.pick .r .e i{width:9px;height:9px;border-radius:2px}
+.pick .r .e small{margin-left:auto;color:#6b7684;font-size:11px}
+.pick .r .e.on{background:#1e2530;color:#fff}
+.crumb{display:flex;align-items:center;gap:6px}
+.crumb .sep{color:#4a5360}
+.side{width:340px;flex:none;font-size:12.5px;line-height:1.85;color:#8b95a3}
+.side h4{color:#fff;font-size:13px;margin-bottom:6px}
+.side b{color:#e6edf3}
+.side ul{margin-left:18px}
+</style></head><body>
+
+<!-- ===== 1 ===== -->
+<div class="cap">方案 A（推荐）· 先选项目，再点环境</div>
+<div class="capd">「环境」拆成两步：<b>项目</b>是一个下拉（可搜索，显示项目编号，团队项目带 ⚑），<b>环境</b>改成三个按钮 生产 / 测试 / 开发，颜色和项目树一致，后面是这个环境里已有的连接数。一眼能看出要放到哪，不用在 6 个混在一起的选项里找。</div>
+<div class="row">
+ <div class="stage"><span class="tag-rec">推荐</span>
+  <div class="dlg"><div class="h">新建连接<span>✕</span></div><div class="b">
+   <div class="g2">
+    <div><div class="fl">类型</div><div class="inp">SSH 服务器<span class="ch">▾</span></div></div>
+    <div><div class="fl">项目</div><div class="inp">保定交警 <span class="code">XM202502039</span><span class="ch">▾</span></div></div>
+   </div>
+   <div class="fld"><div class="fl">环境</div>
+    <div class="envs"><div class="env prod"><i></i>生产<small>2</small></div><div class="env test on"><i></i>测试<small>6</small></div><div class="env dev"><i></i>开发<small>0</small></div></div>
+   </div>
+   <div class="fld"><div class="fl">名称 <span class="req">*</span></div><div class="inp ph">如 172.16.28.131-ssh</div></div>
+   <div class="g3"><div><div class="fl">主机 <span class="req">*</span></div><div class="inp ph">IP 或域名</div></div><div><div class="fl">端口</div><div class="inp">22</div></div><div><div class="fl">用户名</div><div class="inp">root</div></div></div>
+   <div class="fh" style="margin:-4px 0 10px">…… 认证方式、密码、跳板机、只读 / 危险命令确认 不变 ……</div>
+  </div><div class="f"><span class="btn">取消</span><span class="btn">测试连接</span><span class="btn pri">保存并打开</span></div></div>
+ </div>
+ <div class="side"><h4>细节</h4><ul>
+  <li>从项目树 / 项目页的「＋」进来时，<b>项目和环境已经选好</b>，只是可以改</li>
+  <li>从主页「新建连接」进来：默认上次用的项目和环境</li>
+  <li>只有一个项目时，项目下拉仍显示但只读样式，不用再选</li>
+  <li>环境按钮后的数字 = 这个环境已有的连接数</li>
+  <li>选「生产」会自动勾上「只读」，按钮下方提示一句（见图 3）</li>
+  <li>编辑已有连接：项目和环境也能在这里改（等同于在树里拖动）</li>
+ </ul></div>
+</div>
+
+<!-- ===== 2 ===== -->
+<div class="cap">方案 A · 项目下拉展开：可搜索，分团队 / 我的项目，能就地新建</div>
+<div class="capd">项目多了以后直接打字搜（名称或编号）。团队项目和我的项目分两组，和左侧项目树一致。最下面「＋ 新建项目」，不用退出对话框。</div>
+<div class="row">
+ <div class="stage" style="min-height:440px"><span class="tag-rec">推荐</span>
+  <div class="dlg"><div class="h">新建连接<span>✕</span></div><div class="b">
+   <div class="g2">
+    <div><div class="fl">类型</div><div class="inp">SSH 服务器<span class="ch">▾</span></div></div>
+    <div><div class="fl">项目</div><div class="inp focus">保定交警 <span class="code">XM202502039</span><span class="ch">▴</span></div></div>
+   </div>
+   <div style="height:250px"></div>
+  </div></div>
+  <div class="pop" style="left:calc(50% + 6px);top:118px">
+   <div class="srch">⌕ 搜项目名称或编号</div>
+   <div class="sec">团队项目</div>
+   <div class="it on">保定交警<span class="flag">⚑</span><span class="code">XM202502039</span></div>
+   <div class="it">小蓝本<span class="flag">⚑</span><span class="code">YF-GA-JINGSHAO-V1</span></div>
+   <div class="sec">我的项目</div>
+   <div class="it">测试环境<span class="code">CSHJ</span></div>
+   <div class="new"><div class="it">＋ 新建项目…</div></div>
+  </div>
+ </div>
+ <div class="side"><h4>为什么这样分</h4><ul>
+  <li>现在的下拉把 项目 × 环境 平铺成一长串（2 个项目就 6 项，10 个项目 30 项），名字都一样开头，难找</li>
+  <li>分两步后：项目最多几十个、能搜；环境永远只有 3 个，直接点</li>
+ </ul></div>
+</div>
+
+<!-- ===== 3 ===== -->
+<div class="cap">方案 A · 选到「生产」时</div>
+<div class="capd">生产按钮变红，下面一行说明已自动打开「只读」（现在的规则，只是之前不明显）。切回测试 / 开发不会自动关掉只读，在下面的安全卡片里自己取消。</div>
+<div class="row">
+ <div class="stage" style="min-height:250px"><span class="tag-rec">推荐</span>
+  <div class="dlg"><div class="b" style="padding-top:18px">
+   <div class="g2" style="margin-bottom:12px">
+    <div><div class="fl">类型</div><div class="inp">MySQL<span class="ch">▾</span></div></div>
+    <div><div class="fl">项目</div><div class="inp">小蓝本 <span class="code">YF-GA-JINGSHAO-V1</span><span class="ch">▾</span></div></div>
+   </div>
+   <div class="fld"><div class="fl">环境</div>
+    <div class="envs"><div class="env prod on"><i></i>生产<small>2</small></div><div class="env test"><i></i>测试<small>1</small></div><div class="env dev"><i></i>开发<small>3</small></div></div>
+    <div class="note">⚠ 生产环境：已自动开启「只读」，拦截写入命令和写 SQL。确实要写，在下方「安全」里取消只读。</div>
+   </div>
+  </div></div>
+ </div>
+ <div class="side"></div>
+</div>
+
+<!-- ===== 4 ===== -->
+<div class="cap">方案 B（备选）· 一个「位置」框，点开左边项目、右边环境</div>
+<div class="capd">保持一个字段「位置」，显示成 <b>保定交警 › 测试</b>。点开是两栏：左边项目（可搜索），右边三个环境。更紧凑，但要多点一次才看得到环境；方案 A 的环境按钮一直可见，更直接。</div>
+<div class="row">
+ <div class="stage" style="min-height:420px"><span class="tag-alt">备选</span>
+  <div class="dlg"><div class="h">新建连接<span>✕</span></div><div class="b">
+   <div class="g2">
+    <div><div class="fl">类型</div><div class="inp">SSH 服务器<span class="ch">▾</span></div></div>
+    <div><div class="fl">位置</div><div class="inp focus"><span class="crumb">保定交警 <span class="sep">›</span> <span style="color:#d29922">■</span> 测试</span><span class="ch">▴</span></div></div>
+   </div>
+   <div style="height:230px"></div>
+  </div></div>
+  <div class="pick" style="left:calc(50% - 175px);top:118px">
+   <div class="l"><div class="srch" style="background:#0b0d11;border:1px solid #2a323d;border-radius:6px;padding:6px 9px;color:#5b6572;font-size:12px;margin-bottom:6px">⌕ 搜项目</div>
+    <div class="it" style="display:flex;gap:8px;padding:7px 9px;border-radius:6px;background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a">保定交警<span style="margin-left:auto" class="code">XM202502039</span></div>
+    <div class="it" style="display:flex;gap:8px;padding:7px 9px">小蓝本<span style="margin-left:auto" class="code">YF-GA-JINGSHAO-V1</span></div>
+    <div class="it" style="display:flex;gap:8px;padding:7px 9px">测试环境<span style="margin-left:auto" class="code">CSHJ</span></div></div>
+   <div class="r"><div class="hd">保定交警 的环境</div>
+    <div class="e"><i style="background:#e5534b"></i>生产<small>2</small></div>
+    <div class="e on"><i style="background:#d29922"></i>测试<small>6</small></div>
+    <div class="e"><i style="background:#4493f8"></i>开发<small>0</small></div></div>
+  </div>
+ </div>
+ <div class="side"><h4>A 和 B 怎么选</h4><ul>
+  <li><b>A</b>：环境一直摆在眼前，生产的红色提醒最明显；多占一行</li>
+  <li><b>B</b>：最省地方，和项目树的层级一样；但环境藏在弹层里</li>
+  <li>我建议 <b>A</b>：新建连接时最容易放错的是环境（尤其误放到生产），A 让它最显眼</li>
+ </ul></div>
+</div>
+
+</body></html>

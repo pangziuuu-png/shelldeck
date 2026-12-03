@@ -1,0 +1,255 @@
+/* 连接标签页通用（2026-11-30 新设计，阶段二）：顶部连接信息条 + 只读提示条 */
+.ctool { display: flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 5px 12px; background: var(--bg-1); border-bottom: 1px solid var(--line); min-width: 0; }
+.ctool .who { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.ctool .who .nm { font-size: 13px; font-weight: 650; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ctool .who .hp { font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ctool .tag { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.ctool .tag .od-icon { --od-icon-size: 10px; }
+.ctool .vsep { inline-size: 1px; block-size: 18px; background: var(--line-3); flex: none; margin: 0 2px; }
+.ctool .r { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
+.ctool .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; }
+.ctool .btn.sm .od-icon { --od-icon-size: 13px; }
+.ctool .btn.sm.dan .od-icon { color: var(--red); }
+.ibtn[aria-pressed="true"] { background: var(--sel, var(--hover-btn)); color: var(--accent); border-color: var(--line-3); }
+.tag.t-ro { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-line); }
+.tag.t-muted { background: var(--bg-3); color: var(--text-2); }
+.ro-bar { display: flex; align-items: center; gap: 8px; flex: none; padding: 6px 12px; background: var(--red-bg); border-bottom: 1px solid var(--red-line); color: var(--red-text); font-size: 12px; }
+.ro-bar .od-icon { --od-icon-size: 13px; flex: none; }
+.ro-bar b { color: var(--red-text); margin-right: 2px; }
+
+/* SSH 分屏格子里：信息条压缩，只读条隐藏 */
+.in-cell > .ctool { min-height: 30px; padding: 2px 8px; }
+.in-cell > .ctool .hp, .in-cell > .ctool .btn.sm, .in-cell > .ctool .vsep { display: none; }
+.in-cell > .ro-bar { display: none; }
+
+/* 连接页通用纵向布局：信息条 / 只读条（可无）/ 内容。.pane.on 是 display:grid，所以用 grid 排：
+   前面的条按内容高，最后一个子元素占满剩余高度。 */
+.conn { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; min-height: 0; min-width: 0; }
+.conn > :last-child { min-height: 0; min-width: 0; }
+.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
+.conn:not(:has(> .ro-bar)) { grid-template-rows: auto minmax(0, 1fr); }
+/* In a split cell the read-only bar is hidden (display:none drops it from the grid), so only two rows. */
+.conn.in-cell { grid-template-rows: auto minmax(0, 1fr) !important; }
+.ctool .cb-srv { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; margin-right: 4px; }
+.kbd { font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; color: var(--text-3); padding: 1px 6px; border: 1px solid var(--line-3); border-radius: 4px; white-space: nowrap; }
+.btn.sm .od-icon, .btn.sm > svg { --od-icon-size: 13px; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { background: var(--hover-btn); }
+
+/* MySQL / PostgreSQL：左侧库选择 + 平铺表列表（2026-11-30 设计） */
+.sq-left.dbtree { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; background: var(--bg-2); }
+.dbtree > .hd { display: grid; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.dbtree > .hd select, .dbtree > .hd input { height: 28px; min-width: 0; font-size: 12px; padding: 0 8px; line-height: 26px; }
+.dbtree > .lst { overflow: auto; padding: 4px; }
+.sq-tree.lst .li { display: flex; align-items: center; gap: 8px; inline-size: 100%; padding: 6px 10px; border: 0; border-left: 2px solid transparent; background: transparent; color: var(--text); text-align: left; font-size: 12px; cursor: pointer; }
+.sq-tree.lst .li:hover { background: var(--hover); }
+.sq-tree.lst .li[aria-selected="true"] { background: var(--sel); border-left-color: var(--accent); color: var(--text-hi); }
+.sq-tree.lst .li .k { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11.5px; }
+.sq-tree.lst .li .m { flex: none; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10px; color: var(--text-3); }
+.sq-tree.lst .tsec { padding: 10px 8px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .6px; color: var(--text-3); }
+
+/* 单个编辑器：带行号，下面是查询结果或表数据 */
+.sq-edbox > .editor { display: grid; grid-template-columns: 40px minmax(0, 1fr); min-height: 0; background: var(--bg-term); flex: 1 1 0; }
+.sq-edbox > .editor > .gut { padding: 10px 8px 10px 0; text-align: right; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12px; line-height: 1.6; color: var(--text-3); user-select: none; overflow: hidden; border-right: 1px solid var(--line-2); }
+.sq-edbox > .editor > .gut span { display: block; }
+.sq-edbox > .editor > .sq-ed { line-height: 1.6; padding: 10px 12px !important; }
+.sq-lower { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sq-lower > * { flex: 1 1 0; min-height: 0; }
+.sq-lower > .results { overflow: auto; }
+.sq-tv { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+
+/* MySQL / PostgreSQL 标签页（阶段二） */
+.sql-pane2.conn { grid-template-rows: auto minmax(0, 1fr); }
+.sql-pane2.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
+.sq-tree .tw { display: inline-flex; align-items: center; justify-content: center; inline-size: 12px; }
+.sq-tree .tw .od-icon, .sq-tree .tw > svg { --od-icon-size: 11px; inline-size: 11px; block-size: 11px; }
+.sq-tree .ti, .sq-t .ti { display: inline-flex; flex: none; color: var(--text-3); }
+.sq-tree .ti > svg, .sq-t .ti > svg { inline-size: 14px; block-size: 14px; }
+.sq-tree .n.sel .ti, .sq-t.on .ti { color: var(--accent); }
+.pk { display: inline-flex; color: var(--yellow); }
+.pk > svg { inline-size: 12px; block-size: 12px; }
+.sq-t .x { display: inline-flex; }
+.sq-t .x > svg { inline-size: 11px; block-size: 11px; }
+.sq-t.add { gap: 4px; }
+.sq-t.add > svg { inline-size: 12px; block-size: 12px; }
+.sqlbar { gap: 6px; padding: 6px 10px; border-top: none; border-bottom: 1px solid var(--line); flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+.sq-edbox { container-type: inline-size; }
+.sqlbar > .btn, .sqlbar > .kbd { flex: none; }
+.sqlbar .grow { flex: 1 1 0; min-width: 0; }
+.sqlbar .hint { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.sqlbar > .d { font-size: 11px; white-space: nowrap; flex: none; }
+/* Narrow: hide the shortcut hint first, then button labels except 执行. */
+@container (max-width: 560px) { .sqlbar > .kbd { display: none; } }
+.rs .rh .pg, .sq-foot .pg { font-family: var(--mono, ui-monospace, Consolas, monospace); }
+.rs .rh .btn.sm { height: 24px; }
+.res.bad > svg { inline-size: 13px; block-size: 13px; vertical-align: -2px; }
+.rs .rh .g > svg { inline-size: 12px; block-size: 12px; vertical-align: -1px; }
+.sq-grid tr.add td.g > svg { inline-size: 12px; block-size: 12px; }
+.sq-foot .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; }
+
+/* 通用二级标签条（下划线式） */
+.subtabs { display: flex; align-items: stretch; gap: 16px; padding: 0 12px; border-bottom: 1px solid var(--line); flex: none; overflow-x: auto; scrollbar-width: none; }
+.subtabs::-webkit-scrollbar { display: none; }
+.subtabs > button { position: relative; display: inline-flex; align-items: center; height: 34px; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.subtabs > button:hover { color: var(--text-hi); }
+.subtabs > button[aria-selected="true"] { color: var(--text-hi); font-weight: 600; }
+.subtabs > button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+/* SSH 侧栏：顶部 文件 / 监控 / 探测 标签，下面是当前面板 */
+.term-pane2 .side-slot { background: var(--bg-2) !important; }
+.term-pane2 .side-slot > .side-tabs { background: var(--bg-2); }
+.term-pane2 .sftp-files { display: flex; flex-direction: column; background: var(--bg-2); }
+.sftp-files > .sftp-path { display: flex; align-items: center; gap: 4px; padding: 8px 10px 6px; flex: none; }
+.sftp-files > .sftp-path .in { flex: 1 1 0; min-width: 0; height: 26px; padding: 0 8px; font-size: 11px; }
+.sftp-files > .sftp-acts { display: flex; align-items: center; gap: 2px; padding: 0 10px 6px; border-bottom: 1px solid var(--line); flex: none; }
+.sftp-files > .sftp-acts .grow { flex: 1 1 auto; }
+.sftp-files > .list { flex: 1 1 0; min-height: 0; overflow: auto; }
+/* The terminal fills the left column now that the transfer queue moved to the file panel. */
+.term-pane2 .tp-left { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+/* Plain rows, no table chrome (2026-11-30 design). 修改时间 / 权限 are in the row tooltip. */
+.sftp-files .frow { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 12px; border-bottom: 1px solid var(--line-2); min-width: 0; }
+.sftp-files .frow:hover { background: var(--hover); }
+.sftp-files .frow .fi { flex: none; display: inline-flex; color: var(--text-3); }
+.sftp-files .frow .fi .od-icon { --od-icon-size: 15px; }
+.sftp-files .frow.dir .fi { color: var(--blue); }
+.sftp-files .frow .fn { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11.5px; }
+.sftp-files .frow.dir .fn { color: var(--text-hi); }
+.sftp-files .frow .fs { flex: none; inline-size: 58px; text-align: right; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; color: var(--text-3); }
+.sftp-files .frow .fa { flex: none; display: flex; visibility: hidden; }
+.sftp-files .frow:hover .fa, .sftp-files .frow:focus-within .fa { visibility: visible; }
+.sftp-files .frow .fa .ibtn { inline-size: 22px; block-size: 22px; }
+.sftp-files .frow .fa .ibtn .od-icon { --od-icon-size: 12px; }
+/* Transfers: bottom of the file panel, hidden while empty. */
+.sftp-files > .xfer { flex: none; border-top: 1px solid var(--line); padding: 6px 10px; display: grid; gap: 6px; max-height: 40%; overflow: auto; background: var(--bg-2); }
+.xf-row { display: grid; gap: 3px; font-size: 11.5px; }
+.xf-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.xf-ic { flex: none; display: inline-flex; }
+.xf-ic .od-icon { --od-icon-size: 12px; }
+.xf-nm { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; color: var(--text-2); }
+.xf-top > .d, .xf-top > .g, .xf-top > .r { flex: none; font-size: 10.5px; font-family: var(--mono, ui-monospace, Consolas, monospace); }
+.xf-x { inline-size: 18px; block-size: 18px; flex: none; }
+.xf-x .od-icon { --od-icon-size: 10px; }
+.xf-bar { display: block; block-size: 4px; border-radius: 2px; background: var(--bg-4); overflow: hidden; }
+.xf-bar > i { display: block; block-size: 100%; transition: width .2s ease-out; }
+.ibtn.dan:hover { color: var(--red); }
+/* 监控、探测面板自带的头部在新布局里只留说明文字 */
+.side-slot > .mon > .sh, .side-slot > .sftp-probe > .sh { height: 30px; }
+
+/* Redis tab (stage 2): header strip + optional read-only bar, then the old flex column moves into .rp-body */
+.redis-pane.rp.conn { display: grid !important; grid-template-rows: auto minmax(0, 1fr); }
+.redis-pane.rp.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
+.rp > .rp-body { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.rp-body > .rp-mid { flex: 1; min-height: 0; }
+.rp-body > .cons-in { flex: 0 0 36px; height: 36px; border-top: 1px solid var(--line); display: flex !important; align-items: center; gap: 8px !important; padding: 0 10px !important; overflow: visible !important; background: var(--bg-term); }
+.rp-body > .cons-in > .btn { display: inline-flex; align-items: center; gap: 4px; }
+.rp-body > .cons-in > .btn > svg { inline-size: 13px; block-size: 13px; }
+.rp-search { flex: 1 1 0; min-width: 0; display: flex; align-items: center; position: relative; }
+.rp-search > svg { position: absolute; left: 8px; inline-size: 13px; block-size: 13px; color: var(--text-3); pointer-events: none; }
+.rp-col > .rp-top .rp-search .in { flex: 1; padding-left: 26px; }
+.dhd .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; }
+.dhd .btn.sm > svg { inline-size: 13px; block-size: 13px; }
+.dhd .btn.sm.dan > svg { color: var(--red); }
+.rk-acts { white-space: nowrap; }
+.rk-acts .ibtn { inline-size: 22px; block-size: 22px; }
+.rk-acts .ibtn > svg { inline-size: 12px; block-size: 12px; }
+.rk-addrow .btn.sm, .keys .kf .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; }
+.rk-addrow .btn.sm > svg, .keys .kf .btn.sm > svg { inline-size: 12px; block-size: 12px; }
+.cons-oh .btn.sm { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; font-size: 11.5px; }
+.cons-oh .btn.sm > svg { inline-size: 12px; block-size: 12px; }
+.kmeta > .r > svg { inline-size: 12px; block-size: 12px; vertical-align: -1px; }
+.ctool .btn.sm.pri > svg { color: inherit; }
+
+/* SQL result bar above the grid (design .rbar) */
+.sq-tv > .sq-foot { order: 0; display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; padding: 6px 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-1); font-size: 11.5px; color: var(--text-2); flex: none; }
+.sq-tv > .sq-foot .r { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; }
+.sq-tv > .sq-foot > span:not(.r) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Narrow results: drop button labels, keep icons. */
+@container (max-width: 720px) { .sq-tv > .sq-foot .btn.sm:not(.pri):not(.keep) { font-size: 0; gap: 0; } .sq-tv > .sq-foot .btn.sm:not(.pri):not(.keep) > svg { inline-size: 14px; block-size: 14px; } }
+.sq-lower { container-type: inline-size; }
+.sq-tv > .sq-foot .pg { font-family: var(--mono, ui-monospace, Consolas, monospace); color: var(--text); }
+.sq-tv > .sq-foot .btn.sm { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; }
+.sq-tv > .sq-foot .btn.sm > svg { inline-size: 13px; block-size: 13px; }
+.sq-tv > .sq-filt { flex: none; }
+.sq-tv > .sq-filt[hidden] { display: none !important; }
+.sq-tv > .sq-grid, .sq-tv > .sq-alt { flex: 1 1 0; min-height: 0; }
+
+/* Redis to design (2026-11-30): pattern box, type chips, key header meta, scanned count footer */
+.keys.rp-col > .kmeta.rp-sub { height: auto; flex: none; display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 12px 8px; border-bottom: 1px solid var(--line); background: var(--bg-1); }
+.kmeta .chip { height: 22px; padding: 0 9px; border-radius: 11px; border: 1px solid var(--line-3); background: transparent; color: var(--text-2); font-size: 11px; cursor: pointer; }
+.kmeta .chip:hover { color: var(--text-hi); }
+.kmeta .chip[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.keys .kl .kt { text-transform: lowercase; }
+.rk-empty { display: grid; gap: 4px; justify-items: center; padding: 32px 12px; font-size: 12px; }
+.keys.rp-col > .kf { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 11.5px; color: var(--text-2); border-top: 1px solid var(--line); }
+.keys.rp-col > .kf .btn.sm { height: 24px; padding: 0 9px; font-size: 11.5px; }
+.dhd .k { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dhd .meta { display: flex; gap: 12px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; flex: none; }
+.dhd .meta b { color: var(--text-hi); font-family: var(--mono, ui-monospace, Consolas, monospace); font-weight: 600; margin-left: 2px; }
+.dhd .r { margin-left: auto; display: flex; gap: 6px; align-items: center; flex: none; }
+.cons-oh > svg { inline-size: 13px; block-size: 13px; color: var(--text-3); }
+.cons-oh > span:not(.mono) { color: var(--text-2); font-size: 12px; }
+.dbody > .rk-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dbody > .rk-tbl th { position: sticky; top: 0; z-index: 1; background: var(--bg-1); color: var(--text-3); font-weight: 500; font-size: 11px; text-align: left; padding: 6px 16px; border-bottom: 1px solid var(--line); }
+.dbody > .rk-tbl td { padding: 7px 16px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: pre-wrap; word-break: break-all; }
+.dbody > .rk-tbl tr:hover td { background: var(--hover); }
+.dbody > .rk-tbl .rn { inline-size: 40px; color: var(--text-3); font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 10.5px; text-align: right; }
+.dbody > .rk-tbl th.acts, .dbody > .rk-tbl td.rk-acts { inline-size: 64px; text-align: right; white-space: nowrap; }
+.dbody > .rk-tbl td.rk-acts .ibtn { visibility: hidden; }
+.dbody > .rk-tbl tr:hover td.rk-acts .ibtn, .dbody > .rk-tbl tr:focus-within td.rk-acts .ibtn { visibility: visible; }
+/* Key header must never push 删除 / 更多 out: the key name shrinks first, then meta, then labels. */
+.det.rp-col > .rp-top.dhd { container-type: inline-size; overflow: hidden; }
+.det.rp-col > .rp-top.dhd > .k { flex: 0 1 auto; min-width: 60px; }
+.det.rp-col > .rp-top.dhd > .meta { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.det.rp-col > .rp-top.dhd > .r { flex: none; margin-left: auto; }
+@container (max-width: 600px) { .dhd > .r .btn.sm { font-size: 0; gap: 0; padding: 0 7px; } .dhd > .r .btn.sm > svg { inline-size: 14px; block-size: 14px; } }
+@container (max-width: 440px) { .dhd > .meta > span:nth-child(2) { display: none; } }
+
+/* 新建连接 / 编辑连接 dialog (reference design connForm, 2026-12-01): labels above fields,
+   host / port / user on one row, two safety cards, vault note. */
+.cf-field{display:grid;gap:4px;margin-bottom:12px;min-width:0}
+.cf-field>.in,.cf-field>select,.cf-field>textarea{width:100%;box-sizing:border-box}
+.cf-fl{font-size:11.5px;font-weight:600;color:var(--text-2)}
+.cf-req{color:var(--red)}
+.cf-fh{font-size:11px;color:var(--text-3)}
+.cf-grid{display:grid;gap:10px}
+.cf-card{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);cursor:pointer;margin-bottom:12px}
+.cf-card .cf-ct{display:flex;gap:8px;align-items:center}
+.cf-card .cf-ct b{color:var(--text-hi);font-size:12.5px}
+.cf-card input{accent-color:var(--accent-strong);margin:0}
+.cf-card .cf-cd{font-size:11px;color:var(--text-3);line-height:1.5}
+.cf-hint{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-2);margin-top:2px}
+.cf-hint .od-icon{width:13px;height:13px;color:var(--accent)}
+.cf-field .rad{margin-top:2px}
+.cf-field .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+.cf-field .chain{margin:0}
+
+/* project + env picker (v41 plan A) */
+.cf-pf{position:relative}
+.cf-proj{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;min-height:32px;width:100%;box-sizing:border-box;font:inherit;color:var(--text)}
+.cf-proj.one{cursor:default;opacity:.85}
+.cf-proj .cf-pn,.cf-it .cf-pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cf-ch{margin-left:auto;color:var(--text-3)}
+.cf-code{font-family:Consolas,monospace;font-size:10.5px;color:var(--text-3);border:1px solid var(--line);border-radius:4px;padding:0 5px;flex:none}
+.cf-flag{color:var(--accent);font-size:11px;flex:none}
+.cf-pop{position:absolute;top:100%;left:0;right:0;margin-top:4px;z-index:20;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);box-shadow:0 12px 40px rgba(0,0,0,.35);padding:6px;min-width:270px}
+.cf-srch{width:100%;box-sizing:border-box;margin-bottom:4px}
+.cf-items{max-height:260px;overflow:auto}
+.cf-sec{font-size:10.5px;color:var(--text-3);font-weight:600;margin:8px 6px 4px}
+.cf-it{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;font-size:12.5px;cursor:pointer}
+.cf-it:hover{background:rgba(127,127,127,.12)}
+.cf-it.on{color:var(--text-hi);box-shadow:inset 2px 0 0 var(--accent);background:rgba(127,127,127,.12)}
+.cf-it .cf-code{margin-left:auto}
+.cf-empty{padding:10px;color:var(--text-3);font-size:12px}
+.cf-new{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.cf-new .cf-it{color:var(--accent)}
+.cf-envs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cf-env{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;padding:7px 12px;background:var(--bg-2);color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}
+.cf-env i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.cf-env small{margin-left:auto;color:var(--text-3);font-size:11px}
+.cf-env.prod i{background:#e5534b}.cf-env.test i{background:#d29922}.cf-env.dev i{background:#4493f8}
+.cf-env.on{color:var(--text-hi)}
+.cf-env.on.prod{border-color:#e5534b;background:rgba(229,83,75,.14)}
+.cf-env.on.test{border-color:#d29922;background:rgba(210,153,34,.14)}
+.cf-env.on.dev{border-color:#4493f8;background:rgba(68,147,248,.14)}
+.cf-note{display:flex;gap:6px;border:1px solid rgba(229,83,75,.45);background:var(--red-bg);color:var(--red);border-radius:6px;padding:7px 10px;font-size:11.5px;line-height:1.55;margin-top:4px}
+.cf-note.ok{border-color:var(--line);background:var(--bg-2);color:var(--text-2)}

@@ -1,0 +1,22 @@
+const {app,BrowserWindow,ipcMain}=require('electron');
+const fs=require('fs'),os=require('os'),path=require('path');
+const APP=path.join(__dirname,'..','shelldeck','dist');
+const {Store}=require(path.join(APP,'main','store'));const {Api,GuardBlocked}=require(path.join(APP,'main','api'));
+const ports=JSON.parse(fs.readFileSync('ports.json','utf8'));const userKey=fs.readFileSync('user_key','utf8');
+app.disableHardwareAcceleration();
+const store=new Store(fs.mkdtempSync(path.join(os.tmpdir(),'ipc-')));store.unlock('demo-master');
+let win;const api=new Api(store,(ch,...a)=>win&&win.webContents.send(ch,...a));
+const certs=api.importCert('k',userKey);const keyId=certs[certs.length-1].id;
+api.saveProject({name:'P'});const env=store.data.envs.find(e=>e.kind==='prod');
+const conn=api.saveConnection({id:'',envId:env.id,name:'app-01',type:'ssh',host:'127.0.0.1',port:ports.ssh,username:'test',authMethod:'key',keyId,jumpChain:[],readOnly:false,confirmDanger:false,owner:'personal',createdAt:0});
+for(const m of Object.getOwnPropertyNames(Api.prototype).filter(x=>x!=='constructor'))ipcMain.handle('api:'+m,async(_e,...a)=>{try{return{ok:true,value:await api[m](...a)}}catch(e){return{ok:false,error:e.message||String(e)}}});
+for(const c of ['dlg:openFiles','dlg:openText','dlg:saveDir','diag','shot:take'])ipcMain.handle(c,()=>null);
+global.CID=conn.id;
+app.whenReady().then(async()=>{
+ win=new BrowserWindow({width:1400,height:900,show:false,webPreferences:{preload:path.join(__dirname,'shot-preload.js'),contextIsolation:true}});
+ await win.loadFile(path.join(APP,'renderer','index.html'));
+ await new Promise(r=>setTimeout(r,500));
+ const r=await win.webContents.executeJavaScript('(async()=>{const r=await window.sd.call("openSession","'+conn.id+'",80,24);return JSON.stringify(r);})()');
+ console.log('OPENSESSION',r);app.quit();
+});
+app.on('window-all-closed',()=>app.quit());

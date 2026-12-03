@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1400px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 14px;line-height:1.7}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:0 30px}
+.col h3{color:#fff;font-size:13.5px;margin-bottom:4px}
+.col .sub{color:#8b95a3;font-size:12px;margin-bottom:10px;line-height:1.6;min-height:38px}
+.col.rec h3:after{content:'推荐';margin-left:8px;font-size:11px;background:#1f2a24;color:#4cc38a;border-radius:10px;padding:1px 8px}
+.tree{background:#14181e;border:1px solid #232a34;border-radius:8px;padding:10px 8px;font-size:12.5px;height:560px}
+.col.rec .tree{border-color:#2e8b5f}
+.tree h4{font-size:11px;color:#6b7684;letter-spacing:1px;margin:2px 6px 8px}
+.r{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;color:#c9d1d9}
+.g{color:#8b95a3;font-weight:600}
+.l1{padding-left:20px}.l2{padding-left:36px}.l3{padding-left:52px}
+.cat{color:#6b7684;font-size:11.5px;font-weight:600;letter-spacing:.5px}
+.cat small{margin-left:auto;color:#4b5563;font-weight:400}
+.r small{margin-left:auto;color:#5b6572;font-size:11px}
+.sv{color:#8b95a3}
+.sv .gl{width:30px;text-align:center;font-size:11px;flex:none}
+.warn{color:#e0a84a;margin-left:auto;font-size:11px}
+.note{margin:18px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+</style></head><body>
+
+<div class="cap">项目树分类：三种做法对比</div>
+<div class="capd">同一个例子：开发环境 5 个连接（SSH、2 个 Redis、MySQL、ES）加 1 个 Nacos 控制台。连接多了以后，现在这样一长串混在一起不好找。</div>
+<div class="cols">
+
+  <div class="col">
+    <h3>现在</h3>
+    <div class="sub">连接和控制台混在一个列表里，靠图标区分。</div>
+    <div class="tree">
+      <h4>项目</h4>
+      <div class="r g">▾ liteaiss</div>
+      <div class="r g l1">▾ <span class="tag t-prod">生产</span><small>1</small></div>
+      <div class="r l2"><span class="ty ty-ssh">SSH</span>172.16.28.54</div>
+      <div class="r l2 sv"><span class="gl">🌐</span>Nacos</div>
+      <div class="r g l1">▾ <span class="tag t-test">测试</span></div>
+      <div class="r l2 sv"><span class="gl">🌐</span>Nacos<span class="warn">!</span></div>
+      <div class="r g l1">▾ <span class="tag t-dev">开发</span><small>5</small></div>
+      <div class="r l2"><span class="ty ty-ssh">SSH</span>172.16.28.131-ssh</div>
+      <div class="r l2"><span class="ty ty-rds">RDS</span>172.16.28.131-redis</div>
+      <div class="r l2"><span class="ty ty-my">MY</span>172.16.28.131-mysql</div>
+      <div class="r l2"><span class="ty ty-es">ES</span>172.16.28.131-es</div>
+      <div class="r l2"><span class="ty ty-rds">RDS</span>172.16.28.131-redis-tls</div>
+      <div class="r l2 sv"><span class="gl">🌐</span>Nacos</div>
+    </div>
+  </div>
+
+  <div class="col rec">
+    <h3>方案 A：按类型自动分组</h3>
+    <div class="sub">每个环境下面按「服务器 / 数据库 / 缓存 / 中间件 / 控制台」自动分好，不用自己维护。每组能单独折叠，空的组不显示。</div>
+    <div class="tree">
+      <h4>项目</h4>
+      <div class="r g">▾ liteaiss</div>
+      <div class="r g l1">▾ <span class="tag t-prod">生产</span><small>2</small></div>
+      <div class="r l2 cat">▾ 服务器<small>1</small></div>
+      <div class="r l3"><span class="ty ty-ssh">SSH</span>172.16.28.54</div>
+      <div class="r l2 cat">▾ 控制台<small>1</small></div>
+      <div class="r l3 sv"><span class="gl">🌐</span>Nacos</div>
+      <div class="r g l1">▸ <span class="tag t-test">测试</span><small>1</small></div>
+      <div class="r g l1">▾ <span class="tag t-dev">开发</span><small>6</small></div>
+      <div class="r l2 cat">▾ 服务器<small>1</small></div>
+      <div class="r l3"><span class="ty ty-ssh">SSH</span>172.16.28.131-ssh</div>
+      <div class="r l2 cat">▾ 数据库<small>1</small></div>
+      <div class="r l3"><span class="ty ty-my">MY</span>172.16.28.131-mysql</div>
+      <div class="r l2 cat">▾ 缓存<small>2</small></div>
+      <div class="r l3"><span class="ty ty-rds">RDS</span>172.16.28.131-redis</div>
+      <div class="r l3"><span class="ty ty-rds">RDS</span>172.16.28.131-redis-tls</div>
+      <div class="r l2 cat">▾ 中间件<small>1</small></div>
+      <div class="r l3"><span class="ty ty-es">ES</span>172.16.28.131-es</div>
+      <div class="r l2 cat">▸ 控制台<small>1</small></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h3>方案 B：只分「连接 / 控制台」两组</h3>
+    <div class="sub">最简单：控制台单独放一组，连接还是一个列表。连接少的时候够用，多了还是一长串。</div>
+    <div class="tree">
+      <h4>项目</h4>
+      <div class="r g">▾ liteaiss</div>
+      <div class="r g l1">▾ <span class="tag t-prod">生产</span><small>2</small></div>
+      <div class="r l2 cat">▾ 连接<small>1</small></div>
+      <div class="r l3"><span class="ty ty-ssh">SSH</span>172.16.28.54</div>
+      <div class="r l2 cat">▾ 控制台<small>1</small></div>
+      <div class="r l3 sv"><span class="gl">🌐</span>Nacos</div>
+      <div class="r g l1">▸ <span class="tag t-test">测试</span><small>1</small></div>
+      <div class="r g l1">▾ <span class="tag t-dev">开发</span><small>6</small></div>
+      <div class="r l2 cat">▾ 连接<small>5</small></div>
+      <div class="r l3"><span class="ty ty-ssh">SSH</span>172.16.28.131-ssh</div>
+      <div class="r l3"><span class="ty ty-rds">RDS</span>172.16.28.131-redis</div>
+      <div class="r l3"><span class="ty ty-my">MY</span>172.16.28.131-mysql</div>
+      <div class="r l3"><span class="ty ty-es">ES</span>172.16.28.131-es</div>
+      <div class="r l3"><span class="ty ty-rds">RDS</span>172.16.28.131-redis-tls</div>
+      <div class="r l2 cat">▾ 控制台<small>1</small></div>
+      <div class="r l3 sv"><span class="gl">🌐</span>Nacos</div>
+    </div>
+  </div>
+</div>
+
+<div class="note"><b>我的建议：方案 A</b><br>
+1. 分类按连接类型自动来：服务器 = SSH；数据库 = MySQL、PostgreSQL；缓存 = Redis；中间件 = Kafka、ES、ZooKeeper、Nacos 连接；控制台 = 浏览器打开的那些。新建连接自动进对应的组，不用手动拖。<br>
+2. 每组单独折叠，折叠状态会记住；比如平时不用控制台，就一直收着。空的组不显示，生产环境只有一台 SSH 时就只有一个「服务器」组。<br>
+3. 环境后面的数字改成连接加控制台的总数（现在只算了连接）。<br>
+4. 不做自己建文件夹、拖拽归类：要维护，用的人少。以后真需要（比如按业务模块分），再加「自定义分组」。<br>
+5. 顶部加一个搜索框，输名字或 IP 直接过滤，连接很多时比翻分组更快（可选，你觉得需要我一起做）。
+</div>
+</body></html>

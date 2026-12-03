@@ -1,0 +1,9 @@
+0.36.1: MySQL 新增查询, ES request / result divider draggable
+
+User requests 2026-11-30.
+- MySQL / PG: 新增查询 button in the query bar. Each query keeps its own SQL, results, open
+  table and stat line; a tab strip above the bar (hidden with a single query) switches and
+  closes them (asks before dropping SQL or unsaved table edits). Results land in the query that
+  started the run even if you switch meanwhile. Session and USE are shared.
+- ES: the request | result columns are split by the shared draggable divider; width remembered,
+  double-click resets.

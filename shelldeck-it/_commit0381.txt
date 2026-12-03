@@ -1,0 +1,6 @@
+0.38.1: auto-lock, default: lock together with the computer
+
+设置 → 连接与日志 → 自动锁定: 不自动锁定 / 电脑锁屏时一起锁定 (default, user decision
+2026-12-01) / 空闲 5-10-30-60 分钟后锁定. Main forwards powerMonitor 'lock-screen' as sys:lock and
+answers sys:idle with the system idle time; the renderer decides and calls the normal lock().
+Regression: shelldeck-it/shot70.js.

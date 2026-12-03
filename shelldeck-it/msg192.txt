@@ -1,0 +1,20 @@
+0.19.2 改好了，安装包已放到桌面 shelldeck 文件夹（ShellDeck Setup 0.19.2.exe / ShellDeck-0.19.2-portable.exe）。
+
+1. 子标签顺序改成 Params / Headers / 认证 / Body / 响应后提取。
+
+2. 上面的 Body 编辑器和下面响应区同一个风格：
+- 左边行号，JSON 着色（字段名、字符串、数字、true/false 颜色区分），{变量} 黄色高亮
+- 回车自动缩进，敲 { 回车自动补成对的 }；Tab / Shift+Tab 整块缩进；Ctrl+Z 能撤销
+- 下面实时检查 JSON 格式：对了显示「✓ JSON 格式正确」，错了标出第几行、红色行号，提示用中文（比如「少了逗号或 }」）。{token} 这种不带引号的变量不会被误判成错误
+- Ctrl+Enter 发送
+
+3. 输入联想（像 Postman 那样）：
+- Header 名：输入 Acc 就弹 Accept、Accept-Charset、Accept-Encoding…，右边带中文说明；常用的 40 多个都有，本项目用过的自定义 Header（比如 X-Tenant-Id）也会出现
+- Header 值：按 Header 名给常用值，比如 Content-Type 输入 j 出 application/json；Authorization 出 Bearer {token}
+- 变量：地址栏、参数值、Header 值、认证里输入 { 就列出 {ip} 和你配的变量，右边显示当前环境的值（敏感变量只显示「敏感」）。Body 里输入 {加字母才弹，免得敲对象的 { 时打扰
+- 响应后提取：路径输入框会按上次响应列出可选路径，比如 data.list.0.name，不用自己数层级
+- 操作：上下键选，回车或 Tab 确认，Esc 关闭，Ctrl+空格 手动调出。下拉开着时回车只选中、不会误发请求
+
+4. 顺手修了截图里响应区左边行号被折叠箭头压住的问题，长行自动换行时行号也对齐了。
+
+测试：新加的界面自动化脚本 26 项检查通过，上一版的 API 测试、92 个单元测试也都通过。

@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:960px;background:#ffffff;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#24292f;font-size:13px;overflow:hidden}
+.app{display:grid;grid-template-rows:38px 1fr 26px;height:100%}
+.title{display:flex;align-items:center;background:#f6f8fa;border-bottom:1px solid #d8dee4;padding:0 12px;gap:14px}
+.logo{font-weight:700;color:#1f2328}.logo b{color:#1a7f4b}
+.d{color:#6e7781}
+.body{display:grid;grid-template-columns:52px 260px 1fr;min-height:0}
+.rail{background:#f0f3f6;border-right:1px solid #d8dee4;display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:6px}
+.rail div{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#6e7781}
+.rail .on{background:#dafbe1;color:#1a7f4b}
+.side{background:#f6f8fa;border-right:1px solid #d8dee4;padding:10px 8px}
+.side h4{font-size:11px;color:#6e7781;margin:10px 6px 6px;display:flex;justify-content:space-between}
+.h{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px}
+.h.sel{background:#ddf4ff;color:#0a3069}
+.grp{color:#57606a;padding:5px 8px;font-weight:600;display:flex;gap:6px;align-items:center}
+.i1{padding-left:20px}.i2{padding-left:34px}
+.tag{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600}
+.t-prod{background:#ffebe9;color:#cf222e}.t-test{background:#ddf4ff;color:#0969da}.t-dev{background:#dafbe1;color:#1a7f4b}
+.ty{font-size:10px;width:30px;text-align:center;border-radius:3px;padding:1px 0;flex:none;font-weight:600}
+.ty-ssh{background:#eaeef2;color:#57606a}.ty-rds{background:#ffebe9;color:#cf222e}.ty-my{background:#ddf4ff;color:#0969da}.ty-pg{background:#ddf4ff;color:#0550ae}
+.dot{width:7px;height:7px;border-radius:50%;background:#1a7f4b;flex:none}
+.main{display:grid;grid-template-rows:36px 1fr;min-width:0;min-height:0}
+.tabs{display:flex;background:#f6f8fa;border-bottom:1px solid #d8dee4}
+.tab{padding:0 14px;display:flex;align-items:center;gap:8px;border-right:1px solid #d8dee4;color:#57606a}
+.tab.on{background:#fff;color:#1f2328;box-shadow:inset 0 2px 0 #1a7f4b}
+.x{color:#8c959f;margin-left:4px}
+.work{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);grid-template-rows:1fr 130px;min-height:0}
+.term{background:#ffffff;padding:12px 16px;font-family:Consolas,monospace;font-size:13.5px;line-height:1.55;border-right:1px solid #d8dee4;position:relative}
+.g{color:#1a7f4b}.b{color:#0969da}.y{color:#9a6700}.r{color:#cf222e}.m{color:#8250df}
+.sel-txt{background:#b6e3ff}
+.tools{position:absolute;right:12px;top:10px;display:flex;gap:6px}
+.tools span{background:#f6f8fa;border:1px solid #d0d7de;border-radius:4px;padding:2px 8px;font-family:"Segoe UI","Microsoft YaHei";font-size:11px;color:#57606a}
+.cp{position:absolute;left:360px;top:262px;background:#1f2328;color:#fff;font-family:"Segoe UI","Microsoft YaHei";font-size:11.5px;padding:4px 10px;border-radius:4px}
+.sftp{display:grid;grid-template-rows:34px 30px 1fr;background:#f6f8fa;grid-row:1 / span 2;grid-column:2}
+.sh{display:flex;align-items:center;padding:0 12px;gap:10px;border-bottom:1px solid #d8dee4}
+.sh b{color:#1f2328}
+.path{display:flex;align-items:center;padding:0 12px;gap:6px;color:#57606a;font-size:12px;border-bottom:1px solid #d8dee4;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:#6e7781;font-weight:500;padding:6px 12px;border-bottom:1px solid #d8dee4;font-size:11px}
+td{padding:6px 12px;border-bottom:1px solid #eaeef2}
+tr.s td{background:#ddf4ff}
+.queue{background:#f6f8fa;border-top:1px solid #d8dee4;grid-row:2;grid-column:1;font-size:12px}
+.qh{display:flex;gap:16px;padding:6px 12px;color:#57606a;border-bottom:1px solid #d8dee4}
+.qr{display:grid;grid-template-columns:18px 300px 1fr 100px;gap:10px;align-items:center;padding:6px 12px}
+.bar{height:5px;background:#eaeef2;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#1a7f4b}
+.status{display:flex;align-items:center;gap:18px;background:#f0f3f6;border-top:1px solid #d8dee4;padding:0 12px;font-size:11.5px;color:#57606a}
+</style></head><body><div class="app">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">v0.2 · 亮色主题</span><div class="d" style="margin-left:auto;letter-spacing:14px">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇄</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side">
+<h4>项目 <span>＋ 新建</span></h4>
+<div class="grp">▾ 某市智慧园区</div>
+<div class="grp i1">▾ <span class="tag t-prod">生产</span></div>
+<div class="h i2"><span class="ty ty-ssh">SSH</span>jump-01<span class="dot" style="margin-left:auto"></span></div>
+<div class="h i2 sel"><span class="ty ty-ssh">SSH</span>app-01<span class="dot" style="margin-left:auto"></span></div>
+<div class="h i2"><span class="ty ty-rds">RDS</span>redis-cluster<span class="dot" style="margin-left:auto"></span></div>
+<div class="h i2"><span class="ty ty-my">MY</span>mysql-main<span class="dot" style="margin-left:auto"></span></div>
+<div class="h i2"><span class="ty ty-pg">PG</span>pg-gis</div>
+<div class="grp i1">▸ <span class="tag t-test">测试</span></div>
+<div class="grp i1">▸ <span class="tag t-dev">开发</span></div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab">🏠 总览<span class="x">✕</span></div><div class="tab on"><span class="dot"></span><span class="ty ty-ssh">SSH</span>app-01<span class="tag t-prod">生产</span><span class="x">✕</span></div><div class="tab"><span class="dot"></span><span class="ty ty-rds">RDS</span>redis-cluster<span class="x">✕</span></div></div>
+<div class="work">
+<div class="term">
+<div class="tools"><span>粘贴</span><span>⌘ 命令库</span><span>⏱ 历史</span><span>⇆ 文件</span><span>⟳ 重连</span></div>
+<div class="d">Last login: Mon Nov 23 09:41:02 2026 from 10.0.0.8</div>
+<div><span class="g">deploy@app-01</span>:<span class="b">/var/www/app</span>$ df -h /</div>
+<div>Filesystem      Size  Used Avail Use% Mounted on</div>
+<div>/dev/vda1        99G   61G   34G  <span class="y">65%</span> /</div>
+<div><span class="g">deploy@app-01</span>:<span class="b">/var/www/app</span>$ systemctl status nginx</div>
+<div><span class="g">●</span> nginx.service - A high performance web server</div>
+<div>   Active: <span class="g">active (running)</span> since Sun 2026-11-22</div>
+<div><span class="g">deploy@app-01</span>:<span class="b">/var/www/app</span>$ tail -n 3 logs/app.log</div>
+<div class="d">[09:42:11] INFO  GET /api/orders 200 34ms</div>
+<div><span class="sel-txt"><span class="r">[09:42:13] ERROR</span> redis timeout after 3000ms</span></div>
+<div><span class="g">deploy@app-01</span>:<span class="b">/var/www/app</span>$ <span style="display:inline-block;width:8px;height:16px;background:#1a7f4b;vertical-align:middle"></span></div>
+<div class="cp">✓ 已复制到剪贴板</div>
+</div>
+<div class="sftp">
+<div class="sh"><b>文件</b><span class="d">SFTP · 复用当前 SSH 连接</span></div>
+<div class="path">/ var / www / app <span style="margin-left:auto;color:#1a7f4b;font-size:11px">● 跟随终端目录</span></div>
+<div><table>
+<tr><th>名称</th><th>大小</th><th>修改时间</th></tr>
+<tr><td>📁 releases</td><td class="d">—</td><td>11-23 09:30</td></tr>
+<tr><td>📁 logs</td><td class="d">—</td><td>11-23 09:42</td></tr>
+<tr><td>📁 shared</td><td class="d">—</td><td>10-02 14:11</td></tr>
+<tr class="s"><td>📄 .env</td><td>1.2 KB</td><td>11-20 18:03</td></tr>
+<tr><td>📄 docker-compose.yml</td><td>2.8 KB</td><td>11-18 11:20</td></tr>
+<tr><td>📄 deploy.sh</td><td>4.1 KB</td><td>11-18 11:20</td></tr>
+</table></div>
+</div>
+<div class="queue"><div class="qh"><span style="color:#1f2328">传输队列</span><span>已完成 (12)</span></div>
+<div class="qr"><span class="g">↑</span><span>dist.zip → app-01:/var/www/app/releases</span><div class="bar"><i style="width:72%"></i></div><span>72% · 84 MB</span></div>
+<div class="qr"><span class="b">↓</span><span>📁 logs/（文件夹 · 28 个文件）→ D:\backup</span><div class="bar"><i style="width:40%;background:#0969da"></i></div><span>11 / 28</span></div>
+</div>
+</div></div></div>
+<div class="status"><span class="g">● 已连接</span><span>deploy@10.20.2.11:22</span><span>延迟 18ms</span><span style="margin-left:auto">亮色主题 · 选中即复制 · 右键粘贴</span></div>
+</div></body></html>

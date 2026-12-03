@@ -1,0 +1,11 @@
+0.38.0: lock screen redesigned to the reference design; lock screen background picture
+
+- New lockScreen.ts + lock.css from the Open Design lock screen: large clock and date, ShellDeck +
+  vault state, pill password field with show / submit, Caps Lock warning, shake on wrong password,
+  strength meter and no-recovery note on first run, "为什么要主密码？" disclosure (cipher, KDF,
+  data directory), footer with version and encrypted counts.
+- Colours follow the theme setting (dark / light / 跟随系统, live).
+- 设置 → 外观与输入 gets 锁屏背景图 (separate from the existing workbench 背景图, which stays).
+  Appearance stores it in its own 'lk-' slot; replacing or removing one never touches the other.
+- Tests: appearance slot unit test; shelldeck-it/shot69.js (dark, light, system, first run, wrong
+  password, settings pick, picture on the lock screen).

@@ -1,0 +1,67 @@
+/* Project tree, redesigned after the user's Open Design page (2026-11-28).
+   Loaded after app.css, so these rules win over the older tree styles there. */
+:root{--env-prod:#fb923c;--env-test:#fbbf24;--env-dev:#7aa7ff;--cnt-bg:#2a313b}
+[data-theme=light]{--env-prod:#c2410c;--env-test:#b45309;--env-dev:#2563eb;--cnt-bg:#e3e8ee}
+.side .grp,.side .h{min-height:28px;padding-top:3px;padding-bottom:3px;border-radius:6px;gap:6px;transition:background .15s}
+.side .grp:hover{background:var(--hover)}
+.side .twisty{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex:none;color:var(--text-3);transition:transform .15s cubic-bezier(.2,.7,.3,1)}
+.side .twisty.open{transform:rotate(90deg)}
+.sd-ic{width:12px;height:12px;flex:none}
+.side .twisty .sd-ic{width:10px;height:10px}
+.side .cnt{flex:none;min-width:18px;padding:0 5px;margin-left:auto;border-radius:9px;background:var(--cnt-bg);color:var(--text-3);font-size:10.5px;font-weight:400;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
+.side .cnt-sp{margin-left:auto}
+.side .grp:hover>.cnt,.side .grp:hover>.cnt-sp{display:none}
+.side .grp.nsel .cnt{background:var(--accent-line);color:var(--accent)}
+
+/* project row */
+.side .grp:not(.i1):not(.i2){font-weight:650;color:var(--text-hi)}
+.side .grp:not(.i1):not(.i2) .pj-nm{font-size:13px}
+.side .grp .pj-code{background:var(--bg-term);border:1px solid var(--line-3);color:var(--text-3);font-size:9.5px;text-transform:uppercase;letter-spacing:.4px;margin-left:auto}
+.side .grp .pj-code.unc{border-style:dashed}
+
+/* environment row: colour square + bold name + count */
+.side .grp.env-row{padding-left:16px;color:var(--text-hi)}
+.side .env-dot{width:7px;height:7px;border-radius:2px;flex:none;background:var(--text-3)}
+.side .env-row[data-env=prod] .env-dot{background:var(--env-prod)}
+.side .env-row[data-env=test] .env-dot{background:var(--env-test)}
+.side .env-row[data-env=dev] .env-dot{background:var(--env-dev)}
+.side .env-nm{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* category row */
+.side .grp.i2.tg{padding-left:24px;font-size:12px;font-weight:400;color:var(--text-2);letter-spacing:0}
+.side .grp.i2.tg .tg-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* leaf rows */
+.side .h.i3{padding-left:44px;gap:7px}
+.side .leaf-nm{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"JetBrains Mono","Cascadia Mono",Consolas,"Microsoft YaHei",monospace;font-size:11.5px;letter-spacing:-.1px}
+.side .h.sv .leaf-nm.sv-nm{font-family:inherit;font-size:12px}
+.side .h .ty{width:auto;min-width:28px;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:9.5px;letter-spacing:.3px;border:1px solid transparent}
+.side .h .ty-ssh{background:#1b2a4a;color:#9dbcf7;border-color:#27406e}
+.side .h .ty-my,.side .h .ty-pg{background:#122c3f;color:#86c3e8;border-color:#1d4260}
+.side .h .ty-rds{background:#3a1c1c;color:#f0a3a3;border-color:#582a2a}
+.side .h .ty-es{background:#262152;color:#b6afef;border-color:#39327a}
+.side .h .ty-kfk,.side .h .ty-zk,.side .h .ty-nc{border-color:currentColor}
+[data-theme=light] .side .h .ty-ssh{background:#e8eefb;color:#1e40af;border-color:#c7d7f7}
+[data-theme=light] .side .h .ty-my,[data-theme=light] .side .h .ty-pg{background:#e6f1fb;color:#0e5a8a;border-color:#c2dcf0}
+[data-theme=light] .side .h .ty-rds{background:#fdeaea;color:#9b1c1c;border-color:#f5c9c9}
+[data-theme=light] .side .h .ty-es{background:#ecebfd;color:#4c3bb5;border-color:#d4d0f7}
+.side .h.sv .sv-ic{width:28px;display:inline-flex;justify-content:center;color:var(--env-prod)}
+.side .h.sv{color:var(--text);opacity:1}
+
+/* connection state: green = a tab of it is connected, hollow = not */
+.side .conn-dot{width:6px;height:6px;border-radius:50%;flex:none;margin-left:4px;background:transparent;border:1px solid var(--line-4)}
+.side .conn-dot.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.side .h:hover>.conn-dot{display:none}
+.side .h.sel{background:var(--sel-soft);color:var(--text-hi);box-shadow:inset 2px 0 0 var(--accent)}
+
+/* 接口 */
+.side .grp.api-node{margin-top:8px;padding-left:8px;font-weight:650;color:var(--text-hi)}
+.side .grp.api-node .api-ic{width:13px;height:13px;color:var(--env-test)}
+.side .grp.api-node.nsel{background:var(--accent-soft);color:var(--accent)}
+.side-sh{font-size:11px;color:var(--text-3);letter-spacing:.5px;margin:12px 8px 6px;font-weight:650}
+
+/* Project lock (projectLockUi.ts): badge after the code; a locked project row is dimmed. */
+.side .grp .pj-lock{display:inline-flex;align-items:center;margin-left:4px;color:var(--text-3);cursor:default}
+.side .grp .pj-lock .od-icon{width:12px;height:12px}
+.side .grp .pj-lock.on{color:var(--yellow);cursor:pointer}
+.side .grp.pj-locked .pj-nm{color:var(--text-2)}

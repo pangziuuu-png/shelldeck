@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.work{display:grid;grid-template-columns:1fr 380px;min-height:0}
+.ct{padding:16px 20px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}
+.ghd{display:flex;align-items:center;gap:10px}
+.ghd .nm{font-size:15px;color:#fff;font-weight:600;font-family:Consolas,monospace}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px}.p-ok{background:#1a2a22;color:#4cc38a}.p-w{background:#33281a;color:#e0a84a}.p-b{background:#1a2a3a;color:#5aa9ff}
+.sub{display:flex;gap:4px;border-bottom:1px solid #232a34}
+.sub span{padding:8px 14px;color:#8b95a3}.sub .on{color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.cols{display:grid;grid-template-columns:1fr 300px;gap:14px;min-height:0}
+.edh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #232a34;font-size:12px}
+.edh .on{color:#fff;background:#1e2530;border-radius:4px;padding:2px 8px}
+.ed{font-family:Consolas,monospace;font-size:12.5px;line-height:1.65;padding:10px 0;display:grid;grid-template-columns:34px 1fr;background:#0f1115;border-radius:0 0 8px 8px}
+.ln{color:#3a434f;text-align:right;padding-right:10px}
+.k{color:#79b8ff}.s1{color:#a5d6a7}.n1{color:#e0a84a}
+.kv{display:grid;grid-template-columns:110px 1fr;font-size:12px;padding:10px 14px;gap:6px 8px}
+.kv span:nth-child(odd){color:#6b7684}.kv span:nth-child(even){font-family:Consolas,monospace}
+.ch{font-size:12px;padding:8px 14px;border-top:1px solid #1d232c;display:flex;gap:8px;align-items:center}
+.side-r{border-left:1px solid #232a34;background:#12151b;display:flex;flex-direction:column;min-height:0}
+.rh{display:flex;align-items:center;padding:0 14px;height:44px;gap:8px;border-bottom:1px solid #232a34}.rh b{color:#fff}
+.srv{padding:10px 14px;border-bottom:1px solid #1b2028;font-size:12px}
+.srv .t{display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:6px}
+.srv .g2{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;color:#8b95a3;font-size:11.5px}
+.srv .g2 b{display:block;color:#c9d1d9;font-weight:500;font-family:Consolas,monospace}
+.fw{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
+.fw span{font-family:Consolas,monospace;font-size:11.5px;padding:2px 8px;border-radius:4px;border:1px solid #2a323d;color:#9fb6cc}
+.out{margin:0 14px;background:#0f1115;border-radius:6px;padding:8px 10px;font-family:Consolas,monospace;font-size:11.5px;line-height:1.55;color:#9fb6cc}
+.tree .h{font-family:Consolas,monospace;font-size:12.5px}
+.i3{padding-left:48px}.i4{padding-left:62px}
+.eph{white-space:nowrap;flex:none;font-size:10px;color:#b392f0;border:1px solid #3a2f52;border-radius:3px;padding:0 4px}
+</style></head><body><div class="app">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">文件</span><span class="d">会话</span><span class="d">视图</span><span class="d">工具</span><div class="search">搜索主机、命令、文件… <kbd>Ctrl K</kbd></div><div class="win">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇅</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side tree">
+<h4>zk-prod <span>⟳</span></h4>
+<div class="h" style="margin:0 4px 8px;border:1px solid #2a323d;background:#0f1115;color:#6b7684;font-size:12px">⌕ 搜路径，如 /dubbo/*/providers</div>
+<div class="h">▾ /</div>
+<div class="h i1">▸ zookeeper</div>
+<div class="h i1">▾ dubbo<small>14</small></div>
+<div class="h i2">▾ com.park.AlarmService<small></small></div>
+<div class="h i3">▾ providers<small>3</small></div>
+<div class="h i4"><span class="eph">临时</span>10.20.2.11:20880<small>dubbo</small></div>
+<div class="h i4"><span class="eph">临时</span>10.20.2.13:20880<small>dubbo</small></div>
+<div class="h i4"><span class="eph">临时</span>10.20.2.14:20880<small>dubbo</small></div>
+<div class="h i3">▸ consumers<small>6</small></div>
+<div class="h i3">▸ configurators</div>
+<div class="h i2">▸ com.park.DeviceService</div>
+<div class="h i1">▾ config<small>4</small></div>
+<div class="h i2 sel">alarm-service</div>
+<div class="h i2">device-sync</div>
+<div class="h i2">gateway</div>
+<div class="h i1">▸ kafka<small>broker ids</small></div>
+<div class="h i1">▸ locks<small>2</small></div>
+<div class="h i1">▸ hbase</div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab"><span class="ty ty-ssh">SSH</span>app-01<span class="x">✕</span></div><div class="tab"><span class="ty ty-es">ES</span>es-prod<span class="x">✕</span></div><div class="tab on"><span class="ty ty-zk">ZK</span>zk-prod<span class="tag t-prod">生产</span><span class="x">✕</span></div></div>
+<div class="work">
+<div class="ct">
+<div class="ghd"><span class="nm">/config/alarm-service</span><span class="pill p-b">持久节点</span><span class="pill p-ok">ACL: digest admin · world 只读</span><span style="margin-left:auto" class="btn">⟳ 监听变化</span><span class="btn">＋ 子节点</span><span class="btn dan">删除</span></div>
+<div class="sub"><span class="on">数据</span><span>属性</span><span>ACL</span><span>子节点 (0)</span><span>修改历史</span></div>
+<div class="cols">
+<div class="card" style="overflow:hidden">
+<div class="edh"><span>显示为</span><span class="on">JSON</span><span class="d">文本</span><span class="d">Hex</span><span class="d">properties</span><span class="d" style="margin-left:auto">UTF-8 · 412 字节</span><span class="btn" style="padding:2px 10px">编辑</span></div>
+<div class="ed"><div class="ln">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14</div><div>{<br>&nbsp;&nbsp;<span class="k">"kafka"</span>: {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"bootstrap"</span>: <span class="s1">"10.20.1.31:9093,10.20.1.32:9093"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"topic"</span>: <span class="s1">"park.alarm"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"group"</span>: <span class="s1">"alarm-service"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"concurrency"</span>: <span class="n1">4</span><br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;<span class="k">"es"</span>: { <span class="k">"index"</span>: <span class="s1">"park-alarm"</span>, <span class="k">"bulk"</span>: <span class="n1">500</span> },<br>&nbsp;&nbsp;<span class="k">"offlineSeconds"</span>: <span class="n1">300</span>,<br>&nbsp;&nbsp;<span class="k">"notify"</span>: {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"sms"</span>: <span class="n1">true</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"webhook"</span>: <span class="s1">"http://10.20.3.5/hook"</span><br>&nbsp;&nbsp;}<br>}</div></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column">
+<div class="edh"><b style="color:#fff">节点属性</b></div>
+<div class="kv"><span>数据版本</span><span>dataVersion 17</span><span>修改时间</span><span>11-23 09:12:44</span><span>创建时间</span><span>2025-06-02 14:30</span><span>修改事务</span><span>0x3000012af</span><span>子节点数</span><span>0</span><span>临时节点会话</span><span class="d">—（持久节点）</span></div>
+<div class="ch y">⚠ 保存时带版本号 17 提交，其他人先改了会提示冲突，不会覆盖</div>
+</div>
+</div>
+<div class="card" style="padding:12px 14px;font-size:12.5px;line-height:1.7;border-color:#2c3a4a;background:#111821"><b class="b">ⓘ Dubbo 服务视图</b>　/dubbo 下的节点名是 URL 编码的服务地址，左侧树自动解码显示：<span class="mono">com.park.AlarmService</span> 当前 3 个提供者在线（10.20.2.11 / .13 / .14），<b class="y">10.20.2.12 不在</b>。<br>点 IP 可以直接打开该机器的终端。</div>
+</div>
+<div class="side-r">
+<div class="rh"><b>集群状态</b><span class="d" style="font-size:12px">四字命令</span><span class="d" style="margin-left:auto">⟳</span></div>
+<div class="srv"><div class="t"><span class="dot"></span>zk-1 · 10.20.1.21:2181<span class="pill p-ok" style="margin-left:auto">leader</span></div><div class="g2"><div>连接数<b>186</b></div><div>平均延迟<b>0.4 ms</b></div><div>节点数<b>2,418</b></div></div></div>
+<div class="srv"><div class="t"><span class="dot"></span>zk-2 · 10.20.1.22:2181<span class="pill p-b" style="margin-left:auto">follower</span></div><div class="g2"><div>连接数<b>142</b></div><div>平均延迟<b>0.6 ms</b></div><div>节点数<b>2,418</b></div></div></div>
+<div class="srv"><div class="t"><span class="dot warn"></span>zk-3 · 10.20.1.23:2181<span class="pill p-b" style="margin-left:auto">follower</span></div><div class="g2"><div>连接数<b>97</b></div><div>平均延迟<b class="y">38 ms</b></div><div>未处理请求<b class="y">214</b></div></div></div>
+<div class="fw"><span>stat</span><span>mntr</span><span>ruok</span><span>cons</span><span>wchs</span><span>envi</span><span>conf</span></div>
+<div class="out">$ mntr · zk-3<br>zk_avg_latency&nbsp;&nbsp;&nbsp;&nbsp;38<br>zk_outstanding_requests&nbsp;214<br>zk_watch_count&nbsp;&nbsp;&nbsp;&nbsp;9,812<br>zk_approximate_data_size 4.1 MB<br><span class="d">四字命令未在 4lw.commands.whitelist 中时会提示，不会报错卡住</span></div>
+<div style="padding:12px 14px;font-size:11.5px;color:#6b7684;margin-top:auto;line-height:1.7"><div style="color:#8b95a3;font-weight:600">最近操作 · zk-prod</div><div>09:12　修改 /config/alarm-service（v16 → v17）</div><div>昨天　删除 /locks/report-job-lock</div><div>11-20　导出 /config 到 zk-config-1120.zip</div></div>
+</div>
+</div></div>
+</div>
+<div class="status"><span class="g">● 已连接</span><span>ZooKeeper 3.8.4 · 3 节点</span><span>SASL digest · TLS 客户端证书</span><span>经 jump-01 隧道</span><span style="margin-left:auto">生产环境 · 删除和修改需确认</span></div>
+</div></body></html>

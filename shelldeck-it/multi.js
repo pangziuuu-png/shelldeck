@@ -1,0 +1,23 @@
+const fs=require('fs'),os=require('os'),path=require('path');
+const SD=path.join(__dirname,'..','shelldeck','dist','main');
+const {Store}=require(path.join(SD,'store'));const {Api}=require(path.join(SD,'api'));
+const ports=JSON.parse(fs.readFileSync('ports.json','utf8'));
+const userKey=fs.readFileSync('user_key','utf8');
+(async()=>{
+ const store=new Store(fs.mkdtempSync(path.join(os.tmpdir(),'mx-')));store.unlock('master-pw');
+ const datas={};const api=new Api(store,(ch,sid,d)=>{if(ch==='shell:data'){(datas[sid]=datas[sid]||'');datas[sid]+=d;}});
+ const certs=api.importCert('k',userKey);const keyId=certs[certs.length-1].id;
+ api.saveProject({name:'P'});const env=store.data.envs.find(e=>e.kind==='prod');
+ const ssh=api.saveConnection({id:'',envId:env.id,name:'app',type:'ssh',host:'127.0.0.1',port:ports.ssh,username:'test',authMethod:'key',keyId,jumpChain:[],readOnly:false,confirmDanger:false,owner:'personal',createdAt:0});
+ console.log('opening session 1...');
+ const s1=await api.openSession(ssh.id,80,24);console.log('s1 open',s1.sid.slice(0,8),'home',s1.home);
+ console.log('opening session 2 (same server)...');
+ const t=Date.now();
+ const s2=await Promise.race([api.openSession(ssh.id,80,24),new Promise((_,rej)=>setTimeout(()=>rej(new Error('TIMEOUT 15s')),15000))]);
+ console.log('s2 open',s2.sid.slice(0,8),'home',s2.home,'in',Date.now()-t,'ms');
+ api.shellWrite(s1.sid,'pwd\r');api.shellWrite(s2.sid,'echo hello2\r');
+ await new Promise(r=>setTimeout(r,800));
+ console.log('s1 got:',JSON.stringify((datas[s1.sid]||'').slice(-60)));
+ console.log('s2 got:',JSON.stringify((datas[s2.sid]||'').slice(-60)));
+ api.closeAll();process.exit(0);
+})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

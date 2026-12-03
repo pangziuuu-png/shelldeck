@@ -1,0 +1,34 @@
+// The read-only chip on the overview card and SQL bar must be a small inline badge.
+const { app, BrowserWindow, ipcMain } = require('electron');
+const fs = require('fs'), os = require('os'), path = require('path');
+const APP = path.join(__dirname, '..', 'shelldeck', 'dist');
+const { Store } = require(path.join(APP, 'main', 'store'));
+const { Api } = require(path.join(APP, 'main', 'api'));
+const ports = JSON.parse(fs.readFileSync(path.join(__dirname, 'ports.json'), 'utf8'));
+app.disableHardwareAcceleration();
+const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), 's18b-')));
+store.unlock('demo-master');
+let win;
+const api = new Api(store, (ch, ...a) => win && win.webContents.send(ch, ...a));
+api.saveProject({ name: 'liteaiss' });
+const dev = store.data.envs.find((e) => e.kind === 'dev');
+const c = api.saveConnection({ id: '', envId: dev.id, host: '127.0.0.1', jumpChain: [], readOnly: true, confirmDanger: true, owner: 'personal', createdAt: 0, name: 'mysql-ro', type: 'mysql', port: ports.mysql.port, username: ports.mysql.user, database: 'shop' }, '');
+api.touchConn ? api.touchConn(c.id) : (c.lastUsedAt = Date.now());
+c.lastUsedAt = Date.now(); store.save(); store.lock();
+for (const m of Object.getOwnPropertyNames(Api.prototype).filter((x) => x !== 'constructor')) ipcMain.handle('api:' + m, async (_e, ...a) => { try { return { ok: true, value: await api[m](...a) }; } catch (e) { return { ok: false, error: e.message }; } });
+for (const cc of ['dlg:openFiles', 'dlg:openText', 'dlg:saveDir', 'diag', 'os:openLocal', 'os:showItem']) ipcMain.handle(cc, () => null);
+const js = (code) => win.webContents.executeJavaScript(`(async()=>{const s=ms=>new Promise(r=>setTimeout(r,ms));${code}})()`);
+app.whenReady().then(async () => {
+  win = new BrowserWindow({ width: 1400, height: 900, show: true, webPreferences: { preload: path.join(__dirname, 'shot-preload.js'), contextIsolation: true } });
+  await win.loadFile(path.join(APP, 'renderer', 'index.html'));
+  await new Promise((r) => setTimeout(r, 700));
+  const r = await js(`localStorage.clear();const pw=document.querySelector('.lock input');pw.value='demo-master';document.querySelector('.lock .btn.pri').click();await s(1800);
+    const chips=[...document.querySelectorAll('.chip.ro')].filter(x=>x.offsetParent);
+    return chips.map(ch=>{const r=ch.getBoundingClientRect();return {text:ch.textContent,w:Math.round(r.width),h:Math.round(r.height),pos:getComputedStyle(ch).position};});`);
+  fs.mkdirSync(path.join(__dirname, 'shots18'), { recursive: true });
+  fs.writeFileSync(path.join(__dirname, 'shots18', 'overview-chip.png'), (await win.webContents.capturePage()).toPNG());
+  console.log('CHIP ' + JSON.stringify(r));
+  console.log('DONE');
+  api.closeAll(); app.quit();
+});
+app.on('window-all-closed', () => app.quit());

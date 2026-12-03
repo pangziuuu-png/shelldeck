@@ -1,0 +1,257 @@
+[
+ {
+  "name": "list has 5 new tools with 新 badge",
+  "pass": true,
+  "detail": [
+   "#网络",
+   "◎网络探测",
+   "#格式",
+   "{ }JSON 格式化",
+   "⇄XJSON ⇄ XML新",
+   "MDMarkdown新",
+   "⇆文本对比",
+   ".*正则测试新",
+   "#编码",
+   "B64Base64",
+   "%URL 编解码",
+   "GBKGBK / 编码转换新",
+   "JWTJWT 解码",
+   "#哈希 MD5/SHA",
+   "#证书",
+   "🔒证书解析新",
+   "#转换",
+   "CSVCSV → SQL新",
+   "⏰Cron 表达式新",
+   "⏱时间戳",
+   "🖧子网计算"
+  ]
+ },
+ {
+  "name": "gbk: mojibake repaired, top row best",
+  "pass": true,
+  "detail": [
+   "推测的原因还原后的文字",
+   "UTF-8 的内容被当成 GBK 显示了最可能数据库连接失败：密码错误复制",
+   "GBK 的内容被当成 UTF-8 显示了（不像正常文字）閺佺増宓佹惔鎾圭箾閹恒儱銇戠拹銉窗鐎靛棛鐖滈柨娆掝嚖复制"
+  ]
+ },
+ {
+  "name": "gbk: 你好 -> GBK bytes c4 e3 ba c3",
+  "pass": true,
+  "detail": "c4 e3 ba c3"
+ },
+ {
+  "name": "gbk: UTF-8 bytes e4 bd a0 e5 a5 bd",
+  "pass": true,
+  "detail": "e4 bd a0 e5 a5 bd"
+ },
+ {
+  "name": "gbk: hex decoded as GBK = 你好",
+  "pass": true,
+  "detail": [
+   "UTF-8（有无效字节）���复制",
+   "GBK你好复制",
+   "GB18030你好复制",
+   "Big5斕疑复制",
+   "Latin-1ÄãºÃ复制",
+   "UTF-16쎺复制"
+  ]
+ },
+ {
+  "name": "gbk: GBK csv file detected",
+  "pass": true,
+  "detail": [
+   "设备清单.csv0.1 KB · 识别为 UTF-8GBKGB18030Big5Latin-1UTF-16另存为 UTF-8（带 BOM，给 Excel）另存为 UTF-8关闭device_id,name,port,online_at\r\nC-0091,东门 1 号枪机,554,2026-11-27 09:00:00\r\nC-0092,O'Neil 测试机,554,\r\n",
+   "gb18030"
+  ]
+ },
+ {
+  "name": "gbk: saved as UTF-8 with BOM",
+  "pass": true,
+  "detail": {
+   "name": "设备清单.utf8.csv",
+   "bom": true,
+   "len": 96
+  }
+ },
+ {
+  "name": "xml->json: attrs @, repeated nodes array",
+  "pass": true,
+  "detail": {
+   "Envelope": {
+    "Response": {
+     "@code": "0",
+     "device": [
+      {
+       "@id": "C-0091",
+       "#text": "东门 1 号枪机"
+      },
+      {
+       "@id": "C-0092",
+       "#text": "东门 2 号球机"
+      }
+     ],
+     "total": "2"
+    }
+   }
+  }
+ },
+ {
+  "name": "swap: JSON -> XML round trip, direction switched",
+  "pass": true,
+  "detail": [
+   "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Envelope>\n  <Response code=\"0\">\n    <device id=\"C-0091\">东门 1 号枪机</device>\n    <device id=\"C-0092\">东门 2 号球机</device>\n    <total>2</total>\n  </Response>\n</Envelope>",
+   [
+    "JSON → XML",
+    "@属性名",
+    "2"
+   ]
+  ]
+ },
+ {
+  "name": "xml error shows line/col",
+  "pass": true,
+  "detail": "✕ 第 1 行第 7 列：结束标签不配对：前面是 <b>，这里是 </a>"
+ },
+ {
+  "name": "xml: DOCTYPE/XXE rejected",
+  "pass": true,
+  "detail": "✕ 第 1 行第 1 列：不支持带内部定义的 DOCTYPE"
+ },
+ {
+  "name": "csv: GBK file -> MySQL INSERT, quote escaped, empty -> NULL",
+  "pass": true,
+  "detail": [
+   "INSERT INTO `t_import` (`device_id`, `name`, `port`, `online_at`) VALUES\n  ('C-0091', '东门 1 号枪机', 554, '2026-11-27 09:00:00'),\n  ('C-0092', 'O''Neil 测试机', 554, NULL);",
+   null,
+   "t_import",
+   "✓ 2 行 · 4 列 · 设备清单.csv（GB18030）"
+  ]
+ },
+ {
+  "name": "csv: types guessed (port=整数, online_at=时间)",
+  "pass": true
+ },
+ {
+  "name": "csv: oracle one row per insert + TO_TIMESTAMP",
+  "pass": true,
+  "detail": "INSERT INTO \"t_import\" (\"device_id\", \"name\", \"port\", \"online_at\") VALUES ('C-0091', '东门 1 号枪机', 554, TO_TIMESTAMP('2026-11-27 09:00:00', 'YYYY-MM-DD HH24:MI:SS'));\nINSERT INTO \"t_import\" (\"device_id\", \"name\", \"port\", \"online_at\") VALUES ('C-0092', 'O''Neil 测试机', 554, NULL);"
+ },
+ {
+  "name": "csv: update by first column",
+  "pass": true,
+  "detail": "UPDATE \"t_import\" SET \"name\" = '东门 1 号枪机', \"port\" = 554, \"online_at\" = TO_TIMESTAMP('2026-11-27 09:00:00', 'YYYY-MM-DD HH24:MI:SS') WHERE \"device_id\" = 'C-0091';\nUPDATE \"t_import\" SET \"name\" = 'O''Neil 测试机', \"port\" = 554, \"online_at\" = NULL WHERE \"device_id\" = 'C-0092';"
+ },
+ {
+  "name": "csv: save .sql",
+  "pass": true,
+  "detail": {
+   "name": "t_import.sql",
+   "bom": false,
+   "len": 286
+  }
+ },
+ {
+  "name": "regex: 2 matches, groups in table, highlighted",
+  "pass": true,
+  "detail": [
+   "✓ 2 处匹配",
+   [
+    "12026-11-27 09:13:02ERROR10.8.1.30",
+    "22026-11-27 09:13:08WARN10.8.1.31"
+   ],
+   2,
+   "ERROR 10.8.1.30:3306\n2026-11-27 09:13:05 INFO  retry 1/5\nWARN 10.8.1.31 (2310ms)"
+  ]
+ },
+ {
+  "name": "regex: replace",
+  "pass": true,
+  "detail": "ERROR 10.8.1.30:3306\n2026-11-27 09:13:05 INFO  retry 1/5\nWARN 10.8.1.31 (2310ms)"
+ },
+ {
+  "name": "regex: error in Chinese + Python note",
+  "pass": true,
+  "detail": [
+   [
+    "✕ 分组写法不对（Invalid group）"
+   ],
+   [
+    "⚠ Python 的命名分组 (?P<名字>…) 在 JavaScript 里写成 (?<名字>…)"
+   ]
+  ]
+ },
+ {
+  "name": "regex: snippet inserted",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "name": "cert: SM2 chain listed with order, role, 国密",
+  "pass": true,
+  "detail": [
+   "证书链（2 张） · sm2-chain.pem过期时间校验",
+   "1*.smartpark.test 服务器证书国密2026-12-20 剩 22 天由 2 签发（国密签名本工具暂不校验）",
+   "2ShellDeck SM2 Test Root 根证书国密2036-11-24 剩 3649 天自签名（根证书）"
+  ]
+ },
+ {
+  "name": "cert: details SM2 / SM3withSM2 / SAN",
+  "pass": true,
+  "detail": [
+   "C=CN, O=某市智慧园区运营有限公司, CN=*.smartpark.test",
+   "C=CN, O=ShellDeck Test CA, CN=ShellDeck SM2 Test Root",
+   "2026/11/26 18:39:16 → 2026/12/20 18:39:16 （剩 22 天）",
+   "SM2 公钥 · SM3withSM2 签名 国密",
+   "*.smartpark.test  smartpark.test  10.8.1.21",
+   "3a:f1:09:7c",
+   "F0:0B:33:BE:72:AD:D0:31:6C:92:C5:57:EB:8D:C4:7A:0B:13:1D:EE:F4:99:77:BE:38:CB:72:49:F6:53:BE:71",
+   "CB:71:81:40:AC:42:3E:CB:C9:7D:DC:18:DE:29:6A:5E:65:3C:F4:DA",
+   "由 2 签发（国密签名本工具暂不校验）"
+  ]
+ },
+ {
+  "name": "cert: expiry warning",
+  "pass": true,
+  "detail": "⚠ 这张证书 22 天后过期。检查域名：  "
+ },
+ {
+  "name": "cert: host check IP in cert",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "name": "cert: wildcard does not match 2 labels",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "name": "cert: select 2nd cert shows CA",
+  "pass": true,
+  "detail": "C=CN, O=ShellDeck Test CA, CN=ShellDeck SM2 Test Root"
+ },
+ {
+  "name": "cert: .p7b (DER) gives 2 certs",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "name": "cert: export PEM has 2 certs",
+  "pass": true,
+  "detail": {
+   "name": "_.smartpark.test.pem",
+   "bom": false,
+   "len": 1291
+  }
+ },
+ {
+  "name": "cert: garbage input error",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "name": "新 badges gone after each tool was opened",
+  "pass": false,
+  "detail": 2
+ }
+]

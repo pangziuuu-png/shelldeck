@@ -1,0 +1,50 @@
+<div class="cap">图 1 · Cron 表达式：看懂 + 算出接下来几次执行时间</div><div class="capd">粘贴表达式，<b>自动识别是 Linux crontab（5 段）还是 Quartz / Spring（6～7 段，带秒）</b>，翻译成中文，列出接下来 10 次执行时间，每一段单独解释。直接粘 <span class="mono">crontab -l</span> 里的整行也行，后面的命令会单独显示出来。</div><div class="shot" style="height:640px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.29 · 🧰 工具箱</span></div><div class="tb"><div class="tl"><div class="srch">⌕ 搜工具</div><div class="g">网络</div><div class="it"><i>◎</i>网络探测</div><div class="g">格式</div><div class="it"><i>{ }</i>JSON 格式化</div><div class="it"><i>⇄X</i>JSON ⇄ XML</div><div class="it"><i>⇆</i>文本对比</div><div class="it"><i>.*</i>正则测试</div><div class="g">编码</div><div class="it"><i>B64</i>Base64</div><div class="it"><i>%</i>URL 编解码</div><div class="it"><i>GBK</i>GBK / 编码转换</div><div class="it"><i>JWT</i>JWT 解码</div><div class="it"><i>#</i>哈希 MD5/SHA</div><div class="g">证书</div><div class="it"><i>🔒</i>证书解析</div><div class="g">转换</div><div class="it"><i>CSV</i>CSV → SQL</div><div class="it on"><i>⏰</i>Cron 表达式<span class="new">新</span></div><div class="it"><i>⏱</i>时间戳</div><div class="it"><i>🖧</i>子网计算</div></div><div class="wk">
+<div class="wh"><b>Cron 表达式</b><span class="d">Linux crontab · Quartz · Spring @Scheduled · XXL-JOB</span></div>
+<div class="bar"><span class="seg"><span class="on">解析</span><span>生成</span></span><span class="d">格式</span><span class="seg"><span class="on">自动识别</span><span>Linux（5 段）</span><span>Quartz / Spring（带秒）</span></span></div>
+<div class="inp" style="font-size:14px;padding:8px 12px">30 2 * * 1-5 /opt/liteaiss/bin/backup.sh &gt;&gt; /var/log/backup.log 2&gt;&amp;1</div>
+<div class="bar"><span class="d">常用：</span><span class="btn">每分钟</span><span class="btn">每 5 分钟</span><span class="btn">每小时整点</span><span class="btn">每天凌晨 2 点</span><span class="btn">工作日 9 点</span><span class="btn">每周一</span><span class="btn">每月 1 号</span><span class="btn">每月最后一天</span></div>
+<div style="background:#13201a;border:1px solid #2e4a3c;border-radius:7px;padding:10px 14px;display:flex;gap:14px;align-items:center"><span class="ok" style="font-size:15px;font-weight:700">周一到周五，每天 02:30</span><span class="pill p-ok">Linux crontab · 5 段</span><span class="d" style="margin-left:auto">命令：</span><span class="mono" style="color:#e6edf3">/opt/liteaiss/bin/backup.sh &gt;&gt; /var/log/backup.log 2&gt;&amp;1</span><span class="cp">复制表达式</span></div>
+<div class="grid2" style="grid-template-columns:1.1fr 1fr">
+<div><div class="lab">每一段的意思</div><div class="tbl">
+<div class="tr th" style="grid-template-columns:70px 90px 1fr"><span>段</span><span>写的是</span><span>意思</span></div>
+<div class="tr" style="grid-template-columns:70px 90px 1fr"><span class="d">分</span><span class="mono">30</span><span>第 30 分</span></div>
+<div class="tr" style="grid-template-columns:70px 90px 1fr"><span class="d">时</span><span class="mono">2</span><span>凌晨 2 点</span></div>
+<div class="tr" style="grid-template-columns:70px 90px 1fr"><span class="d">日</span><span class="mono">*</span><span class="d">每天</span></div>
+<div class="tr" style="grid-template-columns:70px 90px 1fr"><span class="d">月</span><span class="mono">*</span><span class="d">每月</span></div>
+<div class="tr" style="grid-template-columns:70px 90px 1fr"><span class="d">星期</span><span class="mono">1-5</span><span>周一到周五</span></div>
+</div></div>
+<div><div class="lab">接下来 10 次执行（本机时间 北京时间）</div><div class="tbl">
+<div class="tr" style="grid-template-columns:1fr auto"><span class="mono">2026-11-30 周一 02:30:00</span><span class="d">2 天后</span></div>
+<div class="tr" style="grid-template-columns:1fr auto"><span class="mono">2026-12-01 周二 02:30:00</span><span class="d">3 天后</span></div>
+<div class="tr" style="grid-template-columns:1fr auto"><span class="mono">2026-12-02 周三 02:30:00</span><span class="d">4 天后</span></div>
+<div class="tr" style="grid-template-columns:1fr auto"><span class="mono">2026-12-03 周四 02:30:00</span><span class="d">5 天后</span></div>
+<div class="tr" style="grid-template-columns:1fr auto"><span class="mono">2026-12-04 周五 02:30:00</span><span class="d">6 天后</span></div>
+<div class="tr d" style="grid-template-columns:1fr"><span>… 共 10 条，复制全部</span></div>
+</div></div></div>
+<div class="note">要换成 Quartz / Spring 写法？ <span class="mono" style="color:#e6edf3">0 30 2 ? * MON-FRI</span> <span class="cp">复制</span>　　（Quartz 的星期 1 = 周日，和 Linux 不一样，工具自动换算）</div>
+</div></div></div>
+
+<div class="cap">图 2 · 容易踩的坑直接提示出来</div><div class="capd">Linux 和 Quartz 规则不一样的地方最容易出事：<b>星期的数字含义、「日」和「星期」同时写了、Quartz 必须有一个 ?</b>。写错了不只报错，还告诉你实际会怎么跑。</div><div class="shot" style="height:300px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.29 · 🧰 工具箱 · Cron 表达式</span></div><div class="wk">
+<div class="inp" style="font-size:14px">0 0 1 * 1</div>
+<div style="background:#13201a;border:1px solid #2e4a3c;border-radius:7px;padding:10px 14px;display:flex;gap:14px;align-items:center"><span class="ok" style="font-size:15px;font-weight:700">每月 1 号，或者每周一，00:00</span><span class="pill p-ok">Linux crontab · 5 段</span></div>
+<div class="warn">⚠ 「日」和「星期」同时写了：Linux cron 是<b>满足任意一个就跑</b>（1 号跑，每个周一也跑），不是「1 号恰好是周一才跑」。如果只想每月 1 号，把星期改成 *。</div>
+<div class="inp" style="font-size:14px;margin-top:6px">0 0 2 * * 1</div>
+<div class="warn" style="border-color:#5a2a2a;background:#1f1214;color:#ef6b6b">✕ 这是 6 段（Quartz / Spring 带秒的写法），但「日」和「星期」都不是 ?：Quartz 会直接报错启动不了。改成 <span class="mono">0 0 2 ? * 1</span>，注意 Quartz 的 1 是<b>周日</b>；Spring @Scheduled 的 1 是周一。上面的格式开关可以指定是哪一种。</div>
+</div></div>
+
+<div class="cap">图 3 · 生成：点选出表达式</div><div class="capd">不想手写就点选，<b>同时给出 Linux 和 Quartz 两种写法</b>，下面实时显示接下来几次执行时间来确认。</div><div class="shot" style="height:330px"><div class="ttl"><b>◆ Shell<i>Deck</i></b><span class="d">v0.29 · 🧰 工具箱 · Cron 表达式</span></div><div class="wk">
+<div class="bar"><span class="seg"><span>解析</span><span class="on">生成</span></span></div>
+<div class="bar"><span class="d">频率</span><span class="seg"><span>每 N 分钟</span><span>每小时</span><span class="on">每天</span><span>每周</span><span>每月</span></span></div>
+<div class="bar"><span class="d">时间</span><span class="inp" style="padding:3px 10px">02:30</span><span class="d">　哪几天</span><span class="seg"><span>每天</span><span class="on">工作日</span><span>周末</span></span></div>
+<div class="kv" style="max-width:760px;margin-top:4px">
+<span class="k">Linux crontab</span><span class="v" style="font-size:14px">30 2 * * 1-5</span><span class="cp">复制</span>
+<span class="k">Quartz / XXL-JOB</span><span class="v" style="font-size:14px">0 30 2 ? * MON-FRI</span><span class="cp">复制</span>
+<span class="k">Spring @Scheduled</span><span class="v" style="font-size:14px">0 30 2 * * MON-FRI</span><span class="cp">复制</span>
+<span class="k">下次执行</span><span class="v">2026-11-30 周一 02:30:00 · 12-01 02:30 · 12-02 02:30 …</span><span></span>
+</div>
+<div class="note">「→ 放到解析里看」可以把生成的表达式送到解析页，看完整的 10 次执行时间和每段解释。</div>
+</div></div>
+
+<div class="rule"><h4>支持的写法</h4>* , - / 全部支持；<code>@daily</code> <code>@hourly</code> <code>@reboot</code> 这类简写；月份和星期的英文缩写（JAN、MON）；Quartz 的 <code>?</code> <code>L</code>（最后一天）<code>W</code>（最近的工作日）<code>#</code>（第几个星期几，比如 6#3 = 第三个周五）和第 7 段年份。
+<h4>时区</h4>按本机时区算（北京时间）。服务器如果是 UTC，会在下面提示「服务器是 UTC 的话实际是北京时间 10:30」——可选开关，默认关。
+<h4>实现</h4>纯本地计算，不联网，不依赖新的库；执行时间是一分钟一分钟往后推算出来的（有上限，像 2 月 30 号这种永远不会执行的表达式会直接提示「永远不会执行」）。放在工具箱「转换」分组。</div>

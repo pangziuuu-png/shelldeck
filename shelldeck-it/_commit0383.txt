@@ -1,0 +1,7 @@
+0.38.3: K3s command library adds the AISS operations commands
+
+99 commands from 《AISS 2.3.0 安装配置指南》7.4 常用运维命令 and the operations parts of
+《AISS2.X 测试FAQ》 (中间件: ES, k3s, PostgreSQL, SeaweedFS, Redis; 用户锁定). Titles are
+grouped by prefix (平台 / K3S / Java / 变更 / Redis / Kafka / Ingress / PG / SeaweedFS / ES).
+Site IPs and passwords in the docs are variables; multi-line snippets joined into one line;
+weed shell commands piped into weed shell so they run in one step.

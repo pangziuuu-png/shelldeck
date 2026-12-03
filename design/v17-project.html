@@ -1,0 +1,147 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1600px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:24px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:660px}
+.shot .app{height:660px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 1fr}
+.rail div.on{background:#1f2a24;color:#4cc38a}
+.ph{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid #232a34}
+.ph b{color:#fff;font-size:14px}
+.crumb{color:#8b95a3;font-size:12.5px}
+.sub{display:flex;gap:2px;padding:0 18px;border-bottom:1px solid #232a34;background:#12151b}
+.sub span{padding:8px 14px;color:#8b95a3;font-size:12.5px;border-bottom:2px solid transparent}
+.sub span.on{color:#fff;border-bottom-color:#4cc38a;background:#0f1115}
+.sub small{color:#5b6572;margin-left:5px}
+.two{display:grid;grid-template-columns:250px 1fr;height:calc(100% - 85px)}
+.ptree{background:#14181e;border-right:1px solid #232a34;padding:10px 8px;font-size:12.5px;overflow:hidden}
+.ptree h4{font-size:11px;color:#6b7684;letter-spacing:1px;margin:2px 6px 8px;display:flex}
+.ptree h4 span{margin-left:auto;color:#5aa9ff;font-weight:400;letter-spacing:0}
+.pr{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;color:#c9d1d9}
+.pr.sel{background:#1e2530;color:#fff;box-shadow:inset 2px 0 0 #4cc38a}
+.pr small{margin-left:auto;color:#5b6572;font-size:11px}
+.pr.env{padding-left:22px}
+.body-pad{padding:16px 20px;overflow:hidden}
+.sect{color:#fff;font-size:13px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sect .btn{margin-left:auto}
+.sect .d{font-weight:400;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:20px}
+.card{background:#14181e;border:1px solid #232a34;border-radius:8px;padding:10px 12px}
+.card .t{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.card .t b{color:#fff;font-weight:600;font-size:12.5px}
+.card .a{font-size:11.5px;color:#6b7684;font-family:Consolas,"Microsoft YaHei",monospace}
+.card .m{display:flex;gap:6px;margin-top:7px;align-items:center}
+.ic{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;flex:none}
+.i-na{background:#1c2c38;color:#58a6ff}.i-pj{background:#2a2438;color:#b392f0}.i-ca{background:#1f2f27;color:#56d364}.i-key{background:#2a2438;color:#b392f0}
+.chip{font-size:10.5px;padding:1px 6px;border-radius:3px;background:#1a1f27;border:1px solid #2a323d;color:#8b95a3}
+.chip.ok{border-color:#2e4a3c;color:#4cc38a}.chip.y{border-color:#4a3a20;color:#e0a84a}
+.open{margin-left:auto;background:#2e8b5f;color:#fff;border-radius:5px;padding:2px 9px;font-size:11px}
+.add{border:1.5px dashed #2a323d;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#6b7684;font-size:12px;min-height:76px}
+.note{margin:16px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+.rail .sep{width:22px;height:1px;background:#2a323d;margin:4px 0}
+.wiz{margin:0 30px;display:grid;grid-template-columns:680px 1fr;gap:24px}
+.dlg{background:#161a21;border:1px solid #2a323d;border-radius:10px;overflow:hidden}
+.dh{padding:12px 16px;border-bottom:1px solid #232a34;color:#fff;font-weight:600}
+.db{padding:14px 16px;font-size:12.5px}
+.df{padding:10px 16px;border-top:1px solid #232a34;display:flex;gap:8px;justify-content:flex-end;background:#12151b}
+.fr{display:grid;grid-template-columns:86px 1fr;gap:9px 10px;align-items:center;margin-bottom:10px}
+.fr label{color:#8b95a3}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;color:#c9d1d9;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12.5px}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:4px 0;line-height:1.5}
+.box{width:13px;height:13px;border:1px solid #3b4553;border-radius:3px;flex:none;margin-top:2px;position:relative}
+.box.on{background:#2e8b5f;border-color:#2e8b5f}.box.on:after{content:'✓';color:#fff;font-size:10px;position:absolute;left:2px;top:-2px}
+.prev{background:#0f1115;border:1px solid #232a34;border-radius:6px;padding:10px 12px;line-height:1.9;margin-top:10px}
+.prev b{color:#4cc38a}
+</style></head><body>
+
+<div class="cap">① 左侧图标栏改成互斥：点哪个就显示哪个，项目栏也是其中一个</div>
+<div class="capd">现在「项目栏」是常驻的，和右边的面板叠在一起，所以你会觉得乱。改成：▤ 项目 / 🌐 控制台 / 🔑 证书 这些点一个亮一个，同一时间只显示一个左栏。中间的标签页不受影响。</div>
+
+<div class="cap" style="margin-top:4px">② 一个项目一个页面：连接、控制台、证书都在这里配</div>
+<div class="capd">点 ▤ 选中一个项目或环境，右边直接是这个项目的总览，三块东西在一个页面的三个小标签里，不用再去另外两个地方。</div>
+<div class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.17</span></div>
+  <div class="body">
+    <div class="rail">
+      <div class="on" title="项目">▤</div><div title="主页">🏠</div>
+      <div class="sep"></div>
+      <div title="命令库">⌘</div><div title="端口转发">⇄</div><div title="局域网传输">⇵</div><div title="历史">⏱</div>
+    </div>
+    <div class="main" style="display:block">
+      <div class="tabs" style="height:36px"><div class="tab">🏠 主页</div><div class="tab on">▤ liteaiss / 开发</div></div>
+      <div class="two">
+        <div class="ptree">
+          <h4>项目 <span>⇩ 导入 ＋ 新建</span></h4>
+          <div class="in" style="width:100%;margin:0 2px 8px;padding:5px 8px;color:#5b6572;font-size:12px">⌕ 搜索名称 / IP / 类型</div>
+          <div class="pr">▾ liteaiss</div>
+          <div class="pr env"><span class="tag t-prod">生产</span><small>2</small></div>
+          <div class="pr env"><span class="tag t-test">测试</span><small>1</small></div>
+          <div class="pr env sel"><span class="tag t-dev">开发</span><small>6</small></div>
+          <div class="pr" style="margin-top:4px">▸ 某银行项目</div>
+          <div class="pr" style="margin-top:4px">▸ 智慧园区</div>
+        </div>
+        <div style="display:flex;flex-direction:column;min-width:0">
+          <div class="ph"><span class="crumb">liteaiss ›</span><b>开发</b>
+            <span class="d" style="font-size:12px">SSH 172.16.28.131 · 6 个连接 · 1 个控制台 · 2 个证书</span>
+            <span style="margin-left:auto;display:flex;gap:8px"><span class="btn">⇪ 导出项目</span><span class="btn pri">＋ 新建</span></span></div>
+          <div class="sub"><span class="on">连接<small>6</small></span><span>控制台<small>1</small></span><span>证书<small>2</small></span><span>端口转发<small>0</small></span></div>
+          <div class="body-pad">
+            <div class="sect">服务器 <span class="d">1</span></div>
+            <div class="grid">
+              <div class="card"><div class="t"><span class="ty ty-ssh">SSH</span><b>172.16.28.131-ssh</b></div>
+                <div class="a">root@172.16.28.131:22</div>
+                <div class="m"><span class="chip ok">● 已连接</span><span class="open">打开</span></div></div>
+            </div>
+            <div class="sect">数据库 / 缓存 / 中间件 <span class="d">5</span></div>
+            <div class="grid">
+              <div class="card"><div class="t"><span class="ty ty-my">MY</span><b>172.16.28.131-mysql</b></div><div class="a">root@172.16.28.131:3306</div><div class="m"><span class="chip">mysql</span><span class="open">打开</span></div></div>
+              <div class="card"><div class="t"><span class="ty ty-rds">RDS</span><b>172.16.28.131-redis</b></div><div class="a">172.16.28.131:6379</div><div class="m"><span class="chip">db 0</span><span class="open">打开</span></div></div>
+              <div class="card"><div class="t"><span class="ty ty-rds">RDS</span><b>172.16.28.131-redis-tls</b></div><div class="a">172.16.28.131:6380</div><div class="m"><span class="chip y">TLS</span><span class="open">打开</span></div></div>
+              <div class="card"><div class="t"><span class="ty ty-es">ES</span><b>172.16.28.131-es</b></div><div class="a">elastic@172.16.28.131:9200</div><div class="m"><span class="chip y">TLS</span><span class="open">打开</span></div></div>
+              <div class="add">＋ 新建连接</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="cap" style="margin-top:26px">③ 新建项目时一次问清，不用再去三个地方</div>
+<div class="capd">新建项目向导：填项目名和每个环境的 SSH 地址，勾上要哪些控制台，证书可以直接拖文件夹进来。确定后连接、控制台、证书一次建好。</div>
+<div class="wiz">
+  <div class="dlg">
+    <div class="dh">新建项目</div>
+    <div class="db">
+      <div class="fr"><label>项目名称</label><div class="in">liteaiss</div></div>
+      <div class="fr"><label>环境</label><div>
+        <div class="ck"><span class="box on"></span>生产　<span class="in" style="width:150px;padding:3px 8px">172.16.28.9</span> <span class="d" style="font-size:11.5px">SSH 地址（可选，之后再填也行）</span></div>
+        <div class="ck"><span class="box on"></span>测试　<span class="in" style="width:150px;padding:3px 8px">172.16.28.131</span></div>
+        <div class="ck"><span class="box on"></span>开发　<span class="in" style="width:150px;padding:3px 8px;color:#5b6572">留空</span></div>
+      </div></div>
+      <div class="fr"><label>SSH 账号</label><div style="display:flex;gap:8px"><span class="in" style="width:110px">root</span><span class="in" style="width:150px;color:#5b6572">密码（可选）</span></div></div>
+      <div class="fr"><label>控制台</label><div>
+        <div class="ck"><span class="box on"></span><span class="ic i-na" style="width:18px;height:18px;font-size:9px">NA</span> Nacos <small class="d">:8848/nacos</small></div>
+        <div class="ck"><span class="box on"></span><span class="ic i-pj" style="width:18px;height:18px;font-size:9px">PJ</span> PowerJob <small class="d">:7700</small></div>
+        <div class="ck"><span class="box"></span>SeaweedFS、Kafka UI、Grafana… <span style="color:#5aa9ff">更多</span></div>
+      </div></div>
+      <div class="fr"><label>证书</label><div class="add" style="min-height:52px;font-size:11.5px">把证书文件夹拖到这里（可选）</div></div>
+      <div class="prev">将创建：<b>3 个环境 · 2 个 SSH 连接 · 6 个控制台</b><br>
+        <span class="d">控制台地址用各环境的 SSH IP 自动拼：生产 http://172.16.28.9:8848/nacos，测试 http://172.16.28.131:8848/nacos；开发先建好，补上 SSH 后自动生效</span></div>
+    </div>
+    <div class="df"><span class="btn">取消</span><span class="btn pri">创建</span></div>
+  </div>
+  <div></div>
+</div>
+
+<div class="note"><b>要点</b><br>
+1. 图标栏互斥：▤ 项目 / 🌐 控制台 / 🔑 证书 / ⌘ 命令库 / ⇄ 端口转发 / ⇵ 局域网传输 点一个亮一个，左栏同时只显示一个，不再出现项目栏和别的面板并存。<br>
+2. 「项目」页面是主入口：左边是项目树（带搜索），右边是选中项目或环境的总览，连接 / 控制台 / 证书 / 端口转发 四个小标签都在这一页，配一个项目不用来回切。<br>
+3. 🌐 服务控制台 和 🔑 证书中心 保留，作为"跨项目看全部"的视图（比如查所有快过期的证书）；日常配置在项目页面里做。<br>
+4. 新建项目向导：一次问完项目名、各环境 SSH、要哪些控制台、证书文件夹，自动把连接和控制台建好，地址用各环境自己的 IP 拼。<br>
+5. 双击项目树里的环境，右边切到那个环境；双击连接还是直接开标签页，和现在一样。<br>
+<br>
+<b>要你确认</b>：这样改动不小（图标栏行为、项目页面、向导）。我建议分两步：先做①图标栏互斥 + ②项目页面（把现有的连接/控制台/证书视图搬进来），验证好用之后再做③向导。你看行吗？还是一次都做？
+</div>
+</body></html>

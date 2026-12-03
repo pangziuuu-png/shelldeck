@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{background:#05070a}
+.dlg{position:absolute;background:#14181e;border:1px solid #2c3540;border-radius:10px;overflow:hidden}
+.dh{display:flex;align-items:center;padding:0 16px;height:46px;border-bottom:1px solid #232a34;gap:10px}.dh b{color:#fff}
+.bd{padding:14px 18px;font-size:12.5px}
+.row{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;margin-bottom:10px}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 10px;color:#c9d1d9;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12.5px}
+.seg{display:flex;gap:4px}.seg span{padding:4px 11px;border-radius:5px;border:1px solid #2a323d;color:#8b95a3;font-size:12px}.seg .on{border-color:#2e8b5f;color:#4cc38a;background:#1a2a22}
+.kv td{padding:4px 6px}.kv td .in{display:block}
+.ft{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid #232a34;background:#12151b}
+.cmd{background:#0b0d11;border-radius:5px;padding:7px 10px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:11.5px;color:#9fb6cc;margin-top:6px}
+.title2{position:absolute;color:#fff;font-size:15px;font-weight:600}
+.note{position:absolute;background:#1c1810;border:1px solid #4a3a20;border-radius:6px;padding:8px 12px;font-size:12px;color:#e0a84a;line-height:1.6}
+</style></head><body>
+<div class="title2" style="left:40px;top:24px">Redis：左上「＋ 新建 Key」，或在 key 列表右键</div>
+<div class="dlg" style="left:40px;top:60px;width:720px">
+<div class="dh"><b>新建 Key · 172.16.28.131-redis</b><span class="d" style="font-size:12px">db0</span><span style="margin-left:auto" class="d">✕</span></div>
+<div class="bd">
+<div class="row"><span class="d">Key</span><span class="in">liteaiss:camera:CAM-A3-017:status</span></div>
+<div class="row"><span class="d">类型</span><div class="seg"><span>String</span><span class="on">Hash</span><span>List</span><span>Set</span><span>ZSet</span><span>Stream</span></div></div>
+<div class="row"><span class="d">TTL</span><div style="display:flex;gap:8px;align-items:center"><span class="in" style="width:120px">3600</span><span class="d">秒</span><span class="seg"><span class="on">不过期</span><span>1 小时</span><span>1 天</span><span>7 天</span></span></div></div>
+<div class="row" style="align-items:start"><span class="d" style="padding-top:6px">字段</span><div><table class="kv">
+<tr><th>Field</th><th>Value</th><th style="width:30px"></th></tr>
+<tr><td><span class="in">online</span></td><td><span class="in">1</span></td><td class="d">✕</td></tr>
+<tr><td><span class="in">last_seen</span></td><td><span class="in">2026-11-24 11:58:02</span></td><td class="d">✕</td></tr>
+<tr><td><span class="in">ip</span></td><td><span class="in">10.20.5.17</span></td><td class="d">✕</td></tr>
+</table><span class="btn" style="margin-top:6px">＋ 添加字段</span><span class="btn" style="margin-top:6px;margin-left:6px">从 JSON 粘贴</span></div></div>
+<div class="d" style="font-size:12px">将执行：</div>
+<div class="cmd">HSET "liteaiss:camera:CAM-A3-017:status" online 1 last_seen "2026-11-24 11:58:02" ip 10.20.5.17</div>
+<div class="y" style="font-size:12px;margin-top:8px">⚠ 这个 key 已存在时会提示：覆盖 / 合并字段 / 取消，不会静默覆盖</div>
+</div>
+<div class="ft"><span class="btn">取消</span><span class="btn pri">创建</span></div>
+</div>
+<div class="note" style="left:40px;top:640px;width:720px">已有 key 的详情页也加上：Hash / List / Set / ZSet 每行可以「编辑、删除」，底部「＋ 添加一行」；String 直接改值保存。所有写操作只读连接都禁止。</div>
+
+<div class="title2" style="left:820px;top:24px">Kafka：左侧 Topics 旁「＋」、右键 Topic / 消费组</div>
+<div class="dlg" style="left:820px;top:60px;width:740px">
+<div class="dh"><b>新建 Topic · kafka-prod</b><span style="margin-left:auto" class="d">✕</span></div>
+<div class="bd">
+<div class="row"><span class="d">名称</span><span class="in">liteaiss.event.alarm</span></div>
+<div class="row"><span class="d">分区数</span><div style="display:flex;gap:10px;align-items:center"><span class="in" style="width:80px">6</span><span class="d">副本数</span><span class="in" style="width:80px">3</span><span class="d" style="font-size:12px">（3 个 Broker，副本数最多 3）</span></div></div>
+<div class="row"><span class="d">保留时间</span><div class="seg"><span>1 天</span><span class="on">7 天</span><span>30 天</span><span>自定义</span></div></div>
+<div class="row" style="align-items:start"><span class="d" style="padding-top:6px">其他配置</span><div><table class="kv">
+<tr><td><span class="in">cleanup.policy</span></td><td><span class="in">delete ▾</span></td><td class="d">✕</td></tr>
+<tr><td><span class="in">max.message.bytes</span></td><td><span class="in">2097152</span></td><td class="d">✕</td></tr>
+</table><span class="btn" style="margin-top:6px">＋ 添加配置项</span></div></div>
+</div>
+<div class="ft"><span class="btn">取消</span><span class="btn pri">创建</span></div>
+</div>
+<div class="dlg" style="left:820px;top:520px;width:740px">
+<div class="dh"><b>右键 Topic 菜单</b></div>
+<div class="bd" style="line-height:2.1">
+<div>发送消息…　<span class="d">（已有）</span></div>
+<div><b style="color:#fff">＋ 修改配置…</b>　<span class="d">保留时间、cleanup.policy 等</span></div>
+<div>扩分区…　<span class="d">（已有）</span></div>
+<div><b style="color:#fff">＋ 清空消息…</b>　<span class="d">按分区删到最新 Offset，需要输入连接名</span></div>
+<div style="color:#ef6b6b">删除 Topic…　<span class="d">（已有）</span></div>
+<div style="border-top:1px solid #232a34;margin-top:6px;padding-top:6px"><b style="color:#fff">＋ 右键消费组：新建消费组（指定起始位置）/ 重置 Offset / 删除空闲消费组</b></div>
+</div>
+</div>
+</body></html>

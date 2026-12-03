@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.work{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0}
+.ot{border-right:1px solid #232a34;background:#12151b;display:grid;grid-template-rows:auto auto 1fr;min-height:0;font-size:12.5px}
+.ot .top{padding:10px;border-bottom:1px solid #232a34;display:flex;gap:6px}
+.ot .top .in{flex:1;background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:5px 10px;color:#6b7684}
+.ot .tg{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #1d232c;font-size:11.5px}
+.ot .tg span{padding:2px 9px;border-radius:10px;border:1px solid #2a323d;color:#8b95a3}.ot .tg .on{border-color:#2e8b5f;color:#4cc38a;background:#1a2a22}
+.ot{min-width:0;overflow:hidden}
+.tr{padding:6px 4px;overflow:hidden;min-width:0}
+.n{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;white-space:nowrap;min-width:0}
+.n small{flex:none}
+.n small{margin-left:auto;color:#5b6572;font-size:11px}
+.n.sel{background:#1b2a3a;color:#fff}
+.n .ic{width:14px;text-align:center;color:#6b7684}
+.l1{padding-left:22px}.l2{padding-left:38px}.l3{padding-left:54px}
+.sysdb{color:#6b7684}
+.right{display:grid;grid-template-rows:36px minmax(0,1fr);min-height:0;min-width:0}
+.bar .btn,.ot .tg span{white-space:nowrap}
+.st{display:flex;background:#12151b;border-bottom:1px solid #232a34;font-size:12.5px}
+.st span{padding:0 14px;display:flex;align-items:center;gap:6px;color:#8b95a3;border-right:1px solid #1d232c}
+.st .on{background:#0f1115;color:#fff;box-shadow:inset 0 -2px 0 #4cc38a}
+.st .x{color:#4b5563;margin-left:4px}
+.tb{display:grid;grid-template-rows:44px 40px minmax(0,1fr) 40px!important;min-height:0}
+.bar{display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid #232a34;height:44px}
+.bar .btn{padding:4px 10px}
+.bar .nm{font-family:Consolas,monospace;color:#fff;font-size:13.5px}
+.filt{display:flex;gap:6px;align-items:center;padding:0 14px;height:40px;border-bottom:1px solid #1d232c;background:#12151b}
+.filt .in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:4px 10px;font-family:Consolas,monospace;color:#c9d1d9;font-size:12px}
+.grid{overflow:hidden}
+.grid table td{font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px;white-space:nowrap}
+.grid th{position:relative}
+.grid th small{color:#5b6572;margin-left:4px;font-weight:400}
+.grid tr.ed td{background:#2a2414}
+.grid td.ch{background:#3a2f14;color:#ffd27a;outline:1px solid #8a6a20}
+.grid td.nul{color:#5b6572;font-style:italic}
+.pk{color:#e0a84a;font-size:10px;margin-right:3px}
+.foot{display:flex;align-items:center;gap:12px;padding:0 14px;border-top:1px solid #232a34;background:#12151b;font-size:12px;color:#8b95a3}
+.pend{position:absolute;right:24px;bottom:62px;width:470px;background:#1a1f27;border:1px solid #2c3540;border-radius:8px;padding:14px 16px;box-shadow:0 12px 40px #000a}
+.pend b{color:#fff}
+.pend pre{background:#0f1115;border-radius:5px;padding:8px 10px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:11.5px;color:#9fb6cc;margin:8px 0;white-space:pre-wrap;line-height:1.55}
+</style></head><body><div class="app" style="position:relative">
+<div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d">文件</span><span class="d">会话</span><span class="d">视图</span><span class="d">工具</span><div class="search">搜索主机、命令、文件… <kbd>Ctrl K</kbd></div><div class="win">─ ☐ ✕</div></div>
+<div class="body">
+<div class="rail"><div class="on">▤</div><div>⌘</div><div>⇅</div><div>🔑</div><div>⏱</div><div style="margin-top:auto;margin-bottom:10px">⚙</div></div>
+<div class="side">
+<h4>项目 <span>⇩ 导入　＋ 新建</span></h4>
+<div class="grp">▾ 某市智慧园区</div>
+<div class="h i1"><span class="tag t-prod">生产</span><small>3</small></div>
+<div class="h i2"><span class="ty ty-ssh">SSH</span>app-01</div>
+<div class="h i2 sel"><span class="ty ty-my">MY</span>mysql-prod</div>
+<div class="h i2"><span class="ty ty-pg">PG</span>pg-prod</div>
+<div class="h i1"><span class="tag t-test">测试</span></div>
+</div>
+<div class="main">
+<div class="tabs"><div class="tab"><span class="ty ty-ssh">SSH</span>app-01<span class="x">✕</span></div><div class="tab on"><span class="ty ty-my">MY</span>mysql-prod<span class="tag t-prod">生产</span><span class="x">✕</span></div></div>
+<div class="work">
+<div class="ot">
+<div class="top"><span class="in">⌕ 搜索表、视图、列…</span><span class="btn" style="padding:4px 9px">⟳</span></div>
+<div class="tg"><span class="on">表</span><span>视图</span><span>函数</span><span>存储过程</span><span>☐ 系统库</span></div>
+<div class="tr">
+<div class="n"><span class="ic">▾</span>🛢 park_iot<small>12 张表 · 1.8 GB</small></div>
+<div class="n l1"><span class="ic">▾</span>▦ 表<small>9</small></div>
+<div class="n l2"><span class="ic"></span>▦ t_alarm_log<small>380 万</small></div>
+<div class="n l2 sel"><span class="ic">▾</span>▦ t_device<small>8,412</small></div>
+<div class="n l3 d"><span class="pk">🔑</span>id · bigint</div>
+<div class="n l3 d">device_id · varchar(32)</div>
+<div class="n l3 d">area · varchar(16)</div>
+<div class="n l3 d">status · varchar(8)</div>
+<div class="n l3 d">last_seen · datetime</div>
+<div class="n l2"><span class="ic"></span>▦ t_gate_record<small>1,204 万</small></div>
+<div class="n l2"><span class="ic"></span>▦ t_user<small>326</small></div>
+<div class="n l2 d"><span class="ic"></span>… 还有 4 张</div>
+<div class="n l1"><span class="ic">▸</span>👁 视图<small>2</small></div>
+<div class="n l1"><span class="ic">▸</span>ƒ 函数 / 存储过程<small>3</small></div>
+<div class="n"><span class="ic">▸</span>🛢 park_report<small>6 张表</small></div>
+<div class="n"><span class="ic">▸</span>🛢 nacos_config<small>12 张表</small></div>
+<div class="n sysdb"><span class="ic">▸</span>🛢 mysql<small>系统库</small></div>
+</div>
+</div>
+<div class="right">
+<div class="st"><span>⌨ 查询 1</span><span class="on">▦ t_device <span class="x">✕</span></span><span>▦ t_alarm_log <span class="x">✕</span></span><span class="d">＋ 新查询</span></div>
+<div class="tb" style="grid-template-rows:44px 40px minmax(0,1fr) 40px">
+<div class="bar"><span class="nm">park_iot.t_device</span><span class="d" style="font-size:12px">InnoDB · utf8mb4 · 8,412 行 · 2.1 MB</span>
+<span style="margin-left:auto" class="btn" style="padding:4px 10px">数据</span><span class="btn">结构</span><span class="btn">索引</span><span class="btn">DDL</span><span class="btn">⇩ 导出</span></div>
+<div class="filt"><span class="d" style="font-size:12px">WHERE</span><span class="in" style="flex:1">status = 'OFFLINE' AND area LIKE 'A%'</span><span class="d" style="font-size:12px">排序</span><span class="in" style="width:170px">last_seen DESC</span><span class="btn pri" style="padding:4px 12px">应用</span></div>
+<div class="grid"><table>
+<tr><th style="width:36px">#</th><th><span class="pk">🔑</span>id <small>bigint</small></th><th>device_id <small>varchar</small></th><th>type</th><th>area</th><th>status</th><th>ip</th><th>last_seen <small>datetime</small></th><th>remark</th></tr>
+<tr><td class="d">1</td><td>1024</td><td>CAM-A3-017</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>10.20.5.17</td><td>2026-11-24 09:41:07</td><td class="nul">NULL</td></tr>
+<tr class="ed"><td class="d">2</td><td>1031</td><td>CAM-A3-021</td><td>CAM</td><td>A区</td><td class="ch">ONLINE</td><td>10.20.5.21</td><td>2026-11-24 09:39:18</td><td class="ch">已更换电源适配器</td></tr>
+<tr><td class="d">3</td><td>1088</td><td>CAM-A1-102</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>10.20.5.102</td><td>2026-11-24 09:36:44</td><td class="nul">NULL</td></tr>
+<tr><td class="d">4</td><td>1142</td><td>GATE-A2-004</td><td>GATE</td><td>A区</td><td class="r">OFFLINE</td><td>10.20.6.4</td><td>2026-11-24 09:35:02</td><td>北门闸机</td></tr>
+<tr><td class="d">5</td><td>1167</td><td>NVR-A-02</td><td>NVR</td><td>A区</td><td class="r">OFFLINE</td><td>10.20.7.2</td><td>2026-11-24 09:31:47</td><td class="nul">NULL</td></tr>
+<tr><td class="d">6</td><td>1203</td><td>CAM-A4-033</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>10.20.5.33</td><td>2026-11-24 09:28:10</td><td class="nul">NULL</td></tr>
+<tr><td class="d">7</td><td>1219</td><td>CAM-A4-041</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>10.20.5.41</td><td>2026-11-24 09:20:55</td><td>待巡检</td></tr>
+<tr><td class="d">8</td><td>1240</td><td>CAM-A2-008</td><td>CAM</td><td>A区</td><td class="r">OFFLINE</td><td>10.20.5.8</td><td>2026-11-24 09:12:31</td><td class="nul">NULL</td></tr>
+</table></div>
+<div class="foot"><span>第 1 页 · 每页 200 行 · 共 23 行</span><span class="y">● 1 行有 2 处未提交的修改</span><span style="margin-left:auto" class="btn">＋ 新增行</span><span class="btn">撤销修改</span><span class="btn pri">提交修改…</span></div>
+</div>
+</div>
+</div>
+</div></div>
+<div class="pend"><b>提交修改 · mysql-prod（生产）</b><div class="d" style="font-size:12px;margin-top:6px">将执行以下 SQL，只按主键更新这一行：</div>
+<pre>UPDATE `park_iot`.`t_device`
+SET `status` = 'ONLINE', `remark` = '已更换电源适配器'
+WHERE `id` = 1031;</pre>
+<div class="d" style="font-size:12px;line-height:1.7">表没有主键时不允许直接编辑，只能用 SQL。生产环境要输入连接名确认。</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><span class="btn">取消</span><span class="btn dan">确认提交</span></div></div>
+<div class="status"><span class="g">● 已连接</span><span>MySQL 8.0.36</span><span>经 jump-01 隧道</span><span>TLS · verify-full</span><span style="margin-left:auto">生产环境 · 写操作需确认</span></div>
+</div></body></html>

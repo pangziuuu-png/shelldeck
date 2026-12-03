@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{height:auto;overflow:visible;background:#05070a;width:1600px}
+.cap{color:#fff;font-size:15px;font-weight:700;margin:22px 30px 6px}
+.capd{color:#8b95a3;font-size:12.5px;margin:0 30px 12px;line-height:1.7}
+.shot{margin:0 30px;border:1px solid #2a323d;border-radius:8px;overflow:hidden;height:700px}
+.shot .app{height:700px;grid-template-rows:38px 1fr}
+.shot .body{grid-template-columns:52px 1fr}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #232a34}
+.ph b{color:#fff;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;min-height:0;height:calc(100% - 85px)}
+.col{padding:16px 20px;overflow:hidden}
+.col+.col{border-left:1px solid #232a34}
+.ct{color:#fff;font-weight:600;font-size:13.5px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.cd{color:#6b7684;font-size:12px;margin-bottom:12px;line-height:1.6}
+.on-badge{font-size:11px;padding:1px 8px;border-radius:10px;background:#1f2a24;color:#4cc38a;font-weight:600}
+.card{background:#14181e;border:1px solid #232a34;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.big{font-family:Consolas,"Microsoft YaHei",monospace;font-size:20px;color:#fff;letter-spacing:.5px}
+.code{font-family:Consolas,monospace;font-size:26px;color:#4cc38a;letter-spacing:6px;font-weight:700}
+.kv{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;font-size:12.5px;align-items:center}
+.kv .k{color:#8b95a3}
+.in{background:#0f1115;border:1px solid #2a323d;border-radius:5px;padding:6px 10px;color:#c9d1d9;font-size:12.5px}
+.ips div{font-family:Consolas,monospace;font-size:12.5px;color:#c9d1d9;padding:2px 0}
+.ips small{color:#5b6572;margin-left:8px;font-family:"Microsoft YaHei"}
+.req{border-color:#2e4a3c;background:#13201a}
+.prog{height:6px;background:#232a34;border-radius:3px;overflow:hidden;margin:6px 0 4px}.prog i{display:block;height:100%;background:#4cc38a}
+.row3{display:grid;grid-template-columns:1fr 110px 120px;gap:8px}
+.lab{font-size:11.5px;color:#8b95a3;margin-bottom:4px}
+.dz{border:1.5px dashed #2a323d;border-radius:8px;padding:22px;text-align:center;color:#6b7684;font-size:12.5px;margin:12px 0}
+.dz b{color:#c9d1d9}
+.fl{font-size:12.5px}
+.fl div{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #1d232c}
+.fl span:last-child{margin-left:auto;color:#6b7684}
+.seg{display:inline-flex;border:1px solid #2a323d;border-radius:6px;overflow:hidden;font-size:12px}
+.seg span{padding:5px 12px;color:#8b95a3}.seg .on{background:#1f2a24;color:#4cc38a}
+.hist div{display:flex;gap:10px;font-size:12px;padding:5px 0;border-bottom:1px solid #1d232c;color:#8b95a3}
+.hist b{color:#c9d1d9;font-weight:500}
+.note{margin:16px 30px;font-size:12.5px;line-height:1.85;color:#c9d1d9}
+.note b{color:#e0a84a}
+.mini{margin:0 30px;display:grid;grid-template-columns:560px 1fr;gap:24px}
+.dlg{background:#161a21;border:1px solid #2a323d;border-radius:10px;overflow:hidden}
+.dh{padding:12px 16px;border-bottom:1px solid #232a34;color:#fff;font-weight:600}
+.db{padding:14px 16px;font-size:12.5px}
+.df{padding:10px 16px;border-top:1px solid #232a34;display:flex;gap:8px;justify-content:flex-end;background:#12151b}
+</style></head><body>
+
+<div class="cap">① 左侧图标栏新增「⇵ 局域网传输」：左边「接收」，右边「发送」</div>
+<div class="capd">不广播、不扫描。接收方点「开启接收」才监听一个端口，把屏幕上的 IP、端口、配对码告诉发送方；发送方手动填。传完 / 关闭 / 10 分钟没动静自动关掉。</div>
+<div class="shot"><div class="app">
+  <div class="title"><div class="logo">◆ Shell<b>Deck</b></div><span class="d" style="font-size:12px">v0.14</span></div>
+  <div class="body">
+    <div class="rail"><div>▤</div><div>🏠</div><div>⌘</div><div>⇄</div><div class="on">⇵</div><div>🔑</div><div>⏱</div></div>
+    <div class="main" style="display:block"><div class="tabs" style="height:36px"><div class="tab">🏠 主页</div><div class="tab on">⇵ 局域网传输</div></div>
+      <div class="ph"><b>局域网传输</b><span class="d" style="font-size:12px">点对点直连，加密传输，不经过任何服务器</span></div>
+      <div class="two">
+        <div class="col">
+          <div class="ct">接收 <span class="on-badge">● 接收中 · 9:41 后自动关闭</span><span style="margin-left:auto" class="btn dan">停止接收</span></div>
+          <div class="cd">把下面的地址和配对码告诉发送方（比如飞书发给他）。配对码用一次就失效。</div>
+          <div class="card">
+            <div class="kv">
+              <span class="k">本机地址</span><div class="ips"><div>192.168.1.23 <small>以太网</small></div><div>10.8.0.6 <small>VPN</small></div></div>
+              <span class="k">端口</span><div><span class="big">47321</span> <span class="d" style="font-size:11.5px;margin-left:8px">可在开启前修改</span></div>
+              <span class="k">配对码</span><div><span class="code">482913</span> <span class="d" style="font-size:11.5px;margin-left:8px">⧉ 复制地址和码</span></div>
+              <span class="k">保存到</span><div style="display:flex;gap:8px;align-items:center"><span class="in mono" style="flex:1">C:\Users\Administrator\Desktop\收到的文件</span><span class="btn">更改…</span></div>
+            </div>
+          </div>
+          <div class="card req">
+            <div style="display:flex;align-items:center;gap:8px"><b style="color:#fff">李四（LISI-PC · 192.168.1.40）想发给你</b></div>
+            <div class="fl" style="margin:8px 0">
+              <div>📁 certs-uat\ <span class="d">7 个文件</span><span>24 KB</span></div>
+              <div>📦 liteaiss-2026-11-25.sdpack <span class="d">项目包</span><span>4 KB</span></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">拒绝</span><span class="btn pri">接收</span></div>
+          </div>
+          <div class="lab">最近收到</div>
+          <div class="hist">
+            <div><b>deploy-v2.3.tar.gz</b><span>来自 王五 · 1.2 GB</span><span style="margin-left:auto">10:20 · 📂</span></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="ct">发送</div>
+          <div class="cd">填对方屏幕上显示的地址、端口和配对码。</div>
+          <div class="row3">
+            <div><div class="lab">对方 IP</div><div class="in mono">192.168.1.40</div></div>
+            <div><div class="lab">端口</div><div class="in mono">47321</div></div>
+            <div><div class="lab">配对码</div><div class="in mono">••••••</div></div>
+          </div>
+          <div style="margin-top:12px" class="seg"><span class="on">文件 / 文件夹</span><span>项目包</span></div>
+          <div class="dz">把要发的<b>文件</b>或<b>文件夹</b>拖到这里，或 <span style="color:#5aa9ff">选择文件…</span> <span style="color:#5aa9ff">选择文件夹…</span></div>
+          <div class="fl">
+            <div>📄 nacos-config.zip <span>18 MB</span></div>
+            <div>📄 deploy.sh <span>3 KB</span></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px"><span class="btn pri">发送 2 个文件（18 MB）</span></div>
+          <div class="card" style="margin-top:14px">
+            <div style="display:flex;font-size:12.5px"><b style="color:#fff">正在发送给 192.168.1.40</b><span style="margin-left:auto" class="d">62% · 11.2 MB/s · 剩 1 秒</span></div>
+            <div class="prog"><i style="width:62%"></i></div>
+            <div style="display:flex;font-size:11.5px" class="d">nacos-config.zip<span style="margin-left:auto;color:#ef6b6b">取消</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="cap" style="margin-top:26px">② 导出项目时也能直接发过去</div>
+<div class="capd">导出窗口里「导出到」下面加一个「直接发给…」：填对方 IP、端口、配对码，导出完直接发送，不用再找文件。</div>
+<div class="mini">
+  <div class="dlg">
+    <div class="dh">导出项目「liteaiss」</div>
+    <div class="db">
+      <div class="kv" style="grid-template-columns:80px 1fr">
+        <span class="k">导出到</span><div style="display:flex;gap:8px"><span class="in mono" style="flex:1">C:\Users\Administrator\Desktop</span><span class="btn">更改文件夹…</span></div>
+        <span class="k">直接发给</span><div class="row3"><span class="in mono">192.168.1.40</span><span class="in mono">47321</span><span class="in mono">配对码</span></div>
+      </div>
+      <div class="d" style="font-size:11.5px;margin:6px 0 0 90px">可选。不填就只保存到文件夹。项目包本身仍加密，对方导入时还要输导出口令。</div>
+    </div>
+    <div class="df"><span class="btn">关闭</span><span class="btn pri">导出并发送</span></div>
+  </div>
+  <div></div>
+</div>
+
+<div class="note"><b>要点</b><br>
+1. 完全手动：不广播、不扫描，平时不监听任何端口；只有接收方点「开启接收」时才监听，10 分钟没动静、传完或关闭页面自动停止。<br>
+2. 端口默认 47321，开启前可改，避开客户网络里被占用或被禁的端口。本机有多块网卡（有线、VPN）时全部列出来，告诉对方能通的那个。<br>
+3. 配对码 6 位、用一次就失效，连续输错 5 次就停止接收。传输走 TLS 加密，局域网里别人截不到内容，也冒充不了。<br>
+4. 收文件前接收方必须点「接收」，不会被人塞文件；文件夹保持原来的目录结构，同名文件自动加 (2)，不覆盖。<br>
+5. 支持大文件（几 GB 的安装包），有进度和速度，可以取消。<br>
+6. 第一次开启接收时 Windows 防火墙会问是否允许，点「允许」；发送方不用。
+</div>
+</body></html>
