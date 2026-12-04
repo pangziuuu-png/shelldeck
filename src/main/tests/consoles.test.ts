@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
 import { AppData, Connection } from '../types';
-import { BUILTIN_TEMPLATES, templates, saveTemplate, deleteTemplate, resetTemplates, templateUrl, resolve, saveEntry, deleteEntry, pruneEntries, probe, ipSource } from '../consoles';
+import { BUILTIN_TEMPLATES, templates, saveTemplate, deleteTemplate, resetTemplates, templateUrl, resolve, saveEntry, deleteEntry, pruneEntries, probe, ipSource, siblingEntries, saveEntryEverywhere } from '../consoles';
 
 function data(): AppData {
   return {
@@ -102,4 +102,51 @@ test('probe: TCP connect only', async () => {
   srv.close();
   const bad = await probe('127.0.0.1', port, 1000);
   assert.equal(bad.ok, false);
+});
+
+test('edit everywhere: copies in the other envs get the new name / url / note / viaJump; IP source stays', () => {
+  const d = data();
+  d.connections = [ssh('s1', 'prod', '10.0.0.1'), ssh('s2', 'test', '10.0.1.1'), ssh('s2b', 'test', '10.0.1.2'), ssh('s3', 'dev', '10.0.2.1')];
+  const added = saveEntry(d, { id: '', envId: 'prod', name: 'Nacos', url: 'http://{ip}:8848/nacos' }, ['test', 'dev']);
+  assert.equal(added.length, 3);
+  const testCopy = d.consoles!.find((x) => x.envId === 'test')!;
+  testCopy.ipFrom = 's2b'; // pinned to the second SSH in 测试
+  // Another project's Nacos must not be touched.
+  d.projects.push({ id: 'p2', name: 'other', owner: 'personal', code: 'O', codeConfirmed: true });
+  d.envs.push({ id: 'x', projectId: 'p2', name: '生产', kind: 'prod' });
+  saveEntry(d, { id: '', envId: 'x', name: 'Nacos', url: 'http://{ip}:8848/nacos' });
+
+  const main = added[0];
+  const sibs = siblingEntries(d, main.id);
+  assert.deepEqual(sibs.map((x) => x.envId).sort(), ['dev', 'test']);
+  const r = saveEntryEverywhere(d, { ...main, name: 'Nacos 控制台', url: 'http://{ip}:18848/nacos', note: 'nacos/nacos', viaJump: true }, sibs.map((x) => x.id));
+  assert.deepEqual(r.updated.sort(), ['开发', '测试'].sort());
+  assert.deepEqual(r.skipped, []);
+  for (const env of ['prod', 'test', 'dev']) {
+    const c = d.consoles!.find((x) => x.envId === env)!;
+    assert.equal(c.name, 'Nacos 控制台');
+    assert.equal(c.url, 'http://{ip}:18848/nacos');
+    assert.equal(c.note, 'nacos/nacos');
+    assert.equal(c.viaJump, true);
+  }
+  assert.equal(d.consoles!.find((x) => x.envId === 'test')!.ipFrom, 's2b', 'per-env IP source kept');
+  assert.equal(resolve(d, d.consoles!.find((x) => x.envId === 'test')!).url, 'http://10.0.1.2:18848/nacos');
+  assert.equal(d.consoles!.find((x) => x.envId === 'x')!.url, 'http://{ip}:8848/nacos', 'other project untouched');
+  // Only listed siblings change.
+  const r2 = saveEntryEverywhere(d, { ...d.consoles!.find((x) => x.id === main.id)!, url: 'http://{ip}:9999' }, [sibs[0].id]);
+  assert.equal(r2.updated.length, 1);
+  // An id that isn't a sibling is ignored (no cross-project edits through this call).
+  const foreign = d.consoles!.find((x) => x.envId === 'x')!;
+  saveEntryEverywhere(d, { ...d.consoles!.find((x) => x.id === main.id)!, url: 'http://{ip}:1' }, [foreign.id]);
+  assert.equal(d.consoles!.find((x) => x.id === foreign.id)!.url, 'http://{ip}:8848/nacos');
+});
+
+test('edit everywhere: rename that clashes in a sibling env is skipped and reported', () => {
+  const d = data();
+  const [main] = saveEntry(d, { id: '', envId: 'prod', name: 'Nacos', url: 'http://{ip}:8848/nacos' }, ['test']);
+  saveEntry(d, { id: '', envId: 'test', name: 'Kibana', url: 'http://{ip}:5601' });
+  const sibs = siblingEntries(d, main.id);
+  const r = saveEntryEverywhere(d, { ...main, name: 'Kibana' }, sibs.map((x) => x.id));
+  assert.deepEqual(r.skipped, ['测试']);
+  assert.equal(d.consoles!.filter((x) => x.envId === 'test' && x.name === 'Nacos').length, 1, 'copy left as it was');
 });

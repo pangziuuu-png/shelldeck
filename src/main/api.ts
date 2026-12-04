@@ -20,6 +20,7 @@ import { connectChain, resolveJumps, Tunnel, forgetHostKey } from './ssh';
 import {
   BUILTIN_TEMPLATES, templates as consoleTemplates, saveTemplate as saveConsoleTemplate, deleteTemplate as deleteConsoleTemplate,
   resetTemplates as resetConsoleTemplates, resolve as resolveConsole, saveEntry as saveConsole, deleteEntry as deleteConsole,
+  siblingEntries as siblingConsoles, saveEntryEverywhere as saveConsoleEverywhere,
   pruneEntries as pruneConsoles, probe as probeConsole, ipSource as ipSourceOf,
 } from './consoles';
 import fs from 'node:fs';
@@ -1807,6 +1808,22 @@ export class Api {
     }
     this.store.save();
     return added;
+  }
+  /** Same-named copies of this console in the project's other environments. */
+  consoleSiblings(id: string) {
+    const d = this.store.data;
+    return siblingConsoles(d, id).map((x) => ({ id: x.id, envId: x.envId, envName: d.envs.find((e) => e.id === x.envId)?.name ?? '', url: x.url }));
+  }
+  /** Save an edit to a console and apply it to the chosen copies in other environments. */
+  consoleSaveEverywhere(e: ConsoleEntry, siblingIds: string[]) {
+    const d = this.store.data;
+    const prev = (d.consoles ?? []).find((x) => x.id === e.id);
+    if (!prev) throw new Error('控制台不存在');
+    this.editable(projectOfEnv(d, prev.envId));
+    for (const id of siblingIds) this.editable(projectOfEnv(d, (d.consoles ?? []).find((x) => x.id === id)?.envId));
+    const r = saveConsoleEverywhere(d, e, siblingIds);
+    this.store.save();
+    return r;
   }
   consoleDelete(id: string) {
     this.editable(projectOfEnv(this.store.data, (this.store.data.consoles ?? []).find((x) => x.id === id)?.envId));

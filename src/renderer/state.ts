@@ -42,7 +42,21 @@ export interface Data { projects: Project[]; envs: Env[]; connections: Conn[]; c
 export const S = {
   data: null as unknown as Data,
   async reload() {
-    S.data = await call<Data>('data');
+    const next = await call<Data>('data');
+    // Open tabs hold the Conn object they were created with (`readonly conn`). Reusing the same
+    // objects means an edit (host, port, name, 只读) reaches every open tab, instead of the tab
+    // keeping the settings from when it opened (user report 2026-12-04).
+    if (S.data) {
+      const byId = new Map(S.data.connections.map((c) => [c.id, c]));
+      next.connections = next.connections.map((c) => {
+        const old = byId.get(c.id);
+        if (!old) return c;
+        // Drop keys the new copy no longer has (e.g. 不保存密码 switched off), then copy the new values in.
+        for (const k of Object.keys(old)) if (!(k in c)) delete (old as any)[k];
+        return Object.assign(old, c);
+      });
+    }
+    S.data = next;
     for (const f of listeners) f();
   },
   conn(id: string) {

@@ -127,6 +127,41 @@ export function saveEntry(d: AppData, e: ConsoleEntry, alsoEnvIds: string[] = []
   return added;
 }
 
+/**
+ * Copies of a console in the other environments of the same project: same name (that's how
+ * 「同时加到本项目的其他环境」 made them). Used to apply an edit everywhere (user request 2026-12-04).
+ */
+export function siblingEntries(d: AppData, id: string): ConsoleEntry[] {
+  const me = (d.consoles ?? []).find((x) => x.id === id);
+  if (!me) return [];
+  const pid = d.envs.find((e) => e.id === me.envId)?.projectId;
+  const envs = new Set(d.envs.filter((e) => e.projectId === pid && e.id !== me.envId).map((e) => e.id));
+  return (d.consoles ?? []).filter((x) => x.id !== me.id && envs.has(x.envId) && x.name.trim() === me.name.trim());
+}
+
+/**
+ * Save an edit and copy the shared fields to the given sibling entries. Per-environment fields stay:
+ * the environment, the SSH that supplies {ip}, and the tree group. A sibling whose new name would
+ * clash with another console in its environment is skipped and reported.
+ */
+export function saveEntryEverywhere(d: AppData, e: ConsoleEntry, siblingIds: string[]): { saved: ConsoleEntry; updated: string[]; skipped: string[] } {
+  const before = (d.consoles ?? []).find((x) => x.id === e.id);
+  if (!before) throw new Error('控制台不存在');
+  const allowed = new Set(siblingEntries(d, e.id).map((x) => x.id));
+  const [saved] = saveEntry(d, e);
+  const updated: string[] = [], skipped: string[] = [];
+  for (const id of siblingIds) {
+    if (!allowed.has(id)) continue;
+    const i = d.consoles!.findIndex((x) => x.id === id);
+    const sib = d.consoles![i];
+    const envName = d.envs.find((x) => x.id === sib.envId)?.name ?? '';
+    if (d.consoles!.some((x) => x.id !== sib.id && x.envId === sib.envId && x.name.trim() === saved.name)) { skipped.push(envName); continue; }
+    d.consoles![i] = { ...sib, name: saved.name, url: saved.url, note: saved.note, viaJump: saved.viaJump, abbr: saved.abbr };
+    updated.push(envName);
+  }
+  return { saved, updated, skipped };
+}
+
 export function deleteEntry(d: AppData, id: string) {
   d.consoles = (d.consoles ?? []).filter((x) => x.id !== id);
 }

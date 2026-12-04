@@ -1,5 +1,5 @@
-import { h, typeTag } from './util';
-import { S, type Conn } from './state';
+import { h, clear, typeTag } from './util';
+import { S, onChange, type Conn } from './state';
 import { icon, type IconName } from './icons';
 
 /**
@@ -8,18 +8,27 @@ import { icon, type IconName } from './icons';
  * Replaces the floating buttons each tab used to draw over its content.
  */
 export function connBar(c: Conn, right: (Node | false | null | undefined)[]): HTMLElement {
-  const env = S.envOf(c);
-  const jumps = (c.jumpChain ?? []).map((id) => S.conn(id)?.name).filter(Boolean) as string[];
-  return h('div', { class: 'ctool' },
-    h('span', { class: 'who' },
-      typeTag(c.type),
-      h('span', { class: 'nm', title: c.name }, c.name),
+  const who = h('span', { class: 'who' });
+  const paint = () => {
+    // Read the current connection: an edit while the tab is open must show here
+    // (user report 2026-12-04 — the header kept the old host / port / name).
+    const cur = S.conn(c.id) ?? c;
+    const env = S.envOf(cur);
+    const jumps = (cur.jumpChain ?? []).map((id) => S.conn(id)?.name).filter(Boolean) as string[];
+    clear(who,
+      typeTag(cur.type),
+      h('span', { class: 'nm', title: cur.name }, cur.name),
       env && h('span', { class: `tag t-${env.kind}` }, env.name),
-      c.readOnly && h('span', { class: 'tag t-ro' }, '只读'),
-      (c as any).tls?.enabled && h('span', { class: 'tag t-muted' }, icon('lock'), 'TLS'),
-      h('span', { class: 'hp' }, `${c.username ? c.username + '@' : ''}${c.host}:${c.port}`),
-      jumps.length > 0 && h('span', { class: 'tag t-muted', title: `经 ${jumps.join(' → ')}` }, icon('hop'), '经跳板')),
-    h('span', { class: 'r' }, ...right));
+      cur.readOnly && h('span', { class: 'tag t-ro' }, '只读'),
+      (cur as any).tls?.enabled && h('span', { class: 'tag t-muted' }, icon('lock'), 'TLS'),
+      h('span', { class: 'hp' }, `${cur.username ? cur.username + '@' : ''}${cur.host}:${cur.port}`),
+      jumps.length > 0 && h('span', { class: 'tag t-muted', title: `经 ${jumps.join(' → ')}` }, icon('hop'), '经跳板'));
+  };
+  paint();
+  const bar = h('div', { class: 'ctool' }, who, h('span', { class: 'r' }, ...right));
+  // Repaint while the tab is open; stop once it's gone.
+  onChange(() => { if (bar.isConnected) paint(); });
+  return bar;
 }
 
 /** Small icon-only button for the header strip. */

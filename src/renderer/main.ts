@@ -1094,6 +1094,15 @@ function openPanel(kind: string) {
 function openConn(connId: string, focus = true, at?: number) {
   const c = S.conn(connId);
   if (!c) return;
+  // A tab of this connection that failed to connect (wrong password, wrong port…): opening again
+  // replaces it with a fresh one built from the current settings, in the same place, instead of
+  // stacking a second "(2)" tab next to the broken one (user report 2026-12-04).
+  const failed = views.find((v) => v.connId === connId && !v.split && viewState.get(v.id) === 'warn');
+  if (failed) {
+    const pos = views.indexOf(failed);
+    closeView(failed.id);
+    at ??= pos;
+  }
   const env = S.envOf(c);
   const tab = c.type === 'ssh' ? new ShellTab(c) : c.type === 'redis' ? new RedisTab(c) : c.type === 'kafka' ? new KafkaTab(c) : c.type === 'nacos' ? new NacosTab(c) : c.type === 'es' ? new EsTab(c) : c.type === 'zk' ? new ZkTab(c) : new SqlTab(c);
   const dot = h('span', { class: 'dot off' });
@@ -1108,6 +1117,16 @@ function openConn(connId: string, focus = true, at?: number) {
   // Number duplicate tabs of the same connection so they're distinguishable.
   const n = views.filter((v) => v.connId === connId && !v.split).length;
   const nm = h('span', { class: 'nm' }, n ? `${c.name} (${n + 1})` : c.name);
+  // The tab follows a rename in the editor (unless the user renamed the tab itself).
+  let custom = false;
+  let shownName = c.name;
+  onChange(() => {
+    const cur = S.conn(connId);
+    if (!cur || custom || !nm.isConnected || cur.name === shownName) return;
+    nm.textContent = nm.textContent!.replace(shownName, cur.name);
+    view.label = nm.textContent;
+    shownName = cur.name;
+  });
   // tab-tt is the part of the tab that shrinks: only the name is cut off (…), never the status dot,
   // the type tag, the 生产 tag or the tab's ✕. The full name is in the tooltip.
   const title = h('span', { class: 'tab-tt', title: `${c.name}\n${c.host}:${c.port}` }, dot, typeTag(c.type), nm,
@@ -1119,7 +1138,7 @@ function openConn(connId: string, focus = true, at?: number) {
     title,
     pane: tab.el,
     label: nm.textContent ?? c.name,
-    setLabel: (s) => { nm.textContent = s; view.label = s; },
+    setLabel: (s) => { nm.textContent = s; view.label = s; custom = true; },
     focus: () => tab.focus(),
     dispose: () => tab.dispose(),
     visibility: tab instanceof ShellTab ? () => tab.visibilityChanged() : undefined,

@@ -156,6 +156,10 @@ export async function editConsole(envId: string, existing?: ConsoleEntry) {
   const note = h('input', { class: 'in', value: existing?.note ?? '', placeholder: '可选，比如测试账号 nacos / nacos' }) as HTMLInputElement;
   const viaJump = h('input', { type: 'checkbox', checked: !!existing?.viaJump }) as HTMLInputElement;
   const alsoAll = h('input', { type: 'checkbox', checked: isNew && siblings.length > 0, disabled: !isNew || !siblings.length }) as HTMLInputElement;
+  // Editing: the same-named copies in the project's other environments (made by 「同时加到其他环境」).
+  // An edit goes to them too by default (user request 2026-12-04); IP source stays per environment.
+  const copies = !isNew ? await call<{ id: string; envId: string; envName: string; url: string }[]>('consoleSiblings', existing!.id).catch(() => []) : [];
+  const syncAll = h('input', { type: 'checkbox', checked: copies.length > 0 }) as HTMLInputElement;
   const preview = h('div', { class: 'cs-prev' });
   const tplGrid = h('div', { class: 'cs-tpl' });
 
@@ -166,6 +170,11 @@ export async function editConsole(envId: string, existing?: ConsoleEntry) {
     const needs = url.value.includes('{ip}');
     clear(preview,
       h('div', null, '这个环境会打开：', needs && !me ? h('span', { class: 'r' }, '没有 SSH 连接，取不到 {ip}') : h('b', { class: 'g mono' }, fill(me?.host))),
+      !isNew && syncAll.checked && copies.map((c) => {
+        const pin = list.entries.find((x) => x.id === c.id)?.ipFrom;
+        const o = sshFor(c.envId, pin);
+        return h('div', null, h('span', { class: 'd' }, `${c.envName}：`), needs && !o ? h('span', { class: 'd' }, '没有 SSH 连接，取不到 {ip}') : h('span', { class: 'mono', style: { color: 'var(--text-code)' } }, fill(o?.host)));
+      }),
       alsoAll.checked && siblings.map((s) => {
         const o = sshFor(s.id);
         const dup = list.entries.some((x) => x.envId === s.id && x.name === name.value.trim());
@@ -188,6 +197,7 @@ export async function editConsole(envId: string, existing?: ConsoleEntry) {
   for (const el of [name, url, note]) el.addEventListener('input', drawPreview);
   ipFrom.onchange = drawPreview;
   alsoAll.onchange = drawPreview;
+  syncAll.onchange = drawPreview;
   if (isNew) drawTpl();
   drawPreview();
 
@@ -211,7 +221,9 @@ export async function editConsole(envId: string, existing?: ConsoleEntry) {
     h('div', { class: 'row' }, h('label', null, '备注'), h('div', null, note,
       h('div', { class: 'y', style: { fontSize: '11.5px', marginTop: '4px' } }, '备注是明文保存的，别放生产环境的密码'))),
     h('label', { class: 'pk-ck' }, viaJump, h('span', null, '本机访问不通，', h('b', null, '经跳板机打开'), '（自动经这个环境的 SSH 建端口转发，再打开 localhost）')),
-    h('label', { class: 'pk-ck' }, alsoAll, h('span', null, `同时加到本项目的其他环境${siblings.length ? `（${siblings.map((s) => s.name).join('、')}）` : ''}，IP 各自取各环境的 SSH 连接`)),
+    isNew
+      ? h('label', { class: 'pk-ck' }, alsoAll, h('span', null, `同时加到本项目的其他环境${siblings.length ? `（${siblings.map((s) => s.name).join('、')}）` : ''}，IP 各自取各环境的 SSH 连接`))
+      : copies.length > 0 && h('label', { class: 'pk-ck cs-sync' }, syncAll, h('span', null, `同时改其他环境的「${existing!.name}」（${copies.map((c) => c.envName).join('、')}），各环境的 IP 来源不变`)),
     preview);
 
   await modal(isNew ? `添加服务 · ${envLabel(env.id)}` : `编辑「${existing!.name}」`, body, [
@@ -220,6 +232,12 @@ export async function editConsole(envId: string, existing?: ConsoleEntry) {
       const entry: ConsoleEntry = { id: existing?.id ?? '', envId: env.id, name: name.value, url: url.value, ipFrom: ipFrom.value || undefined, note: note.value, viaJump: viaJump.checked, abbr: existing?.abbr ?? cache!.templates.find((t) => t.key === tplKey)?.abbr };
       const m = /:(\d+)(\/[^?#]*)?/.exec(url.value.replace('{ip}', 'x'));
       const remember = tplKey && m ? { key: tplKey, port: Number(m[1]), path: m[2] && m[2] !== '/' ? m[2] : '' } : undefined;
+      if (!isNew && syncAll.checked && copies.length) {
+        const r = await call<{ updated: string[]; skipped: string[] }>('consoleSaveEverywhere', entry, copies.map((c) => c.id));
+        await reloadConsoles();
+        toast(`已保存，并同步到 ${r.updated.join('、') || '0 个环境'}${r.skipped.length ? `；${r.skipped.join('、')} 已有同名控制台，没改` : ''}`, r.skipped.length ? 'err' : 'ok');
+        return true;
+      }
       const added = await call<ConsoleEntry[]>('consoleSave', entry, alsoAll.checked ? siblings.map((s) => s.id) : [], remember);
       await reloadConsoles();
       toast(isNew ? `已添加到 ${added.length} 个环境` : '已保存', 'ok');
