@@ -1,3 +1,4 @@
+import { javaTool } from './javaTool';
 import { h, clear, toast } from './util';
 import { paintJson } from './codeEditor';
 import { netProbeView, type NetProbeOpts } from './netProbe';
@@ -13,9 +14,10 @@ import {
  * 工具箱 (design/v26-tools.html). Everything runs locally; nothing is sent anywhere or saved to disk.
  * Inputs live only in this tab's memory and are gone when the tab closes.
  */
-type ToolId = 'pkgs' | 'net' | 'json' | 'diff' | 'b64' | 'url' | 'jwt' | 'hash' | 'time' | 'subnet' | Tool2Id;
+type ToolId = 'pkgs' | 'java' | 'net' | 'json' | 'diff' | 'b64' | 'url' | 'jwt' | 'hash' | 'time' | 'subnet' | Tool2Id;
 const TOOLS: { id: ToolId; group: string; icon: string; name: string; keys: string; isNew?: boolean }[] = [
   { id: 'pkgs', group: '下载', icon: '⇩', name: '软件下载', keys: '下载 软件 工具包 安装包 离线 rpm wireshark notepad 7zip jdk k3s docker 上传 服务器 package', isNew: true },
+  { id: 'java', group: '诊断', icon: 'J', name: 'Java 诊断', keys: 'java jvm jstack jmap jcmd 线程 dump 死锁 崩溃 hs_err gc 内存 泄漏 oom 异常 堆栈 thread deadlock crash', isNew: true },
   { id: 'net', group: '网络', icon: '◎', name: '网络探测', keys: 'ping telnet 端口 port dns 探测 网络 通不通 nc' },
   { id: 'json', group: '格式', icon: '{ }', name: 'JSON 格式化', keys: 'json 格式化 压缩 转义' },
   { id: 'xml', group: '格式', icon: '⇄X', name: 'JSON ⇄ XML', keys: 'xml json 转换 soap webservice', isNew: true },
@@ -80,6 +82,7 @@ export function toolsPanel(open: ToolId = 'json', prefill: NetProbeOpts = {}): H
 const BUILD: Record<ToolId, () => HTMLElement> = {
   ...TOOLS2,
   pkgs: () => pkgTool(),
+  java: () => javaTool(),
   net: () => h('div', { class: 'tl-tool' },
     head('网络探测', 'Ping、端口通不通、DNS 解析 —— 可以从本机，也可以从已连上的服务器'),
     netProbeView(netPrefill)),

@@ -7,6 +7,7 @@ import { inspectPem, fingerprintPem, scanCertFiles, ScanItem } from './certs';
 import { planExport, buildPack, sealPack, openPack, previewImport, applyPack, ExportOpts, ApplyChoice, Pack } from './pack';
 import { Receiver, Sender, DEFAULT_PORT, localAddresses, expandPaths } from './lan';
 import { MONITOR_SCRIPT, parseSample, findings, RawCounters, Thresholds, DEFAULT_THRESHOLDS } from './monitor';
+import { LIST_SCRIPT as JD_LIST_SCRIPT, parseProcList, buildSteps, explainFailure, JavaProc, CollectItem } from './javacollect';
 import {
   checkHost, parsePorts, parseRemotePorts, parseRemoteDns, parseListen, parsePing, remotePortScript,
   remotePingScript, remoteListenScript, remoteDnsScript, portName,
@@ -739,6 +740,73 @@ export class Api {
       this.store.addHistory({ connId, kind: 'shell', text: `[工具包] 上传 ${path.basename(l.file)} → ${remote}${postCmd ? `；${postCmd}` : ''}` });
       return { remote, sha256: got, output: out };
     } finally { s.close(); if (c.askPassword) this.forgetOneTime(c.id); }
+  }
+
+  // ---- Java 诊断 · 从服务器采集 (javacollect.ts, design/v42-java.html) ----
+  /** One SSH connection per collection, kept while the dialog is open so the steps reuse it. */
+  private jdSessions = new Map<string, { s: ShellSession; me: string; connId: string; procs: JavaProc[] }>();
+  /**
+   * Connect and list the Java processes. Read-only commands only, so 只读 connections are allowed.
+   * Returns a job id used by the following calls; jdClose() ends it.
+   */
+  async jdOpen(connId: string, oneTimePassword?: string) {
+    const c = this.conn(connId);
+    if (c.type !== 'ssh') throw new Error('只能从 SSH 连接采集');
+    const blocked = useBlock(projectOfConn(this.store.data, connId));
+    if (blocked) throw blocked;
+    this.notLocked(projectOfConn(this.store.data, connId));
+    const s = new ShellSession(this.store, c);
+    this.oneTimeFor(c, oneTimePassword);
+    try {
+      await s.connectOnly();
+      const who = await s.exec('id -un 2>/dev/null || whoami', 10000);
+      const me = who.stdout.trim().split('\n')[0] || (c.username ?? '');
+      const list = await s.exec(JD_LIST_SCRIPT, 20000, 1024 * 1024);
+      const procs = parseProcList(list.stdout);
+      const job = randomUUID();
+      this.jdSessions.set(job, { s, me, connId, procs });
+      this.store.addHistory({ connId, kind: 'shell', text: `[Java 诊断] 列出 Java 进程（${procs.length} 个）` });
+      return { job, me, procs };
+    } catch (e) {
+      s.close();
+      if (c.askPassword) this.forgetOneTime(c.id);
+      throw e;
+    }
+  }
+  /** Build the steps for a process (so the dialog can show them before running). */
+  jdSteps(job: string, pid: number, items: CollectItem[], dumps = 3) {
+    const j = this.jdSessions.get(job);
+    if (!j) throw new Error('采集已结束，请重新打开');
+    const p = j.procs.find((x) => x.pid === pid);
+    if (!p) throw new Error('进程不在列表里，请刷新');
+    return buildSteps(p, j.me, items, dumps).map((x) => ({ id: x.id, label: x.label, kind: x.kind }));
+  }
+  /** Run one step. The renderer drives the order and the pauses between thread dumps. */
+  async jdRun(job: string, pid: number, items: CollectItem[], dumps: number, stepId: string) {
+    const j = this.jdSessions.get(job);
+    if (!j) throw new Error('采集已结束，请重新打开');
+    const p = j.procs.find((x) => x.pid === pid);
+    if (!p) throw new Error('进程不在列表里，请刷新');
+    const st = buildSteps(p, j.me, items, dumps).find((x) => x.id === stepId);
+    if (!st) throw new Error('没有这一步');
+    const t0 = Date.now();
+    try {
+      const r = await j.s.exec(st.cmd, st.timeoutMs, st.maxBytes);
+      const bad = explainFailure(r.stdout, r.code);
+      const looksOk = st.kind === 'threads' ? /java\.lang\.Thread\.State:/.test(r.stdout) : st.kind === 'histo' ? /#instances/.test(r.stdout) : st.kind === 'hserr' ? /fatal error/i.test(r.stdout) : st.kind === 'flags' ? /@@FLAGS|@@CMDLINE/.test(r.stdout) : r.stdout.length > 0;
+      if (st.kind === 'threads' && looksOk) this.store.addHistory({ connId: j.connId, kind: 'shell', text: `[Java 诊断] ${st.label} · ${p.name} (${p.pid})` });
+      return { ok: looksOk && !(bad && !looksOk), text: r.stdout, error: looksOk ? undefined : bad ?? (r.stdout.trim().slice(0, 300) || `命令失败（退出码 ${r.code}）`), ms: Date.now() - t0, bytes: Buffer.byteLength(r.stdout) };
+    } catch (e: any) {
+      return { ok: false, text: '', error: e.message, ms: Date.now() - t0, bytes: 0 };
+    }
+  }
+  jdClose(job: string) {
+    const j = this.jdSessions.get(job);
+    if (!j) return;
+    this.jdSessions.delete(job);
+    j.s.close();
+    const c = this.store.data.connections.find((x) => x.id === j.connId);
+    if (c?.askPassword) this.forgetOneTime(c.id);
   }
 
   async sftpUpload(sid: string, local: string, remoteDir: string, jobId: string) {

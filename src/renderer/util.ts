@@ -87,11 +87,18 @@ export async function call<T = any>(method: string, ...args: unknown[]): Promise
   if (!r.ok && r.projectLocked && unlockPrompt && method !== 'unlockProject') {
     if (await unlockPrompt(r.projectLocked)) r = await window.sd.call<T>(method, ...args);
   }
-  // A connection that asks for its password every time: openSession(connId, cols, rows, password).
-  if (!r.ok && r.needPassword && connPasswordPrompt && method === 'openSession') {
+  // A connection that asks for its password every time. The first argument is the connection id;
+  // the password goes where that method expects it (openSession takes cols/rows in between).
+  const PW_AT: Record<string, number> = { openSession: 3, jdOpen: 1 };
+  if (!r.ok && r.needPassword && connPasswordPrompt && PW_AT[method] !== undefined) {
     const pw = await connPasswordPrompt(String(args[0]));
-    if (pw !== undefined) r = await window.sd.call<T>(method, args[0], args[1] ?? 120, args[2] ?? 32, pw);
-    else r = { ok: false, error: '已取消' };
+    if (pw === undefined) r = { ok: false, error: '已取消' };
+    else {
+      const next = [...args];
+      if (method === 'openSession') { next[1] ??= 120; next[2] ??= 32; }
+      next[PW_AT[method]] = pw;
+      r = await window.sd.call<T>(method, ...next);
+    }
   }
   if (!r.ok) throw new ApiError(r.error ?? '未知错误', r.guard);
   return r.value as T;
