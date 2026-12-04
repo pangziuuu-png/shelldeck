@@ -13,6 +13,7 @@ import iconv from 'iconv-lite';
 import { repairMojibake, type Enc } from './tools2';
 import { parseCertificates } from './certparse';
 
+import { planDataDir, migrate } from './datadir';
 /** Portable build (electron-builder sets PORTABLE_EXECUTABLE_DIR) or a data folder / flag next to the exe. */
 function isPortable() {
   const exeDir = process.env.PORTABLE_EXECUTABLE_DIR ?? path.dirname(app.getPath('exe'));
@@ -21,18 +22,36 @@ function isPortable() {
 let updater: Updater | undefined;
 
 /**
- * Portable mode: if a "data" folder (or portable.flag) sits next to the exe,
- * keep everything there so the tool can live on a USB stick.
+ * One data folder for the installed and the portable build (datadir.ts, user report 2026-12-04).
+ * USB-stick mode (data next to the exe) only with a portable.flag file there.
+ * Resolved once per start; old portable data is copied over the first time.
  */
+let dataDirCache: string | undefined;
+/** Set when this start moved data, so the window can say so once. */
+let migratedFrom: string | undefined;
 function dataDir(): string {
-  // Test hook: run an installed build against a throwaway data dir (never the user's real data).
-  if (process.env.SHELLDECK_TEST_DATA_DIR) return process.env.SHELLDECK_TEST_DATA_DIR;
+  if (dataDirCache) return dataDirCache;
   const exeDir = process.env.PORTABLE_EXECUTABLE_DIR ?? path.dirname(app.getPath('exe'));
-  const portable = path.join(exeDir, 'ShellDeckData');
-  if (process.env.PORTABLE_EXECUTABLE_DIR || fs.existsSync(portable) || fs.existsSync(path.join(exeDir, 'portable.flag'))) {
-    return portable;
+  const standard = path.join(app.getPath('userData'), 'data');
+  // Where earlier portable runs may have left data: next to this exe, and next to the exe the
+  // desktop folder usually holds (copied there by tools/copy-release.js).
+  // SHELLDECK_TEST_OLD_DATA: test-only, an extra old folder to look in (the e2e test points the
+  // standard folder at a temp --user-data-dir and must never see the real desktop).
+  const candidates = process.env.SHELLDECK_TEST_OLD_DATA
+    ? [process.env.SHELLDECK_TEST_OLD_DATA]
+    : [path.join(app.getPath('desktop'), 'shelldeck', 'ShellDeckData'), path.join(app.getPath('downloads'), 'ShellDeckData')];
+  const plan = planDataDir({ standard, exeDir, portableBuild: !!process.env.PORTABLE_EXECUTABLE_DIR, testDir: process.env.SHELLDECK_TEST_DATA_DIR, candidates });
+  if (plan.kind === 'migrate') {
+    try { migrate(plan.from, plan.dir); migratedFrom = plan.from; }
+    catch (e) {
+      // Never start on an empty store because the copy failed: use the old folder as it is.
+      console.error('data migration failed', e);
+      dataDirCache = plan.from;
+      return plan.from;
+    }
   }
-  return path.join(app.getPath('userData'), 'data');
+  dataDirCache = plan.dir;
+  return plan.dir;
 }
 
 let win: BrowserWindow | null = null;
@@ -107,7 +126,7 @@ async function waitForPreviousInstance() {
 // One running copy per data folder: a second launch (double-click, shortcut) focuses the first one.
 // Skipped while a self-update hands over, where the old process holds the lock until it quits.
 const handingOver = !!process.env.SHELLDECK_RESTARTED_FROM;
-if (!handingOver && !process.env.SHELLDECK_TEST_DATA_DIR && !app.requestSingleInstanceLock()) {
+if (!handingOver && !process.env.SHELLDECK_TEST_DATA_DIR && !process.env.SHELLDECK_TEST_OLD_DATA && !app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
@@ -278,7 +297,7 @@ app.whenReady().then(async () => {
     updater.check(true).then((s) => { if (s.phase === 'available') updater!.download(); }).catch(() => {});
   }
   const up = updater;
-  const upInfo = () => ({ version: up.version, portable: up.portable, config: (({ deviceId, ...c }) => ({ ...c, deviceId: `${deviceId.slice(0, 8)}…` }))(up.config()), state: up.state, builtin: up.cfg.builtin() });
+  const upInfo = () => ({ version: up.version, portable: up.portable, dataDir: dataDir(), migratedFrom, config: (({ deviceId, ...c }) => ({ ...c, deviceId: `${deviceId.slice(0, 8)}…` }))(up.config()), state: up.state, builtin: up.cfg.builtin() });
   ipcMain.handle('update:info', () => upInfo());
   ipcMain.handle('update:check', async () => { await up.check(true); return upInfo(); });
   ipcMain.handle('update:download', () => { up.download(); return true; });

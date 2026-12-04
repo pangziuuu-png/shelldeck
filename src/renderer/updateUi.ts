@@ -27,6 +27,16 @@ export async function initUpdateUi(titleBar: HTMLElement) {
   window.sd.on('update:state', (s: UpdateStateT) => { state = s; if (s.phase === 'available') cardHidden = false; render(); });
   try { info = await window.sd.update.info(); state = info.state; } catch { /* old preload in tests */ }
   render();
+  // This start moved the data from the old portable folder (main/datadir.ts): say so once.
+  const moved = (info as any)?.migratedFrom as string | undefined;
+  if (moved) {
+    modal('数据位置已统一', h('div', { style: { lineHeight: '1.8', fontSize: '13px' } },
+      h('div', null, '安装版和便携版现在使用同一个数据位置，升级、换版本都不会再「丢数据」。'),
+      h('div', { class: 'd', style: { marginTop: '8px' } }, '已从'), h('div', { class: 'mono', style: { wordBreak: 'break-all' } }, moved),
+      h('div', { class: 'd' }, '复制到'), h('div', { class: 'mono', style: { wordBreak: 'break-all' } }, (info as any).dataDir),
+      h('div', { class: 'd', style: { marginTop: '8px' } }, '原来的文件夹保留作为备份，里面放了一个「已迁移-MOVED.txt」说明。')),
+      [{ label: '知道了', kind: 'pri' }], 520);
+  }
 }
 
 export async function refreshInfo() { info = await window.sd.update.info(); state = info.state; render(); return info; }
