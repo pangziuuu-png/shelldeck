@@ -456,7 +456,8 @@ export class Api {
   }
 
   // ---- sessions ----
-  async openSession(connId: string, cols = 120, rows = 32, oneTimePassword?: string) {
+  /** `initialDb`: PostgreSQL only — the database to open when the connection doesn't name one. */
+  async openSession(connId: string, cols = 120, rows = 32, oneTimePassword?: string, initialDb?: string) {
     const c = this.conn(connId);
     const blocked = useBlock(projectOfConn(this.store.data, connId));
     if (blocked) throw blocked;
@@ -502,7 +503,8 @@ export class Api {
       setTimeout(() => {
         if (early && early.length) this.emit('shell:data', sid, early.join(''));
       }, 0);
-    } else await s.open();
+    } else if (s instanceof SqlSession) await s.open(typeof initialDb === 'string' ? initialDb : undefined);
+    else await s.open();
     this.sessions.set(sid, s);
     this.touch(c);
     const info = s instanceof RedisSession ? `Redis ${s.info}` : s instanceof SqlSession || s instanceof KafkaSession || s instanceof NacosSession || s instanceof EsSession || s instanceof ZkSession ? s.version : '';
@@ -1152,6 +1154,20 @@ export class Api {
   }
   sqlObjects(sid: string, db: string) {
     return this.session(sid, SqlSession).objects(db);
+  }
+  // ---- PostgreSQL: databases vs schemas (user request 2026-12-04) ----
+  /** The PG databases on this server, and which one the session is on. MySQL returns []. */
+  sqlPgDatabases(sid: string) {
+    return this.session(sid, SqlSession).pgDatabases();
+  }
+  /** Reconnect the session to another PG database; the tab stays open. Returns the new database. */
+  async sqlPgSwitch(sid: string, db: string) {
+    const s = this.session(sid, SqlSession);
+    await s.switchDatabase(db);
+    return { db: s.pgDb! };
+  }
+  sqlPgCurrent(sid: string) {
+    return this.session(sid, SqlSession).pgDb;
   }
   sqlColumns(sid: string, db: string, table: string) {
     return this.session(sid, SqlSession).columns(db, table);

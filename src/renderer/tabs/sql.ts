@@ -63,6 +63,14 @@ export class SqlTab {
   private treeBox: HTMLElement;
   private body = h('div', { class: 'sq-body' });
   private dbSel!: HTMLSelectElement;
+  /** PostgreSQL database picker (above the schema picker); unused for MySQL. */
+  private pgSel!: HTMLSelectElement;
+  private pgDbs: { name: string; size?: number; current: boolean; canConnect: boolean }[] = [];
+  /** The PG database this session is connected to. */
+  private pgDb?: string;
+  private get isPg() { return this.conn.type === 'pg'; }
+  private get lastDbKey() { return `sd.sql.pgdb.${this.conn.id}`; }
+  private get lastSchemaKey() { return `sd.sql.pgschema.${this.conn.id}.${this.pgDb ?? ''}`; }
   private filterIn!: HTMLInputElement;
   /** The database the list shows; queries run against it (USE / search_path) when it isn't the default. */
   private curDb?: string;
@@ -93,10 +101,16 @@ export class SqlTab {
   constructor(readonly conn: Conn) {
     // Design (2026-11-30): a database picker on top, then a flat list of tables (with row counts),
     // 视图, 函数 / 过程. A filter box shows only when the list is long.
-    this.dbSel = h('select', { class: 'in', 'aria-label': '数据库', onchange: () => this.pickDb(this.dbSel.value) }) as HTMLSelectElement;
+    this.dbSel = h('select', { class: 'in', 'aria-label': this.isPg ? '模式' : '数据库', onchange: () => this.pickDb(this.dbSel.value) }) as HTMLSelectElement;
+    // PostgreSQL only: a server holds several databases, each with its own schemas (all usually
+    // called `public`), and one connection sees one database — so switching reconnects.
+    this.pgSel = h('select', { class: 'in', 'aria-label': '数据库', onchange: () => this.pickPgDb(this.pgSel.value) }) as HTMLSelectElement;
     this.filterIn = h('input', { class: 'in', placeholder: '筛选表…', hidden: true, oninput: (e: any) => { this.filter = e.target.value.trim().toLowerCase(); this.drawTree(); } }) as HTMLInputElement;
     this.treeBox = h('div', { class: 'sq-left dbtree' },
-      h('div', { class: 'hd' }, this.dbSel, this.filterIn),
+      h('div', { class: 'hd' },
+        this.isPg && h('div', { class: 'sq-pick' }, h('label', null, '数据库'), this.pgSel),
+        this.isPg ? h('div', { class: 'sq-pick' }, h('label', null, '模式'), this.dbSel) : this.dbSel,
+        this.filterIn),
       this.tree);
     const right = h('div', { class: 'sq-right' }, this.body);
     const row = h('div', { class: 'sq-main' });
@@ -121,8 +135,11 @@ export class SqlTab {
 
   private async connect() {
     try {
-      const r = await call<{ sid: string; info: string; hops: string[] }>('openSession', this.conn.id);
+      // PG without a configured database: reopen the one used last time on this connection.
+      const lastDb = this.isPg && !this.conn.database ? localStorage.getItem(this.lastDbKey) ?? undefined : undefined;
+      const r = await call<{ sid: string; info: string; hops: string[] }>('openSession', this.conn.id, 120, 32, undefined, lastDb);
       this.sid = r.sid;
+      if (this.isPg) this.pgDb = await call<string>('sqlPgCurrent', this.sid);
       this.onTitle?.('ok');
       // Jump hosts, TLS and read-only are tags in the header strip already; show the server version.
       clear(this.status, r.info);
@@ -140,6 +157,16 @@ export class SqlTab {
     this.objs.clear();
     this.cols.clear();
     this.treeErr = undefined;
+    if (this.isPg) {
+      this.pgDbs = await call<typeof this.pgDbs>('sqlPgDatabases', this.sid).catch(() => []);
+      // First time, no database configured, landed on the maintenance db `postgres`: if there's exactly
+      // one business database, go there (what the user meant). With several, they pick.
+      if (!this.conn.database && this.pgDb === 'postgres' && !localStorage.getItem(this.lastDbKey)) {
+        const biz = this.pgDbs.filter((d) => d.canConnect && d.name !== 'postgres');
+        if (biz.length === 1) { await this.switchPg(biz[0].name, false); return; }
+      }
+      this.drawPgSel();
+    }
     try {
       this.dbs = await call<DbNode[]>('sqlDatabases', this.sid);
     } catch (e: any) {
@@ -147,8 +174,14 @@ export class SqlTab {
       this.treeErr = e.message;
     }
     if (!this.curDb || !this.dbs.some((d) => d.name === this.curDb)) {
-      const want = this.conn.database || (this.conn.type === 'pg' ? 'public' : undefined);
-      this.curDb = (this.dbs.find((d) => d.name === want) ?? this.dbs.find((d) => !d.system) ?? this.dbs[0])?.name;
+      const remembered = this.isPg ? localStorage.getItem(this.lastSchemaKey) : null;
+      const want = (this.isPg ? remembered || 'public' : this.conn.database) || undefined;
+      // A schema with tables beats an empty `public` (common: everything lives in a business schema).
+      const hasTables = (n?: string) => !!n && (this.dbs.find((d) => d.name === n)?.tables ?? 0) > 0;
+      const firstFull = this.dbs.find((d) => !d.system && d.tables > 0)?.name;
+      const pick = this.isPg && !remembered && !hasTables(want) && firstFull ? firstFull : want;
+      this.curDb = (this.dbs.find((d) => d.name === pick) ?? this.dbs.find((d) => !d.system) ?? this.dbs[0])?.name;
+      if (this.isPg && this.curDb && this.curDb !== 'public' && this.sid) await call('sqlRun', this.sid, this.useStmt(this.curDb)).catch(() => undefined);
     }
     this.drawDbSel();
     if (this.curDb) await this.loadObjs(this.curDb);
@@ -163,9 +196,49 @@ export class SqlTab {
     this.dbSel.title = this.curDb ?? '';
   }
 
+  /** PG database picker, with sizes; databases this account can't CONNECT to are shown disabled. */
+  private drawPgSel() {
+    const list = this.pgDbs.length ? this.pgDbs : this.pgDb ? [{ name: this.pgDb, current: true, canConnect: true } as (typeof this.pgDbs)[number]] : [];
+    clear(this.pgSel, ...list.map((d) => h('option', { value: d.name, selected: d.name === this.pgDb || undefined, disabled: !d.canConnect || undefined },
+      `${d.name}${d.size != null ? `（${fmtBytes(d.size)}）` : ''}${d.canConnect ? '' : '（无权限）'}`)));
+    this.pgSel.title = this.pgDb ?? '';
+  }
+
+  private async pickPgDb(db: string) {
+    if (db === this.pgDb) return;
+    await this.switchPg(db, true);
+  }
+
+  /** Reconnect to another PG database and reload the schema list; the editor text stays. */
+  private async switchPg(db: string, remember: boolean) {
+    if (!this.sid) return;
+    const before = this.pgDb;
+    clear(this.tree, h('div', { class: 'd', style: { padding: '10px' } }, `正在切换到 ${db}…`));
+    try {
+      const r = await call<{ db: string }>('sqlPgSwitch', this.sid, db);
+      this.pgDb = r.db;
+      if (remember || !this.conn.database) localStorage.setItem(this.lastDbKey, r.db);
+    } catch (e: any) {
+      toast(e.message, 'err');
+      this.pgDb = before;
+      this.drawPgSel();
+      this.drawTree();
+      return;
+    }
+    // Different database: different schemas and tables. Close the open table (it belonged to the old one).
+    this.curDb = undefined;
+    this.selTable = undefined;
+    this.tableView?.dispose();
+    this.tableView = undefined;
+    this.showBelow(null);
+    await this.reload();
+    toast(`已切换到数据库 ${db}`, 'ok');
+  }
+
   private async pickDb(db: string) {
     if (db === this.curDb) return;
     this.curDb = db;
+    if (this.isPg) localStorage.setItem(this.lastSchemaKey, db);
     this.filter = '';
     this.filterIn.value = '';
     this.dbSel.title = db;

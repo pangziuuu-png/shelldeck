@@ -62,10 +62,65 @@ export class SqlSession {
     return this.ep?.hops ?? [];
   }
 
-  async open() {
+  /**
+   * PostgreSQL: the database this client is connected to. One PG connection sees one database
+   * (each has its own schemas, usually all called `public`), so switching means reconnecting.
+   * Starts as the connection's database, or `initialDb` (last used), or `postgres`.
+   */
+  pgDb?: string;
+  /** Password read once at open() so switching databases doesn't need the vault again (askPassword). */
+  private pgPassword = '';
+
+  /** PG databases on the server this account may connect to (template0/1 left out). */
+  async pgDatabases(): Promise<{ name: string; size?: number; current: boolean; canConnect: boolean }[]> {
+    if (!this.pgc) return [];
+    const r = await this.pgc.query(
+      `SELECT d.datname AS name, has_database_privilege(d.datname, 'CONNECT') AS ok,
+              CASE WHEN has_database_privilege(d.datname, 'CONNECT') THEN pg_database_size(d.datname) END AS sz
+         FROM pg_database d WHERE NOT d.datistemplate AND d.datallowconn ORDER BY d.datname`);
+    return r.rows.map((x: any) => ({ name: x.name, size: x.sz != null ? Number(x.sz) : undefined, current: x.name === this.pgDb, canConnect: !!x.ok }));
+  }
+
+  /** Reconnect this session to another PG database (same host, user, TLS, tunnel, read-only). */
+  async switchDatabase(db: string) {
+    if (this.dialect !== 'pg') throw new Error('只有 PostgreSQL 需要切换数据库');
+    if (!db || db.length > 63) throw new Error('数据库名不对');
+    if (db === this.pgDb && this.pgc) return;
+    const next = await this.pgConnect(db);
+    const old = this.pgc;
+    this.pgc = next;
+    this.pgDb = db;
+    old?.end().catch(() => undefined);
+  }
+
+  private async pgConnect(database: string): Promise<pg.Client> {
+    const c = this.conn;
+    const cl = new pg.Client({
+      host: this.ep.host,
+      port: this.ep.port,
+      user: c.username,
+      password: this.pgPassword,
+      database,
+      ssl: tlsOptions(this.store, c) ?? false,
+      connectionTimeoutMillis: 10000,
+      application_name: 'ShellDeck',
+    });
+    cl.on('error', () => undefined);
+    try {
+      await cl.connect();
+      if (c.readOnly) await cl.query('SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY');
+    } catch (e) {
+      cl.end().catch(() => undefined);
+      throw new Error(`连接数据库 ${database} 失败：${explain(e)}`);
+    }
+    return cl;
+  }
+
+  async open(initialDb?: string) {
     const c = this.conn;
     this.ep = await endpointFor(this.store, c);
     const password = this.store.getSecret('passwords', c.id) ?? '';
+    this.pgPassword = password;
     const ssl = tlsOptions(this.store, c);
     try {
       if (this.dialect === 'mysql') {
@@ -86,21 +141,20 @@ export class SqlSession {
         this.version = `MySQL ${(r as any)[0].v}`;
         if (c.readOnly) await this.my.query('SET SESSION TRANSACTION READ ONLY');
       } else {
-        this.pgc = new pg.Client({
-          host: this.ep.host,
-          port: this.ep.port,
-          user: c.username,
-          password,
-          database: c.database || 'postgres',
-          ssl: ssl ?? false,
-          connectionTimeoutMillis: 10000,
-          application_name: 'ShellDeck',
-        });
-        this.pgc.on('error', () => undefined);
-        await this.pgc.connect();
+        // The configured database wins; otherwise the last one used here; otherwise `postgres`.
+        // A remembered database that's gone (dropped, no CONNECT) falls back instead of failing.
+        const first = c.database || initialDb || 'postgres';
+        try {
+          this.pgc = await this.pgConnect(first);
+          this.pgDb = first;
+        } catch (e) {
+          if (c.database || first === 'postgres') throw e;
+          this.pgc = await this.pgConnect('postgres');
+          this.pgDb = 'postgres';
+        }
         const r = await this.pgc.query('SHOW server_version');
         this.version = `PostgreSQL ${r.rows[0].server_version}`;
-        if (c.readOnly) await this.pgc.query('SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY');
+        void ssl;
       }
     } catch (e) {
       this.close();

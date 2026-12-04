@@ -253,3 +253,6 @@
 .cf-env.on.dev{border-color:#4493f8;background:rgba(68,147,248,.14)}
 .cf-note{display:flex;gap:6px;border:1px solid rgba(229,83,75,.45);background:var(--red-bg);color:var(--red);border-radius:6px;padding:7px 10px;font-size:11.5px;line-height:1.55;margin-top:4px}
 .cf-note.ok{border-color:var(--line);background:var(--bg-2);color:var(--text-2)}
+/* PostgreSQL: database + schema pickers (user request 2026-12-04) */
+.dbtree > .hd .sq-pick { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 6px; }
+.dbtree > .hd .sq-pick label { font-size: 11px; color: var(--text-3); }
