@@ -199,7 +199,7 @@ async function start() {
   // The SSH tab's 探测 panel can hand its result to the toolbox.
   setProbeOpener((prefill) => openToolbox('net', prefill));
   setCreateProjectHook(() => projectDialog());
-  wireProjectPage({ openConn: (id) => openConn(id), newConn: (envId) => newConn(envId), deleteConn: (c) => deleteConn(c), newProject: () => newProject(), openPanel: (k) => openPanel(k), editProject: (id) => projectDialog(id) });
+  wireProjectPage({ openConn: (id) => openConn(id), newConn: (envId) => newConn(envId), deleteConn: (c) => deleteConn(c), newProject: () => newProject(), openPanel: (k) => openPanel(k), editProject: (id) => projectDialog(id), projectMenu: (id, name, x, y) => projectMenu(id, name, x, y), connOnline: (id) => connOnline(id) });
   drawSide();
   reloadConsoles().catch(() => undefined);
   applySide();

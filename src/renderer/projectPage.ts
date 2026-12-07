@@ -5,6 +5,11 @@ import { KIND_LABEL } from './certCenter';
 import { editConnection } from './connEditor';
 import { exportProjectDialog } from './projectPack';
 import { isLocked, unlockDialog, onLockChange } from './projectLockUi';
+import { syncDialog } from './teamSync';
+import { icon } from './icons';
+
+/** New connections from 全部环境 go to 测试 first (safest), else the first env. */
+const defaultEnv = (envs: { id: string; kind: string }[]) => (envs.find((e) => e.kind === 'test') ?? envs[0])?.id;
 
 /**
  * The project page: one place to configure a project. The tree lives in the global sidebar;
@@ -55,24 +60,38 @@ export function projectPanel(): HTMLElement {
   const envTag = (id: string) => h('span', { class: `tag ${ENV_CLASS[envKind(id)]}` }, envName(id));
 
   /** Section header with a count and an optional action. */
-  const sect = (title: string, n: number, act?: Node) => h('div', { class: 'pp-sect' }, title, h('span', { class: 'd' }, String(n)), act);
+  const sect = (title: string, n: number, act?: Node) => h('div', { class: 'pp-sect' }, h('b', null, title), h('span', { class: 'n' }, String(n)), act && h('span', { class: 'r' }, act));
 
-  // ---- 连接 ----
+  // ---- 连接 ---- (card per design: type, name, live dot / address / tags / last used · edit · delete · 打开)
   function connCard(c: Conn) {
-    const open = S.data.envs.find((e) => e.id === c.envId);
-    return h('div', { class: 'pp-card', ondblclick: () => openConnFn?.(c.id) },
-      h('div', { class: 't' }, typeTag(c.type), h('b', null, c.name),
-        c.readOnly && h('span', { class: 'chip ro' }, '只读')),
-      h('div', { class: 'a' }, `${c.username ? c.username + '@' : ''}${c.host}:${c.port}`),
+    const key = c.authMethod === 'key' && c.keyId ? S.data.certs.find((x) => x.id === c.keyId)?.name : undefined;
+    const online = connOnlineFn?.(c.id);
+    const edit = h('button', { class: 'ibtn', title: '编辑', 'aria-label': '编辑', onclick: (e: Event) => { e.stopPropagation(); editConnection(c.envId, c); } }, icon('edit'));
+    const del = h('button', { class: 'ibtn dan', title: '删除', 'aria-label': '删除', onclick: (e: Event) => { e.stopPropagation(); deleteConnFn?.(c); } }, icon('trash'));
+    return h('div', { class: 'pp-card', 'data-card-conn': c.id, ondblclick: () => openConnFn?.(c.id) },
+      h('div', { class: 't' }, typeTag(c.type), h('b', { class: 'od-truncate', title: c.name }, c.name),
+        h('span', { class: `cdot ${online ? 'on' : ''}`, title: online ? '已连接' : '未连接' })),
+      h('div', { class: 'a mono od-truncate', title: addr(c) }, addr(c)),
       h('div', { class: 'm' },
-        !scope().envId && open && envTag(c.envId),
-        c.jumpChain.length > 0 && h('span', { class: 'chip tun' }, `经 ${c.jumpChain.map((id) => S.conn(id)?.name ?? '?').join(' → ')}`),
-        c.tls?.enabled && h('span', { class: 'chip cert' }, 'TLS'),
-        h('span', { class: 'pp-acts' },
-          h('span', { title: '编辑', onclick: (e: Event) => { e.stopPropagation(); editConnection(c.envId, c); } }, '✎'),
-          h('span', { title: '删除', onclick: (e: Event) => { e.stopPropagation(); deleteConnFn?.(c); } }, '🗑')),
-        h('button', { class: 'btn pri pp-open', onclick: () => openConnFn?.(c.id) }, '打开')));
+        !scope().envId && envTag(c.envId),
+        c.readOnly && h('span', { class: 'tag t-ro' }, '只读'),
+        key && h('span', { class: 'tag t-muted', title: `私钥 ${key}` }, `私钥 ${key}`),
+        c.jumpChain.length > 0 && h('span', { class: 'tag t-muted', title: `经 ${c.jumpChain.map((id) => S.conn(id)?.name ?? '?').join(' → ')}` }, `经 ${c.jumpChain.map((id) => S.conn(id)?.name ?? '?').join(' → ')}`),
+        c.tls?.enabled && h('span', { class: 'tag t-muted' }, 'TLS'),
+        c.askPassword && h('span', { class: 'tag t-muted', title: '每次连接时输入密码' }, '不存密码')),
+      h('div', { class: 'f' },
+        h('span', { class: 'dd' }, used(c.lastUsedAt)),
+        h('span', { class: 'sp' }),
+        edit, del,
+        h('button', { class: 'btn sm pri pp-open', onclick: (e: Event) => { e.stopPropagation(); openConnFn?.(c.id); } }, icon('play'), '打开')));
   }
+  const addr = (c: Conn) => `${c.username ? c.username + '@' : ''}${c.host}:${c.port}${c.database ? ` / ${c.database}` : ''}`;
+  /** 「50 分钟前」 like the design; 未使用 for connections never opened. */
+  const used = (t?: number) => {
+    if (!t) return '未使用';
+    const m = Math.round((Date.now() - t) / 60000);
+    return m < 1 ? '刚刚' : m < 60 ? `${m} 分钟前` : m < 1440 ? `${Math.round(m / 60)} 小时前` : `${Math.round(m / 1440)} 天前`;
+  };
 
   function drawConns(body: HTMLElement) {
     const s = scope();
@@ -87,7 +106,7 @@ export function projectPanel(): HTMLElement {
         h('div', null, s.envId ? `在「${envName(s.envId)}」里新建连接，或从 Xshell / 项目包导入` : '选一个环境后新建连接'),
         h('button', { class: 'btn pri', onclick: () => newConnFn?.(s.envId ?? s.envIds[0]) }, '＋ 新建连接')),
       groups.map(([label, list]) => list.length ? [sect(label, list.length), h('div', { class: 'pp-grid' }, list.map(connCard))] : null),
-      all.length > 0 && h('div', { class: 'pp-grid' }, h('div', { class: 'pp-add', onclick: () => newConnFn?.(s.envId ?? s.envIds[0]) }, '＋ 新建连接')));
+      all.length > 0 && h('div', { class: 'pp-grid' }, h('button', { class: 'pp-add', onclick: () => newConnFn?.(s.envId ?? defaultEnv(S.data.envs.filter((e) => s.envIds.includes(e.id)))) }, icon('plus'), '新建连接')));
   }
 
   // ---- 控制台 ----
@@ -190,28 +209,72 @@ export function projectPanel(): HTMLElement {
           h('button', { class: 'btn pri', onclick: () => unlockDialog(pid) }, '解锁项目')));
       return;
     }
+    const p = s.project;
     const conns = s.envIds.flatMap(connsOf).length;
     const cons = s.envIds.flatMap((id) => consolesOf(id)).length;
     const certs = s.envIds.flatMap(certsOf).length;
     const ids = new Set(s.envIds.flatMap(connsOf).map((c) => c.id));
     const fwN = fw.rules.filter((r) => r.via.some((v) => ids.has(v))).length;
-    const ssh = s.envId ? S.data.connections.find((c) => c.envId === s.envId && c.type === 'ssh') : undefined;
     const body = h('div', { class: 'pp-body' });
+    const allEnvs = envsOf(p.id).sort((a, b) => ({ prod: 0, test: 1, dev: 2 } as any)[a.kind] - ({ prod: 0, test: 1, dev: 2 } as any)[b.kind]);
+    const t = p.team;
+    const teamRo = !!t && (!!t.revoked || !!t.readOnly);
+    const ago = (ms?: number) => (ms ? used(ms) : '');
+
+    // Title line: name, code, team tag (design .pp-title)
+    const title = h('div', { class: 'pp-title' },
+      h('h1', { class: 'od-truncate', title: p.name }, p.name),
+      h('span', { class: `pj-code big ${p.codeConfirmed ? '' : 'unc'}`, title: p.codeConfirmed ? `项目编号 ${p.code}（已确认，不能改）` : '自动生成的编号，还没确认，点「项目信息」可以改' }, p.code),
+      t && h('span', { class: `pj-team ${t.revoked ? (t.revoked.reason === 'deleted' ? 'del' : 'lk') : t.readOnly ? 'ro' : 'sync'}`,
+        title: `团队${t.teamName ? `「${t.teamName}」` : ''}项目 · ${t.revoked ? '已失去权限' : t.readOnly ? '只读' : '可编辑'}${t.lastSyncAt ? ` · 上次同步 ${ago(t.lastSyncAt)}` : ''}` },
+        icon('team'), t.revoked ? '已失效' : t.readOnly ? '团队 · 只读' : '团队'));
+    // Meta line: note (customer / contract), team, last sync
+    const meta = [p.note, t && `团队${t.teamName ? `「${t.teamName}」` : ''}${t.lastSyncAt ? ` · 上次同步 ${ago(t.lastSyncAt)}` : ''}`].filter(Boolean) as string[];
+    const metaEl = meta.length ? h('div', { class: 'pp-meta' }, ...meta.flatMap((m, i) => [i ? h('span', { class: 'sep' }, '·') : null, h('span', { class: i === 0 ? 'od-truncate' : '' }, m)])) : null;
+    const moreBtn = h('button', { class: 'ibtn', title: '更多', 'aria-label': '更多', onclick: (e: MouseEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); projectMenuFn?.(p.id, p.name, r.left, r.bottom + 4); } }, icon('more'));
+    const acts = h('div', { class: 'pp-acts' },
+      t && !t.revoked && h('button', { class: 'btn', onclick: () => syncDialog(p.id) }, icon('refresh'), t.readOnly ? '从团队更新' : '和团队同步'),
+      h('button', { class: 'btn', onclick: () => editProjectFn?.(p.id) }, icon('info'), '项目信息'),
+      h('button', { class: 'btn', disabled: !!t && (!!t.revoked || !t.perms?.export) || undefined, title: t && !t.perms?.export ? '没有导出权限' : undefined, onclick: () => exportProjectDialog(p.id) }, icon('export'), '导出'),
+      h('button', { class: 'btn pri', disabled: teamRo || undefined, title: teamRo ? '团队只读项目不能新建' : undefined, onclick: () => newConnFn?.(s.envId ?? defaultEnv(allEnvs)) }, icon('plus'), '新建连接'),
+      moreBtn);
+
+    // Environment chips (design .pp-envs): 全部环境 / 生产 / 测试 / 开发 with connection counts
+    const chip = (envId: string | null, label: string, n: number, kind?: string) =>
+      h('button', { class: 'pp-env', 'data-env': kind, 'data-scope': envId ? undefined : 'all', 'aria-selected': String((envId ?? null) === (s.envId ?? null)),
+        onclick: () => selectNode(envId ? { kind: 'env', id: envId } : { kind: 'project', id: p.id }) },
+        kind && h('span', { class: 'dot' }), h('span', { class: 'nm' }, label), h('span', { class: 'n' }, String(n)));
+    const envChips = h('div', { class: 'pp-envs', role: 'tablist', 'aria-label': '环境' },
+      chip(null, '全部环境', allEnvs.flatMap((e) => connsOf(e.id)).length),
+      allEnvs.map((e) => chip(e.id, e.name, connsOf(e.id).length, e.kind)));
+
+    // Overview per environment (design .pp-ov): {ip}, 保护, 证书
+    const ov = (envId: string) => {
+      const e = S.data.envs.find((x) => x.id === envId)!;
+      const list = connsOf(envId);
+      const ssh = list.find((c) => c.type === 'ssh');
+      const ro = list.filter((c) => c.readOnly).length;
+      const soon = certsOf(envId).filter((c) => c.notAfter && new Date(c.notAfter).getTime() - Date.now() < 30 * 86400000).length;
+      return h('div', { class: 'pp-ov', 'data-env': e.kind, onclick: () => selectNode({ kind: 'env', id: envId }), title: `只看「${e.name}」` },
+        h('div', { class: 'h' }, h('span', { class: `tag ${ENV_CLASS[e.kind]}` }, e.name), h('span', { class: 'dd' }, `${list.length} 个连接`)),
+        h('dl', null,
+          h('dt', null, '{ip}'), h('dd', { class: 'mono' }, ssh ? ssh.host : h('span', { class: 'dd' }, '还没有 SSH')),
+          h('dt', null, '保护'), h('dd', null, !list.length ? h('span', { class: 'dd' }, '—') : ro === list.length ? h('span', { class: 'ok-t' }, icon('shield'), ' 全部只读') : ro ? h('span', { class: 'dd' }, `${ro} 个只读`) : h('span', { class: 'dd' }, '可写')),
+          h('dt', null, '证书'), h('dd', null, soon ? h('span', { class: 'exp-warn' }, `${soon} 张即将到期或已过期`) : h('span', { class: 'dd' }, certsOf(envId).length ? '正常' : '—'))));
+    };
+    const ovs = h('div', { class: 'pp-ovs' }, (s.envId ? [s.envId] : allEnvs.map((e) => e.id)).map(ov));
+
+    // Sub tabs (design .pp-subs)
     const tab = (k: typeof sub, label: string, n: number) =>
-      h('span', { class: sub === k ? 'on' : '', onclick: () => setSub(k) }, label, h('small', null, String(n)));
+      h('button', { role: 'tab', 'aria-selected': String(sub === k), 'data-sub': k, onclick: () => setSub(k) }, label, h('span', { class: 'n' }, String(n)));
+
     clear(el,
-      h('div', { class: 'pp-head' },
-        h('span', { class: 'crumb' }, `${s.project.name} ›`),
-        h('span', { class: `pj-code big ${s.project.codeConfirmed ? '' : 'unc'}`, title: s.project.codeConfirmed ? '项目编号（不能改）' : '自动生成的编号，还没确认，点「项目信息」可以改' }, s.project.code),
-        h('b', null, s.envId ? envName(s.envId) : '全部环境'),
-        h('span', { class: 'd', style: { fontSize: '12px' } },
-          (ssh ? `SSH ${ssh.host} · ` : '') + `${conns} 个连接 · ${cons} 个控制台 · ${certs} 个证书`),
-        h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '8px' } },
-          h('button', { class: 'btn', onclick: () => editProjectFn?.(s.project!.id) }, 'ℹ 项目信息'),
-          h('button', { class: 'btn', onclick: () => exportProjectDialog(s.project!.id) }, '⇪ 导出项目'),
-          h('button', { class: 'btn pri', onclick: () => newConnFn?.(s.envId ?? s.envIds[0]) }, '＋ 新建连接'))),
-      h('div', { class: 'pp-sub' }, tab('conns', '连接', conns), tab('consoles', '控制台', cons), tab('certs', '证书', certs), tab('fw', '端口转发', fwN)),
-      body);
+      h('div', { class: 'pp-head' }, title, metaEl, acts),
+      h('div', { class: 'pp-scroll' },
+        envChips,
+        ovs,
+        h('div', { class: 'subtabs pp-subs', role: 'tablist' }, tab('conns', '连接', conns), tab('consoles', '控制台', cons), tab('certs', '证书', certs), tab('fw', '端口转发', fwN)),
+        body));
     if (sub === 'conns') drawConns(body);
     else if (sub === 'consoles') drawConsoles(body);
     else if (sub === 'certs') drawCerts(body);
@@ -238,6 +301,9 @@ export let deleteConnFn: ((c: Conn) => void) | undefined;
 export let newProjectFn: (() => void) | undefined;
 export let openPanelFn: ((kind: string) => void) | undefined;
 export let editProjectFn: ((id: string) => void) | undefined;
-export function wireProjectPage(w: { openConn: (id: string) => void; newConn: (envId: string) => void; deleteConn: (c: Conn) => void; newProject: () => void; openPanel: (k: string) => void; editProject: (id: string) => void }) {
+export let projectMenuFn: ((id: string, name: string, x: number, y: number) => void) | undefined;
+export let connOnlineFn: ((connId: string) => boolean) | undefined;
+export function wireProjectPage(w: { openConn: (id: string) => void; newConn: (envId: string) => void; deleteConn: (c: Conn) => void; newProject: () => void; openPanel: (k: string) => void; editProject: (id: string) => void; projectMenu?: (id: string, name: string, x: number, y: number) => void; connOnline?: (id: string) => boolean }) {
   openConnFn = w.openConn; newConnFn = w.newConn; deleteConnFn = w.deleteConn; newProjectFn = w.newProject; openPanelFn = w.openPanel; editProjectFn = w.editProject;
+  projectMenuFn = w.projectMenu; connOnlineFn = w.connOnline;
 }
