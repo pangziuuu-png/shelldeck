@@ -38,6 +38,10 @@ function friendly(e: any, host: string): Error {
  * port) while the Host header and TLS SNI still use the real URL, so virtual hosts and HTTPS work.
  */
 export function httpSend(b: Built, insecure: boolean, timeoutMs = 30000, dial?: { host: string; port: number }): Promise<HttpResult> {
+  // Large uploads: once connected, give the server time to receive them (about 1 MB/s floor, up to
+  // 10 minutes). The connect timeout stays as given, so auto-routing still detects "unreachable" fast.
+  const connectMs = timeoutMs;
+  const responseMs = b.body && b.body.length > 1048576 ? Math.max(30000, Math.min(600000, 30000 + (b.body.length / 1048576) * 1000)) : Math.max(timeoutMs, 30000);
   const u = new URL(b.url);
   const isHttps = u.protocol === 'https:';
   const lib = isHttps ? https : http;
@@ -76,13 +80,14 @@ export function httpSend(b: Built, insecure: boolean, timeoutMs = 30000, dial?: 
       });
       res.on('error', (e) => { clearTimeout(t); reject(friendly(e, host)); });
     });
-    req.on('socket', (s) => s.once(isHttps ? 'secureConnect' : 'connect', () => (connected = true)));
     // Before connecting: a short timeout means "unreachable" (lets 'auto' fall back to SSH fast).
-    // After connecting: the full timeout covers a slow server.
-    const t = setTimeout(() => {
+    // After connecting: a longer one covers a slow server (and big uploads).
+    const fire = () => {
       const code = connected ? 'ETIMEDOUT_RESPONSE' : 'CONNECT_TIMEOUT';
-      req.destroy(Object.assign(new Error(connected ? `${host} 在 ${Math.round(timeoutMs / 1000)} 秒内没有响应` : `连接 ${host} 超时`), { code }));
-    }, timeoutMs);
+      req.destroy(Object.assign(new Error(connected ? `${host} 在 ${Math.round(responseMs / 1000)} 秒内没有响应` : `连接 ${host} 超时`), { code }));
+    };
+    let t = setTimeout(fire, connectMs);
+    req.on('socket', (s) => s.once(isHttps ? 'secureConnect' : 'connect', () => { connected = true; clearTimeout(t); t = setTimeout(fire, responseMs); }));
     req.on('error', (e: any) => { clearTimeout(t); reject(e.code === 'ETIMEDOUT_RESPONSE' ? e : friendly(e, host)); });
     if (b.body) req.write(b.body);
     req.end();

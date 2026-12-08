@@ -8,11 +8,15 @@ import { HEADER_NAMES, HEADER_VALUES } from '../httpHints';
 /** Mirrors main/apiclient.ts. */
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
 const METHODS: Method[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
-interface KV { key: string; value: string; on: boolean; desc?: string }
+type ValType = 'string' | 'integer' | 'number' | 'boolean' | 'file';
+interface KV { key: string; value: string; on: boolean; desc?: string; type?: ValType; filename?: string; contentType?: string }
 interface Extract { var: string; from: 'json' | 'header'; path: string; on: boolean }
+type BodyKind = 'none' | 'json' | 'form' | 'multipart' | 'binary' | 'raw' | 'graphql';
+type RawType = 'text' | 'json' | 'xml' | 'html' | 'javascript';
 interface Req {
   id: string; projectId: string; folder: string; name: string; method: Method; url: string;
-  params: KV[]; headers: KV[]; bodyKind: 'none' | 'json' | 'form' | 'raw'; body: string; form: KV[];
+  params: KV[]; headers: KV[]; bodyKind: BodyKind; body: string; form: KV[];
+  rawType?: RawType; binaryPath?: string; graphqlVars?: string;
   auth: { kind: 'none' | 'basic' | 'bearer'; user?: string; pass?: string; token?: string };
   route: 'auto' | 'direct' | 'ssh'; insecure: boolean; extract: Extract[]; updatedAt: number;
 }
@@ -20,7 +24,17 @@ interface Var { name: string; secret: boolean; values: Record<string, string> }
 interface Hist { id: string; envId: string; at: number; method: Method; url: string; status?: number; ms?: number; error?: string; req: Omit<Req, 'id' | 'updatedAt'> }
 interface Extracted { var: string; ok: boolean; value?: string; error?: string; secret?: boolean }
 interface Resp { needsConfirm: false; status: number; statusText: string; ms: number; size: number; via: string; headers: [string, string][]; contentType: string; body: string; truncated: boolean; pretty?: string; url: string; extracted: Extracted[] }
-interface Preview { url: string; missing: string[]; curl: string; curlMasked: string; needsConfirm: boolean }
+interface Preview { url: string; missing: string[]; typeErrors?: string[]; curl: string; curlMasked: string; needsConfirm: boolean }
+const VAL_TYPES: [ValType, string][] = [['string', 'string'], ['integer', 'integer'], ['number', 'number'], ['boolean', 'boolean']];
+/** Same rule as main/apiclient.ts checkType, for the red outline while typing. */
+function typeProblem(type: ValType | undefined, value: string): string | null {
+  if (!type || type === 'string' || type === 'file' || /\{[a-zA-Z_][\w.-]*\}/.test(value) || !value.trim()) return null;
+  if (type === 'integer') return /^[+-]?\d+$/.test(value.trim()) ? null : '要整数';
+  if (type === 'number') return Number.isFinite(Number(value.trim())) ? null : '要数字';
+  if (type === 'boolean') return /^(true|false)$/i.test(value.trim()) ? null : '要 true 或 false';
+  return null;
+}
+const baseName = (p: string) => p.split(/[\\/]/).pop() ?? p;
 
 const blank = (projectId: string): Req => ({ id: '', projectId, folder: '', name: '新请求', method: 'GET', url: 'http://{ip}:8080/', params: [], headers: [], bodyKind: 'none', body: '', form: [], auth: { kind: 'none' }, route: 'auto', insecure: false, extract: [], updatedAt: 0 });
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -261,7 +275,7 @@ export class ApiTab {
     const cnt = (n: number | string) => (n === 0 || n === '' ? null : h('span', { class: 'cnt' }, String(n)));
     const sub = (k: Open['sub'], label: string, n: number | string) =>
       h('span', { class: o.sub === k ? 'on' : '', onclick: () => { o.sub = k; this.drawRight(); } }, label, cnt(n));
-    const bodyN = o.req.bodyKind === 'none' ? '' : o.req.bodyKind === 'form' ? '表单' : o.req.bodyKind === 'json' ? 'JSON' : '文本';
+    const bodyN = ({ none: '', json: 'JSON', form: 'urlencoded', multipart: 'form-data', binary: 'binary', graphql: 'GraphQL', raw: (o.req.rawType ?? 'text').toUpperCase() } as Record<BodyKind, string>)[o.req.bodyKind] ?? '';
     const editor = h('div', { class: 'ap-editor' });
     this.drawSub(o, editor);
     const resp = h('div', { class: 'ap-resp' });
@@ -318,8 +332,9 @@ export class ApiTab {
       if (!el) return;
       try {
         const p = await call<Preview>('apiPreview', o.req, this.envId);
-        el.textContent = p.missing.length ? `${p.url}    ⚠ 变量没有值：${p.missing.map((m) => `{${m}}`).join('、')}` : p.url;
-        el.classList.toggle('y', p.missing.length > 0);
+        const warn = [p.missing.length ? `变量没有值：${p.missing.map((m) => `{${m}}`).join('、')}` : '', p.typeErrors?.length ? `类型不对：${p.typeErrors.join('；')}` : ''].filter(Boolean).join('　');
+        el.textContent = warn ? `${p.url}    ⚠ ${warn}` : p.url;
+        el.classList.toggle('y', !!warn);
       } catch (e: any) { el.textContent = e.message; el.classList.add('y'); }
     }, 150);
   }
@@ -329,20 +344,48 @@ export class ApiTab {
    * helper (column widths, zebra) doesn't touch it. Typing into the trailing row creates a row
    * without redrawing, so focus and caret stay put.
    */
-  private kvTable(rows: KV[], o: Open, keyPh: string, opts: { desc?: boolean; headers?: boolean } = {}) {
-    const box = h('div', { class: `ap-kv ${opts.desc ? 'with-desc' : ''}` });
-    const head = h('div', { class: 'kvh' }, h('div', null), h('div', null, keyPh.split('，')[0]), h('div', null, '值'), opts.desc && h('div', null, '说明'), h('div', null));
+  /**
+   * Key / value rows. `types`: show a 类型 column (string / integer / number / boolean, plus 文件 when
+   * `files` is set: form-data). A file row's value is a local path chosen with a picker.
+   */
+  private kvTable(rows: KV[], o: Open, keyPh: string, opts: { desc?: boolean; headers?: boolean; types?: boolean; files?: boolean } = {}) {
+    const box = h('div', { class: `ap-kv ${opts.desc ? 'with-desc' : ''} ${opts.types ? 'with-type' : ''}` });
+    const head = h('div', { class: 'kvh' }, h('div', null), h('div', null, keyPh.split('，')[0]), opts.types && h('div', null, '类型'), h('div', null, '值'), opts.desc && h('div', null, '说明'), h('div', null));
+    const typeList: [ValType, string][] = opts.files ? [['string', 'Text'], ['file', 'File'], ['integer', 'integer'], ['number', 'number'], ['boolean', 'boolean']] : VAL_TYPES;
     const rowEl = (x: KV | undefined, i: number) => {
       const isNew = !x;
       const k = h('input', { value: x?.key ?? '', placeholder: isNew ? `添加${keyPh}…` : '', spellcheck: false }) as HTMLInputElement;
+      const isFile = x?.type === 'file';
       const v = h('input', { value: x?.value ?? '', placeholder: isNew ? '值，可以用 {变量}' : '', spellcheck: false }) as HTMLInputElement;
       const d = opts.desc ? h('input', { value: x?.desc ?? '', placeholder: isNew ? '说明（可选）' : '', class: 'ds' }) as HTMLInputElement : null;
       if (opts.headers) { suggest(k, this.headerNameSource()); suggest(v, this.headerValueSource(() => k.value)); }
       else suggest(v, this.varSource());
+      // Type column.
+      const ty = opts.types ? h('select', { class: 'ty', title: '值的类型：整数 / 数字 / 布尔会在发送前检查', onchange: (e: Event) => {
+        const t = (e.target as HTMLSelectElement).value as ValType;
+        if (isNew) { rows.push({ key: k.value, value: '', on: true, type: t === 'string' ? undefined : t }); draw(); }
+        else { if (t === 'string') delete x!.type; else x!.type = t; if (t === 'file' || isFile) x!.value = ''; draw(); }
+        o.dirty = true; this.refreshPreview(o); this.drawTabsOnly();
+      } }, typeList.map(([t, l]) => h('option', { value: t, selected: (x?.type ?? 'string') === t || undefined }, l))) as HTMLSelectElement : null;
+      // A file row: show the chosen file and a 选择文件 button instead of a text box.
+      const pick = async () => {
+        const p = await (window as any).sd.tools.pickFile('选择要上传的文件', []);
+        if (!p) return;
+        x!.value = p; o.dirty = true; draw(); this.refreshPreview(o); this.drawTabsOnly();
+      };
+      const fileCell = isFile && h('div', { class: 'ap-file' },
+        x!.value ? h('span', { class: 'fn mono', title: x!.value }, baseName(x!.value)) : h('span', { class: 'd' }, '还没选文件'),
+        h('button', { class: 'btn sm', onclick: pick }, x!.value ? '换一个' : '选择文件'),
+        x!.value && h('input', { class: 'ap-fname', value: x!.filename ?? '', placeholder: '文件名（默认原名）', title: '上传时用的文件名', oninput: (e: Event) => { const s = (e.target as HTMLInputElement).value.trim(); if (s) x!.filename = s; else delete x!.filename; o.dirty = true; } }),
+        x!.value && h('input', { class: 'ap-fname', value: x!.contentType ?? '', placeholder: '类型（自动）', title: '这个文件的 Content-Type，留空按扩展名猜', oninput: (e: Event) => { const s = (e.target as HTMLInputElement).value.trim(); if (s) x!.contentType = s; else delete x!.contentType; o.dirty = true; this.refreshPreview(o); } }));
+      // Red outline while a typed value doesn't match.
+      const mark = () => { const p = typeProblem(x?.type, v.value); v.classList.toggle('bad', !!p); v.title = p ?? ''; };
+      if (!isFile) mark();
       const r = h('div', { class: `kvr ${isNew ? 'ph' : x!.on ? '' : 'off'}` },
         h('div', { class: 'c' }, !isNew && h('input', { type: 'checkbox', checked: x!.on, onchange: (e: Event) => { x!.on = (e.target as HTMLInputElement).checked; r.classList.toggle('off', !x!.on); o.dirty = true; this.refreshPreview(o); this.drawTabsOnly(); this.updateSubCounts(o); } })),
-        h('div', null, k), h('div', null, v), d && h('div', null, d),
+        h('div', null, k), ty && h('div', null, ty), h('div', null, isFile ? fileCell : v), d && h('div', null, d),
         h('div', { class: 'c' }, !isNew && h('span', { class: 'del', title: '删除这一行', onclick: () => { rows.splice(rows.indexOf(x!), 1); o.dirty = true; draw(); this.refreshPreview(o); this.updateSubCounts(o); } }, '✕')));
+      v.addEventListener('input', mark);
       const commit = () => {
         if (isNew) {
           if (!k.value && !v.value && !(d?.value)) return;
@@ -463,7 +506,7 @@ export class ApiTab {
 
   private drawSub(o: Open, el: HTMLElement) {
     const r = o.req;
-    if (o.sub === 'params') return clear(el, this.kvTable(r.params, o, '参数名', { desc: true }));
+    if (o.sub === 'params') return clear(el, this.kvTable(r.params, o, '参数名', { desc: true, types: true }));
     if (o.sub === 'headers') return clear(el, this.kvTable(r.headers, o, 'Header 名，比如 X-Tenant-Id', { desc: true, headers: true }));
     if (o.sub === 'extract') return clear(el, this.extractEditor(o));
     if (o.sub === 'auth') {
@@ -481,25 +524,56 @@ export class ApiTab {
         r.auth.kind === 'basic' && [h('div', { class: 'row' }, h('label', null, '用户名'), inp('user', '')), h('div', { class: 'row' }, h('label', null, '密码'), inp('pass', '{password}', 'password'))],
         h('div', { class: 'ap-hint' }, 'Token 和密码建议写成 {变量}，值放在左边「{ } 变量」里，勾上「敏感」会加密保存。也可以在「响应后提取」里让登录接口自动把 token 填进来。')));
     }
-    // body
-    const kinds: [Req['bodyKind'], string][] = [['none', '无'], ['json', 'JSON'], ['form', '表单'], ['raw', '文本']];
-    const seg = h('span', { class: 'ap-mini-seg' }, kinds.map(([k, l]) => h('span', { class: r.bodyKind === k ? 'on' : '', onclick: () => { r.bodyKind = k; o.dirty = true; this.drawRight(); } }, l)));
+    // body — Postman's set: none / form-data / x-www-form-urlencoded / raw (with type) / binary / GraphQL.
+    // Old requests saved as 'json' show as raw · JSON (same bytes on the wire).
+    const shown: BodyKind = r.bodyKind === 'json' ? 'raw' : r.bodyKind;
+    const rawType: RawType = r.bodyKind === 'json' ? 'json' : r.rawType ?? 'json';
+    const kinds: [BodyKind, string][] = [['none', 'none'], ['multipart', 'form-data'], ['form', 'x-www-form-urlencoded'], ['raw', 'raw'], ['binary', 'binary'], ['graphql', 'GraphQL']];
+    const setKind = (k: BodyKind) => {
+      // Moving files between form-data and urlencoded: urlencoded can't carry files, keep them but they're skipped.
+      r.bodyKind = k === 'raw' && rawType === 'json' ? 'json' : k;
+      if (k === 'raw') r.rawType = rawType;
+      o.dirty = true; this.drawRight();
+    };
+    const seg = h('span', { class: 'ap-mini-seg ap-bodykinds' }, kinds.map(([k, l]) => h('span', { class: shown === k ? 'on' : '', onclick: () => setKind(k) }, l)));
+    const rawSel = shown === 'raw' && h('select', { class: 'in ap-rawtype', title: '决定 Content-Type', onchange: (e: Event) => {
+      const t = (e.target as HTMLSelectElement).value as RawType;
+      r.bodyKind = t === 'json' ? 'json' : 'raw'; r.rawType = t; o.dirty = true; this.drawRight();
+    } }, ([['text', 'Text'], ['json', 'JSON'], ['xml', 'XML'], ['html', 'HTML'], ['javascript', 'JavaScript']] as [RawType, string][]).map(([t, l]) => h('option', { value: t, selected: rawType === t || undefined }, l)));
     const noBody = r.method === 'GET' || r.method === 'HEAD';
     let content: Node | null = null;
-    if (r.bodyKind === 'form') content = this.kvTable(r.form, o, '字段名');
-    else if (r.bodyKind === 'json' || r.bodyKind === 'raw') {
-      const ed = codeEditor({
-        value: r.body, json: r.bodyKind === 'json',
-        placeholder: r.bodyKind === 'json' ? '{\n  "key": "{变量}"\n}' : '',
-        onInput: (v) => { r.body = v; o.dirty = true; this.drawTabsOnly(); },
-        onSubmit: () => this.send(o),
-      });
+    const editor = (value: string, json: boolean, ph: string, on: (v: string) => void) => {
+      const ed = codeEditor({ value, json, placeholder: ph, onInput: (v) => { on(v); o.dirty = true; this.drawTabsOnly(); }, onSubmit: () => this.send(o) });
       // In a body "{" usually opens an object, so wait for a letter: "{to" -> {token}.
       suggest(ed.ta, this.varSource(1));
-      content = ed.el;
+      return ed.el;
+    };
+    if (shown === 'multipart') {
+      content = h('div', null, this.kvTable(r.form, o, '字段名', { types: true, files: true }),
+        h('div', { class: 'ap-hint' }, '类型选 File 可以上传本机文件（可以多个）；Content-Type 和分隔符自动生成，不用自己加 Header。'));
+    } else if (shown === 'form') {
+      const files = r.form.filter((x) => x.on && x.type === 'file').length;
+      content = h('div', null, this.kvTable(r.form, o, '字段名', { types: true }),
+        files > 0 && h('div', { class: 'ap-hint y' }, `有 ${files} 个文件字段，x-www-form-urlencoded 传不了文件，发送时会跳过。要传文件选 form-data。`));
+    } else if (shown === 'raw') {
+      const ph: Record<RawType, string> = { json: '{\n  "key": "{变量}"\n}', xml: '<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <id>{id}</id>\n</root>', html: '<p>{变量}</p>', javascript: '', text: '' };
+      content = editor(r.body, rawType === 'json', ph[rawType], (v) => (r.body = v));
+    } else if (shown === 'binary') {
+      const pick = async () => { const p = await (window as any).sd.tools.pickFile('选择要发送的文件', []); if (p) { r.binaryPath = p; o.dirty = true; this.drawRight(); } };
+      const ct = r.headers.find((x) => x.on && x.key.toLowerCase() === 'content-type')?.value;
+      content = h('div', { class: 'ap-binary' },
+        r.binaryPath
+          ? h('div', { class: 'ap-file big' }, h('span', { class: 'fn mono', title: r.binaryPath }, baseName(r.binaryPath)), h('span', { class: 'd mono' }, r.binaryPath),
+              h('button', { class: 'btn sm', onclick: pick }, '换一个'), h('span', { class: 'lk', onclick: () => { delete r.binaryPath; o.dirty = true; this.drawRight(); } }, '清除'))
+          : h('div', { class: 'ap-file big empty', onclick: pick }, h('button', { class: 'btn' }, '选择文件'), h('span', { class: 'd' }, '整个文件作为请求体发送（最多 200 MB）')),
+        h('div', { class: 'ap-hint' }, ct ? `Content-Type 用 Headers 里的「${ct}」。` : 'Content-Type 按扩展名自动判断；要指定就在 Headers 里加一条 Content-Type。'));
+    } else if (shown === 'graphql') {
+      content = h('div', { class: 'ap-gql' },
+        h('div', { class: 'ap-gql-col' }, h('div', { class: 'ap-gql-h' }, 'QUERY'), editor(r.body, false, 'query {\n  user(id: "{id}") {\n    name\n  }\n}', (v) => (r.body = v))),
+        h('div', { class: 'ap-gql-col' }, h('div', { class: 'ap-gql-h' }, 'GRAPHQL VARIABLES'), editor(r.graphqlVars ?? '', true, '{\n  "id": "{id}"\n}', (v) => (r.graphqlVars = v))));
     } else content = h('div', { class: 'ap-hint' }, '这个请求不带 Body。');
-    clear(el, h('div', { class: 'ap-bodybar' }, seg,
-      r.bodyKind === 'json' && h('span', { class: 'lk', onclick: () => { try { r.body = JSON.stringify(JSON.parse(r.body), null, 2); o.dirty = true; this.drawRight(); } catch (e: any) { toast(`JSON 格式不对：${e.message}`, 'err'); } } }, '格式化'),
+    clear(el, h('div', { class: 'ap-bodybar' }, seg, rawSel,
+      shown === 'raw' && rawType === 'json' && h('span', { class: 'lk', onclick: () => { try { r.body = JSON.stringify(JSON.parse(r.body), null, 2); o.dirty = true; this.drawRight(); } catch (e: any) { toast(`JSON 格式不对：${e.message}`, 'err'); } } }, '格式化'),
       noBody && r.bodyKind !== 'none' && h('span', { class: 'y', style: { fontSize: '11.5px' } }, `${r.method} 请求不会带 Body`)), content);
   }
 

@@ -1614,3 +1614,23 @@ td{border-bottom-color:var(--tbl-line)}
    instead of being cut off at the panel edge. */
 .mon-tw{overflow-x:auto;max-width:100%}
 .mon-tw>table.dg{margin:0}
+/* API body types (Postman-style): type column, file cells, raw type, binary, GraphQL */
+.ap-kv.with-type .kvh,.ap-kv.with-type .kvr{grid-template-columns:34px minmax(0,1fr) 96px minmax(0,1.6fr) 34px}
+.ap-kv.with-type.with-desc .kvh,.ap-kv.with-type.with-desc .kvr{grid-template-columns:34px minmax(0,1fr) 96px minmax(0,1.4fr) minmax(0,1fr) 34px}
+.ap-kv .kvr select.ty{width:100%;height:26px;background:transparent;border:1px solid transparent;border-radius:5px;color:var(--text-2);font:inherit;font-size:11.5px;padding:0 4px;cursor:pointer}
+.ap-kv .kvr select.ty:hover,.ap-kv .kvr select.ty:focus{border-color:var(--line-3);background:var(--bg-1)}
+.ap-kv .kvr input.bad{outline:1px solid var(--red);outline-offset:-1px;border-radius:4px}
+.ap-file{display:flex;align-items:center;gap:6px;min-width:0;width:100%;padding:3px 0}
+.ap-file .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-hi);font-size:12px}
+.ap-file .btn.sm{padding:2px 8px;font-size:11.5px;flex:none}
+.ap-file .ap-fname{width:110px;flex:0 1 110px;height:24px;font-size:11px;background:var(--bg-1);border:1px solid var(--line-2);border-radius:4px;color:var(--text);padding:0 6px}
+.ap-bodykinds{flex-wrap:wrap}
+.ap-rawtype{height:26px;width:auto;padding:0 8px;font-size:12px}
+.ap-binary{display:flex;flex-direction:column;gap:8px}
+.ap-file.big{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg-1);gap:10px}
+.ap-file.big .d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;font-size:11px}
+.ap-file.big.empty{border-style:dashed;justify-content:center;cursor:pointer}
+.ap-gql{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;min-height:0}
+.ap-gql-col{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ap-gql-h{font-size:10.5px;font-weight:700;color:var(--text-3);letter-spacing:.5px;margin-bottom:4px}
+.ap-hint.y{color:var(--yellow)}

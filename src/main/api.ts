@@ -16,6 +16,7 @@ import { pingOnce, probePorts, resolveHost, localListen } from './net';
 import { editBlock, useBlock, linkOf, projectOfEnv, projectOfConn } from './teamlock';
 import { ApiRequest, ApiVar, HistoryEntry, Built, build, cleanRequest, fromCurl, toCurl, prettyJson, historySnapshot, runExtract, WRITE_METHODS, HISTORY_LIMIT, RESPONSE_SHOW_LIMIT } from './apiclient';
 import { httpSend, isNetworkError, HttpResult } from './httpsend';
+import { resolveBody } from './httpbody';
 import { connectChain, resolveJumps, Tunnel, forgetHostKey } from './ssh';
 import {
   BUILTIN_TEMPLATES, templates as consoleTemplates, saveTemplate as saveConsoleTemplate, deleteTemplate as deleteConsoleTemplate,
@@ -1555,7 +1556,7 @@ export class Api {
     // Mask secret values in the preview text.
     const secrets = (this.apiData().apiVars[r.projectId] ?? []).filter((v) => v.secret).map((v) => this.apiVarsFor(r.projectId, envId)[v.name]).filter((x) => x && x.length >= 3);
     const mask = (s: string) => secrets.reduce((acc, sec) => acc.split(sec).join('••••••'), s);
-    return { url: mask(b.url), missing: b.missing, curl: toCurl(b, r.insecure), curlMasked: mask(toCurl(b, r.insecure)), needsConfirm: WRITE_METHODS.has(b.method) && this.store.data.envs.find((e) => e.id === envId)?.kind === 'prod' };
+    return { url: mask(b.url), missing: b.missing, typeErrors: b.typeErrors, curl: toCurl(b, r.insecure), curlMasked: mask(toCurl(b, r.insecure)), needsConfirm: WRITE_METHODS.has(b.method) && this.store.data.envs.find((e) => e.id === envId)?.kind === 'prod' };
   }
   /**
    * Send a request. route 'auto' tries direct first and falls back to the env's SSH (with its jump
@@ -1565,8 +1566,11 @@ export class Api {
     const env = this.store.data.envs.find((e) => e.id === envId);
     if (!env || env.projectId !== r.projectId) throw new Error('环境不属于这个项目');
     const req = cleanRequest(r);
-    const b = build(req, this.apiVarsFor(req.projectId, envId));
-    if (b.missing.length) throw new Error(`变量没有值：${b.missing.map((m) => `{${m}}`).join('、')}（在「变量」里给「${env.name}」填上）`);
+    const built = build(req, this.apiVarsFor(req.projectId, envId));
+    if (built.missing.length) throw new Error(`变量没有值：${built.missing.map((m) => `{${m}}`).join('、')}（在「变量」里给「${env.name}」填上）`);
+    if (built.typeErrors.length) throw new Error(`类型不对：${built.typeErrors.join('；')}`);
+    // multipart / binary: read the files now (main process) and fill in the body.
+    const b = resolveBody(built);
     if (WRITE_METHODS.has(b.method) && env.kind === 'prod' && !confirmed) {
       return { needsConfirm: true as const, method: b.method, url: b.url };
     }
