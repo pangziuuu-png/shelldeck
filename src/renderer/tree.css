@@ -1,7 +1,8 @@
 /* Project tree, redesigned after the user's Open Design page (2026-11-28).
    Loaded after app.css, so these rules win over the older tree styles there. */
-:root{--env-prod:#fb923c;--env-test:#fbbf24;--env-dev:#7aa7ff;--cnt-bg:#2a313b}
-[data-theme=light]{--env-prod:#c2410c;--env-test:#b45309;--env-dev:#2563eb;--cnt-bg:#e3e8ee}
+/* 2026-12-09: environment colours follow the design and the project page: 生产 red, 测试 blue, 开发 green. */
+:root{--env-prod:var(--red);--env-test:var(--blue);--env-dev:var(--accent);--cnt-bg:#2a313b}
+[data-theme=light]{--env-prod:var(--red);--env-test:var(--blue);--env-dev:var(--accent);--cnt-bg:#e3e8ee}
 .side .grp,.side .h{min-height:28px;padding-top:3px;padding-bottom:3px;border-radius:6px;gap:6px;transition:background .15s}
 .side .grp:hover{background:var(--hover)}
 .side .twisty{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex:none;color:var(--text-3);transition:transform .15s cubic-bezier(.2,.7,.3,1)}
@@ -65,3 +66,27 @@
 .side .grp .pj-lock .od-icon{width:12px;height:12px}
 .side .grp .pj-lock.on{color:var(--yellow);cursor:pointer}
 .side .grp.pj-locked .pj-nm{color:var(--text-2)}
+
+/* 2026-12-09, design 项目树: */
+/* team tag: a word pill — 团队 (blue) / 只读 · 已删除 (yellow) / 已失效 (red) */
+.side .grp .pj-team{display:inline-flex;align-items:center;gap:3px;flex:none;height:16px;margin-left:4px;padding:0 5px;border-radius:3px;font-size:10px;font-weight:600;cursor:pointer;line-height:1}
+.side .grp .pj-team .od-icon{width:11px;height:11px}
+.side .grp .pj-team.sync{background:var(--blue-soft);color:var(--blue)}
+.side .grp .pj-team.ro,.side .grp .pj-team.del{background:var(--yellow-soft);color:var(--yellow)}
+.side .grp .pj-team.lk{background:var(--red-soft);color:var(--red);cursor:default}
+.side .grp .pj-team:hover{filter:brightness(1.15);background-color:inherit}
+.side .grp .pj-team.sync:hover{background:var(--blue-soft)}
+/* 生产 environment name in red, like the design */
+.side .env-row[data-env=prod] .env-nm{color:var(--red)}
+/* read-only connection: "·只读" after the name, in yellow */
+.side .h.i3.ro .leaf-nm::after{content:" ·只读";font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:10px;color:var(--yellow);letter-spacing:0}
+/* jump host / via-jump console */
+.side .h .hop-mk{display:inline-flex;flex:none;color:var(--text-3)}
+.side .h .hop-mk .od-icon{width:12px;height:12px}
+.side .h:hover>.hop-mk{display:none}
+/* console that can't get {ip}: yellow ! */
+.side .h .warn-mk{flex:none;width:14px;height:14px;border-radius:50%;background:var(--yellow-soft);color:var(--yellow);font-size:10px;font-weight:700;line-height:14px;text-align:center}
+/* console tag (NA / PJ / KB) like the connections' type tag */
+.side .h .ty.ty-web{background:var(--bg-4);color:var(--text-2);border-color:var(--line-3)}
+/* 接口调试 */
+.side .grp.api-node .api-ic{color:var(--yellow)}

@@ -28,7 +28,7 @@ import { popOut, isPopped, focusPop, dropPop, dockPop, closeAllPops, onPopReturn
 import { icon, type IconName } from './icons';
 import { lockScreen } from './lockScreen';
 import { initProjectLock, lockMenuItems, isLocked, hasLock, onLockChange, unlockDialog, refreshLocks } from './projectLockUi';
-import { consolePanel, consolesOf, openConsole, editConsole, onConsolesChange, reloadConsoles } from './consoles';
+import { consolePanel, consolesOf, openConsole, editConsole, onConsolesChange, reloadConsoles, abbrOf } from './consoles';
 
 /** Small copy of the app icon (build/icon.svg, simplified 16 px version) for the title bar. */
 function logoMark(): SVGSVGElement {
@@ -333,8 +333,8 @@ sideEl.append(sideHead, sideTree);
 /** Search terms: lower-cased, split on spaces; every term must match somewhere. */
 const terms = () => query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 /** Team projects first, each group keeping its original order. */
-function sortTeamFirst<T extends { team?: unknown }>(list: T[]): T[] {
-  return [...list.filter((p) => p.team), ...list.filter((p) => !p.team)];
+function sortMineFirst<T extends { team?: unknown }>(list: T[]): T[] {
+  return [...list.filter((p) => !p.team), ...list.filter((p) => p.team)];
 }
 function textHit(fields: (string | undefined)[], ts: string[]) {
   const hay = fields.filter(Boolean).join(' ').toLowerCase();
@@ -387,10 +387,10 @@ function drawSide() {
   clear(sideTree,
     !d.projects.length && h('div', { class: 'd', style: { padding: '10px', lineHeight: '1.8' } }, '还没有项目。', h('br'), '点击上方「＋ 新建」创建第一个项目，会自动生成生产 / 测试 / 开发三个环境。'),
     searching && !total && h('div', { class: 'd side-noresult' }, `没有找到「${query.trim()}」`, h('br'), '可以搜项目名称或编号、连接名称、IP、类型（ssh / redis / mysql…）、环境名或控制台地址'),
-    // Team projects first (under 团队项目), then personal ones (under 我的项目, only if both exist).
-    sortTeamFirst(d.projects).map((p, i, all) => {
-      const header = !searching && i === 0 && p.team ? h('div', { class: 'side-sh' }, '团队项目')
-        : !searching && i > 0 && all[i - 1].team && !p.team ? h('div', { class: 'side-sh' }, '我的项目') : null;
+    // Design (项目树, 2026-12-08): 我的项目 first, then 团队项目. A heading only when both kinds exist.
+    sortMineFirst(d.projects).map((p, i, all) => {
+      const both = all.some((x) => x.team) && all.some((x) => !x.team);
+      const header = !searching && both && (i === 0 || !!all[i - 1].team !== !!p.team) ? h('div', { class: 'side-sh' }, p.team ? '团队项目' : '我的项目') : null;
       const envs = d.envs.filter((e) => e.projectId === p.id);
       // While searching, hide projects with no hits; otherwise respect the user's folding.
       if (searching && !projHit.has(p.id) && !envs.some((e) => d.connections.some((c) => c.envId === e.id && hitConn(c)) || consolesOf(e.id).some(hitCons))) return null;
@@ -434,7 +434,7 @@ function drawSide() {
         }),
         // Per-project API client. Hidden while searching (it isn't a connection).
         open && !searching && h('div', { class: `grp i1 api-node ${active === `api:${p.id}` ? 'nsel' : ''}`, title: '接口调试（类似 Postman）：请求自动带上各环境的 {ip}，内网接口可以经 SSH 发送', onclick: () => openApi(p.id) },
-          svgIcon('bolt', 'api-ic'), '接口'),
+          svgIcon('bolt', 'api-ic'), '接口调试'),
       ];
     }));
   drawStatus();
@@ -511,10 +511,12 @@ async function moveTreeItem(item: DragItem, envId: string, group: TreeGroup | un
 
 function consoleRow(envId: string, s: ReturnType<typeof consolesOf>[number], ts: string[] = []) {
   const el = h('div', { class: `h i3 sv ${ts.length ? 'hit' : ''}`, onclick: () => openConsole(s), title: `${s.resolved.url ?? s.resolved.problem ?? s.url}\n单击在浏览器打开，拖动可以换分组或环境${s.note ? '\n' + s.note : ''}` },
-    h('span', { class: 'sv-ic' }, svgIcon('globe', '')), h('span', { class: 'leaf-nm sv-nm' }, ...hl(s.name, ts)),
+    // Design: a short tag like the connections' (NA / PJ / KB), from the template abbreviation or the name.
+    h('span', { class: 'ty ty-web' }, abbrOf(s.name, s.abbr)),
+    h('span', { class: 'leaf-nm sv-nm' }, ...hl(s.name, ts)),
     ts.length > 0 && s.resolved.url && !s.name.toLowerCase().includes(ts[0]) && h('small', { class: 'side-sub' }, ...hl(s.resolved.url.replace(/^https?:\/\//, ''), ts)),
-    s.resolved.problem && h('small', { class: 'y', title: s.resolved.problem }, '!'),
-    connDot(false),
+    s.viaJump && h('span', { class: 'hop-mk', title: '经跳板机打开' }, icon('hop')),
+    s.resolved.problem && h('span', { class: 'warn-mk', title: s.resolved.problem }, '!'),
     h('span', { class: 'acts' },
       h('span', { title: '编辑', onclick: (e: Event) => { e.stopPropagation(); editConsole(envId, s); } }, '✎')));
   draggable(el, { kind: 'console', id: s.id, name: s.name, auto: 'console' });
@@ -573,10 +575,12 @@ const countPill = (n: number, title?: string) => (n ? h('span', { class: 'cnt', 
 const connDot = (on: boolean) => h('span', { class: `conn-dot ${on ? 'on' : ''}`, title: on ? '已连接' : '未连接' });
 
 function connRow(c: Conn, ts: string[] = []) {
-  const el = h('div', { class: `h i3 ${ts.length ? 'hit' : ''} ${views.find((v) => v.connId === c.id)?.id === active && active ? 'sel' : ''}`, ondblclick: () => openConn(c.id), oncontextmenu: (e: MouseEvent) => { e.preventDefault(); connMenu(c, e.clientX, e.clientY); }, title: `${c.host}:${c.port}\n双击打开，右键更多，拖动可以换分组或环境` },
+  const hops = c.jumpChain.length;
+  const el = h('div', { class: `h i3 ${c.readOnly ? 'ro' : ''} ${ts.length ? 'hit' : ''} ${views.find((v) => v.connId === c.id)?.id === active && active ? 'sel' : ''}`, ondblclick: () => openConn(c.id), oncontextmenu: (e: MouseEvent) => { e.preventDefault(); connMenu(c, e.clientX, e.clientY); }, title: `${c.host}:${c.port}${c.readOnly ? ' · 只读' : ''}${hops ? ` · 经 ${c.jumpChain.map((id) => S.conn(id)?.name ?? '?').join(' → ')}` : ''}\n双击打开，右键更多，拖动可以换分组或环境` },
     typeTag(c.type), h('span', { class: 'leaf-nm' }, ...hl(c.name, ts)),
     // When the match is on the IP rather than the name, show the IP so it's clear why this row matched.
     ts.length > 0 && !c.name.includes(c.host) && h('small', { class: 'side-sub' }, ...hl(c.host, ts)),
+    hops > 0 && h('span', { class: 'hop-mk', title: `经 ${hops} 级跳板` }, icon('hop')),
     connDot(connOnline(c.id)),
     h('span', { class: 'acts' },
       h('span', { title: '打开', onclick: (e: Event) => { e.stopPropagation(); openConn(c.id); } }, '▶'),
@@ -592,13 +596,14 @@ function teamBadge(p: (typeof S.data.projects)[number]) {
   const t = p.team!;
   const last = t.lastSyncAt ? new Date(t.lastSyncAt).toLocaleString() : '—';
   const team = t.teamName ? `「${t.teamName}」` : '';
-  if (t.revoked?.reason === 'deleted') return h('span', { class: 'pj-team del', title: '这个团队项目已被管理员删除（在后台回收站里）。本机副本还能用；右键可以「重新上传到团队」或「转为我的项目」' }, '⚠');
-  if (t.revoked) return h('span', { class: 'pj-team lk', title: `已失去这个团队项目的权限，已锁定：不能连接、不能导出。右键可以从本机移除` }, '🔒');
+  // Design: a word pill, not an icon. 团队 (blue) / 只读 (yellow) / 已删除 (yellow) / 已失效 (red).
+  if (t.revoked?.reason === 'deleted') return h('span', { class: 'pj-team del', title: '这个团队项目已被管理员删除（在后台回收站里）。本机副本还能用；右键可以「重新上传到团队」或「转为我的项目」' }, '已删除');
+  if (t.revoked) return h('span', { class: 'pj-team lk', title: `已失去这个团队项目的权限，已锁定：不能连接、不能导出。右键可以从本机移除` }, '已失效');
   return h('span', {
-    class: `pj-team ${t.readOnly ? 'ro' : ''}`,
+    class: `pj-team ${t.readOnly ? 'ro' : 'sync'}`,
     title: `团队${team}项目 · ${t.readOnly ? '只读' : '可编辑'} · 上次同步 ${last}\n点击${t.readOnly ? '更新' : '同步'}`,
     onclick: (e: Event) => { e.stopPropagation(); syncDialog(p.id, () => drawSide()); },
-  }, '⚑');
+  }, t.readOnly ? '只读' : [icon('team'), '团队']);
 }
 
 /**

@@ -11,7 +11,7 @@ type Probe = { ok: boolean; ms?: number; error?: string };
 /** Badge colors cycle by a hash of the name so each service keeps its color. */
 const BADGE = ['c-bl', 'c-pu', 'c-gr', 'c-ye', 'c-or', 'c-cy'];
 const badgeClass = (name: string) => BADGE[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % BADGE.length];
-const abbrOf = (name: string, abbr?: string) => (abbr || name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2) || name.slice(0, 2)).toUpperCase();
+export const abbrOf = (name: string, abbr?: string) => (abbr || name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2) || name.slice(0, 2)).toUpperCase();
 const badge = (name: string, abbr?: string, small = false) => h('span', { class: `cs-ic ${badgeClass(name)} ${small ? 'sm' : ''}` }, abbrOf(name, abbr));
 const tplUrl = (t: Pick<ConsoleTemplate, 'port' | 'path' | 'scheme'>) => `${t.scheme ?? 'http'}://{ip}:${t.port}${t.path ?? ''}`;
 
