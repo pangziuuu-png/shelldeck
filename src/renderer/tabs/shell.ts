@@ -665,7 +665,7 @@ export class ShellTab {
 
   private async openPicker() {
     // ${dir} defaults to the shell's current directory; other variables still ask.
-    const cmd = await pickCommand(['linux', 'docker', 'k8s', 'k3s', 'tcpdump'], this.cwd ? { dir: this.cwd } : {});
+    const cmd = await pickCommand(['linux', 'docker', 'k8s', 'k3s', 'tcpdump', 'kafka', 'zk'], this.cwd ? { dir: this.cwd } : {}, 'shell');
     if (cmd) this.type(cmd);
   }
 
