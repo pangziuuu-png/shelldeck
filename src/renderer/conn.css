@@ -339,3 +339,19 @@
 .sftp-files > .list { border-top: 1px solid var(--line-3); }
 .side-slot > .side-tabs { border-bottom: 1px solid var(--line-3); }
 .term-pane2 .side-slot { border-left: 1px solid var(--line-4); }
+
+/* 2026-12-10: dialogs get the same dividers as the panel. */
+/* chmod: a bordered table, header band, a line between owner / group / others, column lines */
+.chmod-grid { gap: 0; border: 1px solid var(--line-3); border-radius: 6px; overflow: hidden; grid-template-columns: 80px repeat(3, 64px); width: max-content; }
+.chmod-grid > * { padding: 7px 10px; border-bottom: 1px solid var(--line-3); border-left: 1px solid var(--line-3); display: flex; align-items: center; justify-content: center; min-height: 34px; box-sizing: border-box; }
+.chmod-grid > :nth-child(4n+1) { border-left: 0; justify-content: flex-start; color: var(--text-2); }
+.chmod-grid > :nth-child(-n+4) { background: var(--bg-1); }
+.chmod-grid > :nth-last-child(-n+4) { border-bottom: 0; }
+.chmod-grid input { margin: 0; }
+.chmod .row { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line-3); }
+.chmod .row label { color: var(--text-2); font-size: 12.5px; }
+/* properties: a bordered key/value table */
+.props-kv { gap: 0; border: 1px solid var(--line-3); border-radius: 6px; overflow: hidden; }
+.props-kv > * { padding: 7px 12px; border-bottom: 1px solid var(--line-3); }
+.props-kv > :nth-child(odd) { background: var(--bg-1); border-right: 1px solid var(--line-3); }
+.props-kv > :nth-last-child(-n+2) { border-bottom: 0; }
