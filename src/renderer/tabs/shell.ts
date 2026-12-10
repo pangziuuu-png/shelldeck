@@ -12,6 +12,7 @@ import { MonitorPanel } from '../monitorPanel';
 import { netProbeView, type NetProbeOpts } from '../netProbe';
 import { connBar, barIcon, barBtn, roBar } from '../connBar';
 import { icon } from '../icons';
+import { viewEntries, octal, parseOctal, bitsOf, permOf, pushHistory, shq, validName, type ViewOpts, type SortKey } from '../../main/sftpview';
 
 /** Right-hand panel of an SSH tab. */
 type SideKind = 'files' | 'monitor' | 'probe';
@@ -37,7 +38,12 @@ function flash(text: string) {
   setTimeout(() => el.remove(), 900);
 }
 
-interface FileEntry { name: string; dir: boolean; link: boolean; size: number; mtime: number; mode: string }
+interface FileEntry { name: string; dir: boolean; link: boolean; size: number; mtime: number; mode: string; perm?: number; owner?: string; group?: string }
+/** File panel view settings, remembered on this machine (user request 2026-12-10, MobaXterm-like). */
+const FV_KEY = 'sd.sftp.view';
+const fvLoad = (): ViewOpts => { try { const v = JSON.parse(localStorage.getItem(FV_KEY) ?? '{}'); return { sort: v.sort ?? 'name', desc: !!v.desc, hidden: !!v.hidden, filter: '' }; } catch { return { sort: 'name', desc: false, hidden: false, filter: '' }; } };
+const fvSave = (v: ViewOpts) => localStorage.setItem(FV_KEY, JSON.stringify({ sort: v.sort, desc: v.desc, hidden: v.hidden }));
+const HIST_KEY = (connId: string) => `sd.sftp.hist.${connId}`;
 interface TreeProgress { files: number; totalFiles: number; bytes: number; totalBytes: number; current: string }
 
 const posix = {
@@ -66,6 +72,17 @@ export class ShellTab {
   private sftpEl!: HTMLElement;
   private monitor!: MonitorPanel;
   private pathInput: HTMLInputElement;
+  /** File panel: current listing, view settings, selection (names in the current dir). */
+  private fList: FileEntry[] = [];
+  private fView: ViewOpts = fvLoad();
+  private fSel = new Set<string>();
+  private fAnchor?: string;
+  private fFilter!: HTMLInputElement;
+  private fFollowCb!: HTMLInputElement;
+  private followBtn?: HTMLElement;
+  private histEl?: HTMLElement;
+  /** The login directory (SFTP view of ~), from openSession. */
+  private home?: string;
   private queue: HTMLElement = h('div', { class: 'xfer', hidden: true, 'aria-label': '传输' });
   private jobs = new Map<string, { row: HTMLElement; bar: HTMLElement; txt: HTMLElement }>();
   private search!: SearchAddon;
@@ -183,6 +200,16 @@ export class ShellTab {
     this.off.push(unsub);
 
     const termBox = this.termBox = h('div', { class: 'term-wrap' });
+    // Drag a file / folder from the file panel onto the terminal: its path is typed at the prompt (MobaXterm-like).
+    termBox.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('text/x-sd-path')) { e.preventDefault(); termBox.classList.add('drop-path'); } });
+    termBox.addEventListener('dragleave', () => termBox.classList.remove('drop-path'));
+    termBox.addEventListener('drop', (e) => {
+      const p = e.dataTransfer?.getData('text/x-sd-path');
+      termBox.classList.remove('drop-path');
+      if (!p) return;
+      e.preventDefault(); e.stopPropagation();
+      this.typePath(p);
+    });
     // Header strip, exactly the design's buttons (2026-11-30): 录制 · 命令库 | 搜索 · 分屏 · 重连 · 侧栏.
     // 粘贴 and 命令历史 are in the terminal's right-click menu; 探测 is a tab of the side panel.
     this.logBtn.className = 'btn sm';
@@ -197,29 +224,51 @@ export class ShellTab {
       (this.sideBtn = barIcon('panel', '显示 / 隐藏文件面板', () => this.toggleSftp(), true)),
     ]);
 
-    this.pathInput = h('input', { class: 'in mono', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { this.follow = false; this.cd(this.pathInput.value); } } }) as HTMLInputElement;
-    this.files = h('div', { class: 'list' });
+    // Path box with a list of recent folders (per connection) and quick spots: / · 家目录 · 终端当前目录.
+    this.pathInput = h('input', { class: 'in mono', list: `sftp-hist-${conn.id}`, spellcheck: false, title: '回车进入；下拉选最近去过的目录',
+      onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { this.setFollow(false); this.cd(this.pathInput.value); } } }) as HTMLInputElement;
+    this.files = h('div', { class: 'list', tabindex: '0' });
+    this.files.addEventListener('keydown', (e) => this.fileKey(e));
     this.setupDrop();
-    const followBtn = barIcon('link', '跟随终端目录', () => undefined);
-    const syncFollow = () => followBtn.setAttribute('aria-pressed', String(this.follow));
-    followBtn.onclick = () => { this.follow = !this.follow; syncFollow(); if (this.follow) this.cd(this.cwd); };
-    syncFollow();
+    // 跟随终端目录, as a labelled checkbox at the bottom like MobaXterm's "Follow terminal folder".
+    this.fFollowCb = h('input', { type: 'checkbox', checked: this.follow, onchange: () => { this.setFollow(this.fFollowCb.checked); if (this.follow) this.cd(this.cwd); } }) as HTMLInputElement;
+    this.fFilter = h('input', { class: 'in sftp-filter', placeholder: '筛选文件名…', spellcheck: false, oninput: () => { this.fView.filter = this.fFilter.value; this.paintFiles(); },
+      onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') { this.fFilter.value = ''; this.fView.filter = ''; this.paintFiles(); this.files.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); this.files.focus(); this.moveSel(1, false); } } }) as HTMLInputElement;
+    const hiddenBtn = barIcon('eye', '显示隐藏文件（. 开头）', () => { this.fView.hidden = !this.fView.hidden; fvSave(this.fView); hiddenBtn.setAttribute('aria-pressed', String(this.fView.hidden)); this.paintFiles(); }, this.fView.hidden);
+    const ro = conn.readOnly;
+    const followBtn = barIcon('link', '跟随终端目录', () => { this.setFollow(!this.follow); if (this.follow) this.cd(this.cwd); }, this.follow);
+    this.followBtn = followBtn;
 
     // Right-hand panel: 文件 (SFTP), 监控 or 探测, switched by one tab strip across its top
     // (2026-11-30 redesign; was a segmented control repeated in each panel's header).
     const sideTabs = h('div', { class: 'subtabs side-tabs', role: 'tablist', 'aria-label': '侧栏' },
       SIDES.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'data-side': k, 'aria-selected': String(this.side === k), onclick: () => this.setSide(k) }, l)));
+    const histList = h('datalist', { id: `sftp-hist-${conn.id}` });
+    this.histEl = histList;
+    const quick = (label: string, title: string, go: () => string) => h('button', { type: 'button', class: 'sftp-quick', title, onclick: () => { this.setFollow(false); this.cd(go()); } }, label);
+    const dis = (b: HTMLElement) => { if (ro) { (b as HTMLButtonElement).disabled = true; b.title += '（只读连接）'; } return b; };
     const sftp = h('div', { class: 'sftp sftp-files' },
-      h('div', { class: 'sftp-path' }, followBtn, this.pathInput),
+      h('div', { class: 'sftp-path' }, barIcon('up', '上一级（Backspace）', () => { this.setFollow(false); this.cd(posix.dirname(this.pathInput.value)); }), this.pathInput, histList),
+      h('div', { class: 'sftp-quicks' },
+        quick('/', '根目录', () => '/'), quick('~', '家目录', () => this.home ?? '~'), quick('终端目录', '跳到终端当前所在的目录', () => this.cwd)),
       h('div', { class: 'sftp-acts' },
-        barIcon('upload', '上传文件', () => this.pickUpload()),
-        barIcon('folder', '上传文件夹', () => this.pickUploadFolder()),
-        barIcon('plus', '新建目录', () => this.mkdir()),
+        dis(barIcon('upload', '上传文件（也可以把文件拖进列表）', () => this.pickUpload())),
+        dis(barIcon('folder', '上传文件夹', () => this.pickUploadFolder())),
+        barIcon('download', '下载选中的', () => this.downloadSelected()),
+        h('span', { class: 'vsep' }),
+        dis(barIcon('plus', '新建目录', () => this.mkdir())),
+        dis(barIcon('file', '新建文件', () => this.newFile())),
+        dis(barIcon('trash', '删除选中的（Delete）', () => this.removeSelected())),
+        h('span', { class: 'vsep' }),
+        hiddenBtn,
         h('span', { class: 'grow' }),
-        barIcon('refresh', '刷新', () => this.cd(this.pathInput.value))),
+        barIcon('refresh', '刷新（F5）', () => this.cd(this.pathInput.value))),
+      this.fFilter,
       this.files,
+      h('label', { class: 'sftp-follow' }, this.fFollowCb, ' 跟随终端目录', h('span', { class: 'd' }, '（cd 之后文件列表跟着换）')),
       this.queue,
     );
+    void followBtn;
     // Design (2026-11-30): the terminal takes the whole left side; transfers show at the bottom of
     // the file panel (hidden while empty, see addJob).
     const left = h('div', { class: 'tp-left' }, termBox);
@@ -231,8 +280,11 @@ export class ShellTab {
     this.probeEl = h('div', { class: 'sftp sftp-probe' }, h('div', { class: 'sh' }, h('span', { class: 'd', style: { fontSize: '11.5px' } }, '从这台服务器探测 · 只执行只读命令')));
     const slot = h('div', { class: 'sftp side-slot' }, sideTabs, sftp, this.monitor.el, this.probeEl);
     const row = h('div', { class: 'tp-row' });
-    split(row, left, slot, { axis: 'x', key: 'shell.sftp', sized: 'b', def: 420, min: 220, max: () => Math.max(260, row.clientWidth - 320) });
-    this.el = h('div', { class: 'pane term-pane2 conn' }, this.bar, roBar(conn), row);
+    split(row, left, slot, { axis: 'x', key: 'shell.sftp', sized: 'b', def: 500, min: 240, max: () => Math.max(260, row.clientWidth - 320) });
+    // Side panel starts closed (user request 2026-12-10): the terminal gets the whole width until
+    // the user opens 文件 / 监控 / 探测 with the panel button.
+    this.el = h('div', { class: 'pane term-pane2 conn no-sftp' }, this.bar, roBar(conn), row);
+    this.sideBtn?.setAttribute('aria-pressed', 'false');
     this.applySide();
 
     requestAnimationFrame(() => {
@@ -350,6 +402,7 @@ export class ShellTab {
       } else if (settings().autoLog) {
         await this.startLog(true);
       }
+      this.home = r.home;
       this.cwd = r.home ?? '/';
       // r.home is the SFTP view of the login dir; the shell starts there too.
       // Skip the cd when the user was already there, so no stray command appears.
@@ -464,6 +517,7 @@ export class ShellTab {
     this.side = side;
     localStorage.setItem('sd.shell.side', side);
     this.applySide();
+    if (side === 'files' && this.panelOpen && this.sid && !this.files.querySelector('.flist')) this.cd(this.follow ? this.cwd : this.pathInput.value || this.cwd);
   }
   private applySide() {
     // Every segmented control (one per panel header) must show the current choice.
@@ -499,10 +553,14 @@ export class ShellTab {
 
   toggleSftp() {
     this.el.classList.toggle('no-sftp');
-    this.sideBtn?.setAttribute('aria-pressed', String(!this.el.classList.contains('no-sftp')));
+    const open = !this.el.classList.contains('no-sftp');
+    this.sideBtn?.setAttribute('aria-pressed', String(open));
+    // The list isn't loaded while the panel is closed; load it the first time it opens.
+    if (open && this.side === 'files' && this.sid && !this.files.querySelector('.flist')) this.cd(this.follow ? this.cwd : this.pathInput.value || this.cwd);
     this.monitor?.kick();
     requestAnimationFrame(() => this.resize());
   }
+  private get panelOpen() { return !this.el?.classList.contains('no-sftp'); }
 
   /** In-terminal search bar (Ctrl+Shift+F by default). */
   openSearch() {
@@ -681,50 +739,259 @@ export class ShellTab {
   // ---------- SFTP ----------
   private async cd(dir: string) {
     if (!this.sid) return;
+    // Panel closed: remember where to go, don't list (no SFTP traffic for a hidden panel).
+    // toggleSftp() lists it when the panel opens.
+    if (!this.panelOpen || this.side !== 'files') { this.pathInput.value = dir || this.pathInput.value; clear(this.files); return; }
     try {
       const abs = await call<string>('sftpRealpath', this.sid, dir || '/');
       const items = await call<FileEntry[]>('sftpList', this.sid, abs);
+      const changed = abs !== this.pathInput.value;
       this.pathInput.value = abs;
-      this.renderFiles(abs, items);
+      this.fList = items;
+      if (changed) { this.fSel.clear(); this.fAnchor = undefined; this.fFilter.value = ''; this.fView.filter = ''; }
+      this.rememberDir(abs);
+      this.paintFiles();
     } catch (e: any) {
       clear(this.files, h('div', { class: 'd', style: { padding: '16px' } }, e.message));
     }
   }
 
-  private renderFiles(dir: string, items: FileEntry[]) {
+  // ---------- file panel (user request 2026-12-10, like MobaXterm) ----------
+  private setFollow(on: boolean) {
+    this.follow = on;
+    if (this.fFollowCb) this.fFollowCb.checked = on;
+    this.followBtn?.setAttribute('aria-pressed', String(on));
+  }
+
+  /** Recent folders of this connection, for the path box's drop-down. */
+  private rememberDir(dir: string) {
+    const key = HIST_KEY(this.conn.id);
+    let list: string[] = [];
+    try { list = JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { /* ignore */ }
+    list = pushHistory(list, dir);
+    localStorage.setItem(key, JSON.stringify(list));
+    if (this.histEl) clear(this.histEl, list.map((d) => h('option', { value: d })));
+  }
+
+  private get dir() { return this.pathInput.value || '/'; }
+  private shownFiles() { return viewEntries(this.fList, this.fView) as FileEntry[]; }
+
+  /** Draw the column header and the rows from the current listing, view settings and selection. */
+  private paintFiles() {
+    const dir = this.dir;
     const ro = this.conn.readOnly;
-    // Design (2026-11-30): plain rows of icon / name / size, actions on hover. 修改时间 and 权限 moved
-    // into the row tooltip so they are still one hover away. A ".." row goes up one level.
-    const up = dir !== '/' ? h('div', { class: 'frow dir', role: 'listitem', title: '上级目录（双击）', ondblclick: () => { this.follow = false; this.cd(posix.dirname(dir)); } },
-      h('span', { class: 'fi' }, icon('folder')), h('span', { class: 'fn' }, '..'), h('span', { class: 'fs' })) : null;
-    clear(this.files, h('div', { class: 'flist', role: 'list' }, up,
-      items.map((f) => {
+    const rows = this.shownFiles();
+    // Narrow panel: hide 修改时间 / 权限 / 所有者 (sizes stay). Class on the list so CSS decides.
+    const col = (k: SortKey, label: string, cls: string) => h('span', { class: `fh ${cls} ${this.fView.sort === k ? 'on' : ''}`, title: `按${label}排序`,
+      onclick: () => { if (this.fView.sort === k) this.fView.desc = !this.fView.desc; else { this.fView.sort = k; this.fView.desc = k === 'mtime' || k === 'size'; } fvSave(this.fView); this.paintFiles(); } },
+      label, this.fView.sort === k && h('i', { class: `arr ${this.fView.desc ? 'desc' : ''}` }, icon('up')));
+    const head = h('div', { class: 'fhead' }, h('span', { class: 'fi' }), col('name', '名称', 'fn'), col('size', '大小', 'fs'), col('mtime', '修改时间', 'ft'), col('perm', '权限', 'fp'), col('owner', '所有者', 'fo'));
+    const up = dir !== '/' ? h('div', { class: 'frow dir up', role: 'listitem', title: '上一级（双击或 Backspace）', ondblclick: () => { this.setFollow(false); this.cd(posix.dirname(dir)); } },
+      h('span', { class: 'fi' }, icon('up')), h('span', { class: 'fn' }, '..'), h('span', { class: 'fs' }), h('span', { class: 'ft' }), h('span', { class: 'fp' }), h('span', { class: 'fo' })) : null;
+    const total = this.fList.filter((f) => this.fView.hidden || !f.name.startsWith('.')).length;
+    clear(this.files, head, h('div', { class: 'flist', role: 'list' }, up,
+      rows.map((f) => {
         const p = posix.join(dir, f.name);
-        const tip = [f.name, f.dir ? '' : fmtBytes(f.size), `修改时间 ${fmtTime(f.mtime)}`, `权限 ${f.mode}`, f.dir ? '双击进入' : '双击用本地编辑器打开，保存后自动传回服务器'].filter(Boolean).join('\n');
-        return h('div', { class: `frow${f.dir ? ' dir' : ''}`, role: 'listitem', title: tip, 'data-f': f.name,
-          ondblclick: () => (f.dir || f.link ? (this.follow = false, this.cd(p)) : this.editRemote(p, f.size)) },
+        const sel = this.fSel.has(f.name);
+        const row = h('div', { class: `frow${f.dir ? ' dir' : ''}${sel ? ' sel' : ''}${f.name.startsWith('.') ? ' hid' : ''}`, role: 'listitem', 'aria-selected': String(sel), 'data-f': f.name, draggable: 'true',
+          title: `${f.name}\n${f.dir ? '双击进入' : '双击用本地编辑器打开，保存后自动传回服务器'}\n拖到终端里输入路径；右键更多`,
+          onclick: (e: MouseEvent) => this.clickRow(f.name, e),
+          ondblclick: () => this.openEntry(f),
+          onauxclick: (e: MouseEvent) => { if (e.button === 1) { e.preventDefault(); this.typePath(p); } },
+          oncontextmenu: (e: MouseEvent) => { e.preventDefault(); if (!this.fSel.has(f.name)) { this.fSel = new Set([f.name]); this.fAnchor = f.name; this.markSel(); } this.fileMenu(f, e.clientX, e.clientY); },
+          ondragstart: (e: DragEvent) => { e.dataTransfer?.setData('text/x-sd-path', p); e.dataTransfer?.setData('text/plain', p); } },
           h('span', { class: 'fi' }, icon(f.dir ? 'folder' : f.link ? 'link' : 'file')),
           h('span', { class: 'fn' }, f.name),
           h('span', { class: 'fs' }, f.dir ? '' : fmtBytes(f.size)),
+          h('span', { class: 'ft' }, fmtTime(f.mtime)),
+          h('span', { class: 'fp mono', title: f.perm !== undefined ? octal(f.perm) : '' }, f.mode),
+          h('span', { class: 'fo' }, f.owner ? `${f.owner}${f.group && f.group !== f.owner ? ':' + f.group : ''}` : ''),
           h('span', { class: 'fa' },
             barIcon('download', f.dir ? '下载整个文件夹' : `下载 ${f.name}`, () => (f.dir ? this.downloadFolder(p) : this.download(p, f.size))),
             !ro && !f.dir && barIcon('edit', `在本地编辑 ${f.name}`, () => this.editRemote(p, f.size)),
-            !ro && barIcon('more', '更多', () => undefined),
-            !ro && h('button', { type: 'button', class: 'ibtn dan', title: `删除 ${f.name}`, 'aria-label': `删除 ${f.name}`, onclick: () => this.remove(p, f.dir) }, icon('trash'))),
-        );
-      })));
-    // 重命名 lives in the row's 更多 menu and in the right-click menu.
-    for (const row of this.files.querySelectorAll<HTMLElement>('.frow[data-f]')) {
-      const name = row.dataset.f!;
-      const p = posix.join(dir, name);
-      const menu = (x: number, y: number) => contextMenu(x, y, [
-        { label: '重命名…', disabled: ro, act: () => this.rename(p, name) },
-        { label: '复制路径', act: () => navigator.clipboard.writeText(p).then(() => toast('已复制路径', 'ok')) },
-      ]);
-      row.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(e.clientX, e.clientY); });
-      const more = row.querySelector<HTMLElement>('.fa .ibtn[title="更多"]');
-      if (more) more.onclick = (e) => { e.stopPropagation(); const r = more.getBoundingClientRect(); menu(r.right - 140, r.bottom + 2); };
+            barIcon('more', '更多', () => undefined)));
+        const more = row.querySelector<HTMLElement>('.fa .ibtn[title="更多"]')!;
+        more.onclick = (e) => { e.stopPropagation(); if (!this.fSel.has(f.name)) { this.fSel = new Set([f.name]); this.markSel(); } const r = more.getBoundingClientRect(); this.fileMenu(f, r.right - 190, r.bottom + 2); };
+        return row;
+      }),
+      !rows.length && h('div', { class: 'd fempty' }, this.fView.filter ? `没有名字含「${this.fView.filter}」的文件` : total < this.fList.length ? '只有隐藏文件（点工具栏的「显示隐藏文件」）' : '空目录')),
+      h('div', { class: 'fstat d' }, this.fSel.size > 1 ? `已选 ${this.fSel.size} 项` : `${rows.length} 项${this.fList.length - total ? ` · ${this.fList.length - total} 个隐藏` : ''}`));
+    void ro;
+  }
+
+  private markSel() {
+    for (const r of this.files.querySelectorAll<HTMLElement>('.frow[data-f]')) {
+      const on = this.fSel.has(r.dataset.f!);
+      r.classList.toggle('sel', on);
+      r.setAttribute('aria-selected', String(on));
     }
+    const st = this.files.querySelector('.fstat');
+    if (st) st.textContent = this.fSel.size > 1 ? `已选 ${this.fSel.size} 项` : `${this.shownFiles().length} 项`;
+  }
+
+  /** Click / Ctrl+click / Shift+click selection, like a file manager. */
+  private clickRow(name: string, e: MouseEvent) {
+    this.files.focus();
+    if (e.shiftKey && this.fAnchor) {
+      const names = this.shownFiles().map((f) => f.name);
+      const [a, b] = [names.indexOf(this.fAnchor), names.indexOf(name)].sort((x, y) => x - y);
+      if (a >= 0) this.fSel = new Set(names.slice(a, b + 1));
+    } else if (e.ctrlKey || e.metaKey) {
+      if (this.fSel.has(name)) this.fSel.delete(name); else this.fSel.add(name);
+      this.fAnchor = name;
+    } else { this.fSel = new Set([name]); this.fAnchor = name; }
+    this.markSel();
+  }
+
+  private moveSel(d: number, extend: boolean) {
+    const names = this.shownFiles().map((f) => f.name);
+    if (!names.length) return;
+    const cur = this.fAnchor ? names.indexOf(this.fAnchor) : -1;
+    const next = Math.max(0, Math.min(names.length - 1, cur < 0 ? (d > 0 ? 0 : names.length - 1) : cur + d));
+    if (extend) this.fSel.add(names[next]); else this.fSel = new Set([names[next]]);
+    this.fAnchor = names[next];
+    this.markSel();
+    this.files.querySelector<HTMLElement>(`.frow[data-f="${CSS.escape(names[next])}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** Keyboard in the list: ↑↓ select (Shift extends), Enter open, Backspace up, F2 rename, Delete, F5, Ctrl+A. */
+  private fileKey(e: KeyboardEvent) {
+    if ((e.target as HTMLElement).tagName === 'INPUT') return;
+    const sel = this.selectedEntries();
+    const one = sel.length === 1 ? sel[0] : undefined;
+    if (e.key === 'ArrowDown') { e.preventDefault(); this.moveSel(1, e.shiftKey); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); this.moveSel(-1, e.shiftKey); }
+    else if (e.key === 'Enter' && one) { e.preventDefault(); this.openEntry(one); }
+    else if (e.key === 'Backspace') { e.preventDefault(); this.setFollow(false); this.cd(posix.dirname(this.dir)); }
+    else if (e.key === 'F2' && one && !this.conn.readOnly) { e.preventDefault(); this.rename(posix.join(this.dir, one.name), one.name); }
+    else if (e.key === 'Delete' && sel.length && !this.conn.readOnly) { e.preventDefault(); this.removeSelected(); }
+    else if (e.key === 'F5') { e.preventDefault(); this.cd(this.dir); }
+    else if (e.key.toLowerCase() === 'a' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.fSel = new Set(this.shownFiles().map((f) => f.name)); this.markSel(); }
+    else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) { this.fFilter.focus(); /* the char goes into the filter box */ }
+  }
+
+  private selectedEntries(): FileEntry[] { return this.shownFiles().filter((f) => this.fSel.has(f.name)); }
+
+  private openEntry(f: FileEntry) {
+    const p = posix.join(this.dir, f.name);
+    if (f.dir || f.link) { this.setFollow(false); this.cd(p); }
+    else this.editRemote(p, f.size);
+  }
+
+  /** Type a path at the shell prompt (quoted), without pressing Enter. */
+  private typePath(p: string) {
+    if (!this.sid) return;
+    call('shellWrite', this.sid, shq(p) + ' ');
+    this.term.focus();
+  }
+  /** Run a command line in the terminal (user sees it; same as typing it and pressing Enter). */
+  private runInTerm(cmd: string) {
+    if (!this.sid) return;
+    call('shellWrite', this.sid, cmd + '\r');
+    this.term.focus();
+  }
+
+  /** Right-click / ⋯ menu, MobaXterm-like. Several selected: the batch actions only. */
+  private fileMenu(f: FileEntry, x: number, y: number) {
+    const ro = this.conn.readOnly;
+    const sel = this.selectedEntries();
+    const p = posix.join(this.dir, f.name);
+    const roHint = ro ? '只读连接' : undefined;
+    if (sel.length > 1) {
+      return contextMenu(x, y, [
+        { label: `⬇ 下载这 ${sel.length} 项`, act: () => this.downloadSelected() },
+        { label: '复制这些路径', act: () => navigator.clipboard.writeText(sel.map((s) => posix.join(this.dir, s.name)).join('\n')).then(() => toast('已复制路径', 'ok')) },
+        { label: '把这些路径输入到终端', act: () => this.typePath(sel.map((s) => posix.join(this.dir, s.name)).join(' ')) },
+        '-',
+        ro ? { label: `🗑 删除这 ${sel.length} 项`, disabled: true, hint: roHint } : { label: `🗑 删除这 ${sel.length} 项…`, danger: true, act: () => this.removeSelected() },
+      ]);
+    }
+    contextMenu(x, y, [
+      { label: f.dir ? '📂 进入' : '📝 在本地编辑', act: () => this.openEntry(f) },
+      { label: f.dir ? '⬇ 下载整个文件夹' : '⬇ 下载', act: () => (f.dir ? this.downloadFolder(p) : this.download(p, f.size)) },
+      '-',
+      { label: '⌨ 把路径输入到终端', hint: '中键单击', act: () => this.typePath(p) },
+      f.dir ? { label: '↪ 在终端里 cd 到这里', act: () => this.runInTerm(`cd ${shq(p)}`) } : { label: '▤ 在终端里 tail -f', act: () => this.runInTerm(`tail -f -n 200 ${shq(p)}`) },
+      { label: '⧉ 复制路径', act: () => navigator.clipboard.writeText(p).then(() => toast('已复制路径', 'ok')) },
+      '-',
+      ro ? { label: '✎ 重命名', disabled: true, hint: roHint } : { label: '✎ 重命名…', hint: 'F2', act: () => this.rename(p, f.name) },
+      ro ? { label: '🔐 修改权限', disabled: true, hint: roHint } : { label: '🔐 修改权限…', act: () => this.chmodDialog(f) },
+      { label: 'ⓘ 属性', act: () => this.propsDialog(f) },
+      '-',
+      ro ? { label: '🗑 删除', disabled: true, hint: roHint } : { label: '🗑 删除…', hint: 'Delete', danger: true, act: () => this.remove(p, f.dir) },
+    ]);
+  }
+
+  private async chmodDialog(f: FileEntry) {
+    if (!this.sid) return;
+    const p = posix.join(this.dir, f.name);
+    const start = f.perm ?? 0o644;
+    const bits = bitsOf(start);
+    const oct = h('input', { class: 'in mono', value: octal(start), style: { width: '90px' }, spellcheck: false }) as HTMLInputElement;
+    const grid = h('div', { class: 'chmod-grid' });
+    const draw = () => clear(grid, h('span'), h('b', null, '读'), h('b', null, '写'), h('b', null, '执行'),
+      ['所有者', '所属组', '其他人'].map((who, i) => [h('span', null, who), [0, 1, 2].map((j) => h('input', { type: 'checkbox', checked: bits[i][j], onchange: (e: Event) => { bits[i][j] = (e.target as HTMLInputElement).checked; oct.value = octal(permOf(bits, start)); } }))]));
+    oct.addEventListener('input', () => { const v = parseOctal(oct.value); if (v !== null) { const b = bitsOf(v); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) bits[i][j] = b[i][j]; draw(); } });
+    draw();
+    const body = h('div', { class: 'chmod' }, h('div', { class: 'mono d', style: { marginBottom: '10px', wordBreak: 'break-all' } }, p), grid,
+      h('div', { class: 'row', style: { marginTop: '12px' } }, h('label', null, '八进制'), oct, h('span', { class: 'd', style: { fontSize: '12px' } }, `现在是 ${f.mode}`)));
+    const v = await modal<number>('修改权限', body, [{ label: '取消' }, { label: '应用', kind: 'pri', act: () => { const n = parseOctal(oct.value); if (n === null) throw new Error('八进制权限要 3 或 4 位，比如 755'); return n; } }], 420);
+    if (v === undefined) return;
+    try { await call('sftpChmod', this.sid, p, v); toast(`已改为 ${octal(v)}`, 'ok'); this.cd(this.dir); } catch (e: any) { toast(e.message, 'err'); }
+  }
+
+  private async propsDialog(f: FileEntry) {
+    if (!this.sid) return;
+    const p = posix.join(this.dir, f.name);
+    const st = await call<{ size: number; mtime: number; atime: number; mode: number; uid: number; gid: number }>('sftpStat', this.sid, p).catch(() => undefined);
+    const kv = (k: string, v: string) => [h('span', { class: 'd' }, k), h('span', { class: 'mono', style: { wordBreak: 'break-all' } }, v)];
+    modal('属性', h('div', { class: 'props-kv' },
+      kv('路径', p), kv('类型', f.dir ? '文件夹' : f.link ? '链接' : '文件'),
+      !f.dir && kv('大小', `${fmtBytes(st?.size ?? f.size)}（${(st?.size ?? f.size).toLocaleString()} 字节）`),
+      kv('修改时间', fmtTime(st?.mtime ?? f.mtime)), st && kv('访问时间', fmtTime(st.atime)),
+      kv('权限', `${f.mode}  (${octal(st ? st.mode & 0o7777 : f.perm ?? 0)})`),
+      kv('所有者', `${f.owner ?? st?.uid ?? ''}${st ? `（uid ${st.uid}）` : ''}`), kv('所属组', `${f.group ?? st?.gid ?? ''}${st ? `（gid ${st.gid}）` : ''}`)),
+      [{ label: '关闭' }], 480);
+  }
+
+  private async newFile() {
+    if (!this.sid) return;
+    const input = h('input', { class: 'in', placeholder: '比如 app.conf' }) as HTMLInputElement;
+    const name = await modal<string>('新建文件', input, [{ label: '取消' }, { label: '创建', kind: 'pri', act: () => { const e = validName(input.value); if (e) throw new Error(e); return input.value.trim(); } }]);
+    if (!name) return;
+    try {
+      await call('sftpTouch', this.sid, posix.join(this.dir, name));
+      await this.cd(this.dir);
+      this.fSel = new Set([name]); this.fAnchor = name; this.markSel();
+    } catch (e: any) { toast(/exist|failure/i.test(e.message) ? `已经有「${name}」了` : e.message, 'err'); }
+  }
+
+  private async downloadSelected() {
+    const sel = this.selectedEntries();
+    if (!sel.length) return toast('先选中要下载的文件', 'info');
+    for (const f of sel) { const p = posix.join(this.dir, f.name); if (f.dir) await this.downloadFolder(p); else await this.download(p, f.size); }
+  }
+
+  /** Batch delete: one confirmation listing what goes (danger confirmation still applies per item). */
+  private async removeSelected() {
+    const sel = this.selectedEntries();
+    if (!sel.length || !this.sid) return;
+    if (sel.length === 1) return this.remove(posix.join(this.dir, sel[0].name), sel[0].dir);
+    const ok = await modal<boolean>(`删除 ${sel.length} 项`, h('div', null,
+      h('div', null, `确定删除 ${this.dir} 下的这些？不可恢复。`),
+      h('div', { class: 'mono d', style: { marginTop: '8px', maxHeight: '200px', overflow: 'auto', fontSize: '12px', lineHeight: '1.7' } }, sel.map((f) => h('div', null, f.dir ? `📁 ${f.name}/` : `· ${f.name}`)))),
+      [{ label: '取消' }, { label: '删除', kind: 'dan', value: true }], 460);
+    if (!ok) return;
+    // confirmDanger connections: type the connection name once for the whole batch.
+    let confirm: string | undefined;
+    if (this.conn.confirmDanger) { confirm = await confirmDanger(this.conn.name, `删除 ${sel.length} 项`, sel.map((f) => posix.join(this.dir, f.name)).join('\n')); if (confirm === undefined) return; }
+    let done = 0;
+    for (const f of sel) {
+      try { await call('sftpRemove', this.sid, posix.join(this.dir, f.name), f.dir, confirm); done++; } catch (e: any) { toast(`${f.name}：${e.message}`, 'err'); }
+    }
+    toast(`已删除 ${done} 项`, done === sel.length ? 'ok' : 'err');
+    this.fSel.clear();
+    this.cd(this.dir);
   }
 
   private setupDrop() {
@@ -848,7 +1115,7 @@ export class ShellTab {
   private async mkdir() {
     if (!this.sid) return;
     const input = h('input', { class: 'in' }) as HTMLInputElement;
-    const name = await modal<string>('新建目录', input, [{ label: '取消' }, { label: '创建', kind: 'pri', act: () => input.value.trim() || undefined }]);
+    const name = await modal<string>('新建目录', input, [{ label: '取消' }, { label: '创建', kind: 'pri', act: () => { const e = validName(input.value); if (e) throw new Error(e); return input.value.trim(); } }]);
     if (!name) return;
     try {
       await call('sftpMkdir', this.sid, posix.join(this.pathInput.value, name));
@@ -861,7 +1128,7 @@ export class ShellTab {
   private async rename(p: string, old: string) {
     if (!this.sid) return;
     const input = h('input', { class: 'in', value: old }) as HTMLInputElement;
-    const name = await modal<string>('重命名', input, [{ label: '取消' }, { label: '确定', kind: 'pri', act: () => input.value.trim() || undefined }]);
+    const name = await modal<string>('重命名', input, [{ label: '取消' }, { label: '确定', kind: 'pri', act: () => { const e = validName(input.value); if (e) throw new Error(e); return input.value.trim(); } }]);
     if (!name || name === old) return;
     try {
       await call('sftpRename', this.sid, p, posix.join(posix.dirname(p), name));

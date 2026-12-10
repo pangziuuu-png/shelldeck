@@ -256,3 +256,53 @@
 /* PostgreSQL: database + schema pickers (user request 2026-12-04) */
 .dbtree > .hd .sq-pick { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 6px; }
 .dbtree > .hd .sq-pick label { font-size: 11px; color: var(--text-3); }
+
+/* File panel, MobaXterm-like (2026-12-10): columns, sorting, selection, filter, follow checkbox. */
+.sftp-files { display: flex; flex-direction: column; min-height: 0; container-type: inline-size; container-name: sftp; }
+.sftp-files > .sftp-path { padding-bottom: 4px; }
+.sftp-files > .sftp-quicks { display: flex; gap: 4px; padding: 0 10px 6px; flex: none; }
+.sftp-quick { height: 20px; padding: 0 8px; border: 1px solid var(--line-3); border-radius: 10px; background: var(--bg-1); color: var(--text-2); font: inherit; font-size: 11px; cursor: pointer; }
+.sftp-quick:hover { color: var(--text-hi); border-color: var(--line-4); }
+.sftp-files > .sftp-acts .vsep { width: 1px; height: 16px; background: var(--line-3); margin: 0 4px; }
+.sftp-files > .sftp-acts .ibtn:disabled { opacity: .35; cursor: not-allowed; }
+.sftp-files > .sftp-filter { margin: 6px 10px; height: 26px; font-size: 12px; flex: none; }
+.sftp-files > .list { flex: 1 1 auto; min-height: 0; overflow: auto; outline: none; display: flex; flex-direction: column; }
+.sftp-files > .list:focus-visible { box-shadow: inset 0 0 0 1px var(--accent-line); }
+/* columns */
+.sftp-files .fhead, .sftp-files .frow { display: grid; grid-template-columns: 18px minmax(0, 1fr) 64px 118px 86px 88px 0px; align-items: center; gap: 8px; }
+.sftp-files .fhead { position: sticky; top: 0; z-index: 1; padding: 5px 10px; background: var(--bg-1); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--text-3); user-select: none; }
+.sftp-files .fhead .fh { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sftp-files .fhead .fh:hover { color: var(--text-hi); }
+.sftp-files .fhead .fh.on { color: var(--text-hi); font-weight: 600; }
+.sftp-files .fhead .fh .arr { font-style: normal; margin-left: 3px; color: var(--accent); }
+.sftp-files .fhead .fs, .sftp-files .frow .fs { text-align: right; inline-size: auto; }
+.sftp-files .frow { padding: 4px 10px; position: relative; cursor: default; user-select: none; }
+.sftp-files .frow .ft, .sftp-files .frow .fp, .sftp-files .frow .fo { font-size: 10.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sftp-files .frow .fp { font-family: var(--mono, Consolas, monospace); }
+.sftp-files .frow.hid .fn { opacity: .65; }
+.sftp-files .frow.sel { background: var(--sel-soft); box-shadow: inset 2px 0 0 var(--accent); }
+.sftp-files .frow.sel .fn { color: var(--text-hi); }
+.sftp-files .frow.up .fi { color: var(--text-3); }
+/* hover actions float over the right side, not a column */
+.sftp-files .frow .fa { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: inherit; padding-left: 6px; }
+.sftp-files .frow:hover .fa { background: var(--hover); }
+.sftp-files .frow.sel:hover .fa { background: var(--sel-soft); }
+.sftp-files .fempty { padding: 20px; text-align: center; font-size: 12px; }
+.sftp-files .fstat { position: sticky; bottom: 0; margin-top: auto; padding: 4px 10px; font-size: 11px; background: var(--bg-2); border-top: 1px solid var(--line-2); }
+.sftp-files > .sftp-follow { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); flex: none; cursor: pointer; }
+.sftp-files > .sftp-follow input { accent-color: var(--accent-strong); margin: 0; }
+.sftp-files > .sftp-follow .d { font-size: 11px; }
+/* narrow panel: drop columns, owner first, then perm, then time */
+@container sftp (max-width: 560px) { .sftp-files .fhead, .sftp-files .frow { grid-template-columns: 18px minmax(0, 1fr) 64px 118px 86px 0 0px; } .sftp-files .fo { display: none; } }
+@container sftp (max-width: 460px) { .sftp-files .fhead, .sftp-files .frow { grid-template-columns: 18px minmax(0, 1fr) 64px 118px 0 0 0px; } .sftp-files .fp { display: none; } }
+@container sftp (max-width: 360px) { .sftp-files .fhead, .sftp-files .frow { grid-template-columns: 18px minmax(0, 1fr) 64px 0 0 0 0px; } .sftp-files .ft { display: none; } }
+/* chmod dialog / properties */
+.chmod-grid { display: grid; grid-template-columns: 70px repeat(3, 50px); gap: 8px 6px; align-items: center; font-size: 12.5px; }
+.chmod-grid b { font-weight: 600; color: var(--text-2); font-size: 11.5px; text-align: center; }
+.chmod-grid input { justify-self: center; accent-color: var(--accent-strong); width: 15px; height: 15px; }
+.props-kv { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 7px 12px; font-size: 12.5px; }
+/* dropping a path on the terminal */
+.term-wrap.drop-path { outline: 2px dashed var(--accent); outline-offset: -4px; }
+.sftp-files .fhead .fh .arr { display: inline-flex; vertical-align: -2px; }
+.sftp-files .fhead .fh .arr .od-icon { width: 11px; height: 11px; }
+.sftp-files .fhead .fh .arr.desc { transform: rotate(180deg); }

@@ -22,6 +22,10 @@ export interface FileEntry {
   size: number;
   mtime: number;
   mode: string;
+  /** Permission bits (mode & 0o7777), for the chmod dialog. */
+  perm?: number;
+  owner?: string;
+  group?: string;
 }
 
 function modeString(mode: number): string {
@@ -142,6 +146,9 @@ export class ShellSession {
     return items
       .map((it) => {
         const m = it.attrs.mode as number;
+        // OpenSSH's longname is "ls -l"-like: "drwxr-xr-x 3 root root 4096 Jul 2 15:28 name"; fields 3/4
+        // are the owner and group names (the attrs only carry numeric ids).
+        const lf = String(it.longname ?? '').trim().split(/\s+/);
         return {
           name: it.filename,
           dir: (m & 0o170000) === 0o040000,
@@ -149,6 +156,9 @@ export class ShellSession {
           size: it.attrs.size,
           mtime: it.attrs.mtime * 1000,
           mode: modeString(m),
+          perm: m & 0o7777,
+          owner: lf.length >= 8 ? lf[2] : String(it.attrs.uid ?? ''),
+          group: lf.length >= 8 ? lf[3] : String(it.attrs.gid ?? ''),
         };
       })
       .sort((a, b) => Number(b.dir) - Number(a.dir) || a.name.localeCompare(b.name));
@@ -174,6 +184,24 @@ export class ShellSession {
   async mkdir(p: string) {
     const s = await this.sftp();
     await new Promise<void>((res, rej) => s.mkdir(p, (e) => (e ? rej(e) : res())));
+  }
+
+  /** Change permission bits (e.g. 0o755). */
+  async chmod(p: string, mode: number) {
+    const s = await this.sftp();
+    await new Promise<void>((res, rej) => s.chmod(p, mode, (e) => (e ? rej(e) : res())));
+  }
+
+  /** Create an empty file; fails if it already exists (never truncates). */
+  async touch(p: string) {
+    const s = await this.sftp();
+    await new Promise<void>((res, rej) => s.open(p, 'wx', (e, h) => (e ? rej(e) : s.close(h, (e2) => (e2 ? rej(e2) : res())))));
+  }
+
+  async stat(p: string) {
+    const s = await this.sftp();
+    return new Promise<{ size: number; mtime: number; atime: number; mode: number; uid: number; gid: number }>((res, rej) =>
+      s.stat(p, (e, a) => (e ? rej(e) : res({ size: a.size, mtime: a.mtime * 1000, atime: a.atime * 1000, mode: a.mode, uid: a.uid, gid: a.gid }))));
   }
 
   /**

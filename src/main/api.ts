@@ -832,7 +832,10 @@ export class Api {
     return this.tracked(() => s.downloadTree(remote, localDir, (p) => this.emit('transfer:progress', jobId, p.bytes, p.totalBytes, p)));
   }
   sftpMkdir(sid: string, p: string) {
-    return this.session(sid, ShellSession).mkdir(p);
+    const s = this.session(sid, ShellSession);
+    // Same rule as rename / delete: a read-only connection doesn't create anything on the server.
+    if (s.conn.readOnly) throw new Error('只读连接不能新建目录');
+    return s.mkdir(p);
   }
   sftpRemove(sid: string, p: string, dir: boolean, confirmName?: string) {
     const s = this.session(sid, ShellSession);
@@ -844,6 +847,22 @@ export class Api {
     const s = this.session(sid, ShellSession);
     if (s.conn.readOnly) throw new Error('只读连接不能重命名文件');
     return s.rename(from, to);
+  }
+  /** chmod: permission bits only (0..0o7777). Read-only connections refuse. */
+  sftpChmod(sid: string, p: string, mode: number) {
+    const s = this.session(sid, ShellSession);
+    if (s.conn.readOnly) throw new Error('只读连接不能修改权限');
+    if (!Number.isInteger(mode) || mode < 0 || mode > 0o7777) throw new Error('权限值不对');
+    return s.chmod(p, mode);
+  }
+  /** New empty file; refuses to overwrite one that exists. */
+  sftpTouch(sid: string, p: string) {
+    const s = this.session(sid, ShellSession);
+    if (s.conn.readOnly) throw new Error('只读连接不能新建文件');
+    return s.touch(p);
+  }
+  sftpStat(sid: string, p: string) {
+    return this.session(sid, ShellSession).stat(p);
   }
 
   // ---- redis ----
