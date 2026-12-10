@@ -306,3 +306,36 @@
 .sftp-files .fhead .fh .arr { display: inline-flex; vertical-align: -2px; }
 .sftp-files .fhead .fh .arr .od-icon { width: 11px; height: 11px; }
 .sftp-files .fhead .fh .arr.desc { transform: rotate(180deg); }
+
+/* 2026-12-10 (user feedback: "missing dividers, looks like one block"): visible dividers between every part. */
+/* sections: path / quick links / toolbar / filter / list / follow */
+.sftp-files > .sftp-quicks { border-bottom: 1px solid var(--line-3); padding-bottom: 7px; }
+.sftp-files > .sftp-acts { border-bottom: 1px solid var(--line-3); padding-top: 6px; padding-bottom: 6px; background: var(--bg-1); }
+.sftp-files > .sftp-filter { margin: 0; border-radius: 0; border-width: 0 0 1px 0; border-color: var(--line-3); background: var(--bg-2); padding-left: 12px; height: 30px; }
+.sftp-files > .sftp-filter:focus { box-shadow: inset 0 -2px 0 var(--accent); outline: none; }
+.sftp-files > .sftp-follow { border-top: 1px solid var(--line-3); background: var(--bg-1); }
+/* header: its own band with column separators */
+.sftp-files .fhead { background: var(--bg-3, var(--bg-1)); border-bottom: 1px solid var(--line-4, var(--line-3)); padding-top: 6px; padding-bottom: 6px; }
+.sftp-files .fhead .fh { position: relative; padding-left: 8px; }
+.sftp-files .fhead .fh + .fh::before { content: ""; position: absolute; left: -4px; top: 1px; bottom: 1px; width: 1px; background: var(--line-3); }
+/* rows: a visible line under each, zebra stripes */
+.sftp-files .frow { border-bottom: 1px solid var(--line); }
+.sftp-files .flist > .frow:nth-child(even):not(.sel) { background: var(--tbl-zebra, rgba(127,127,127,.05)); }
+.sftp-files .frow:hover:not(.sel) { background: var(--hover); }
+.sftp-files .frow > .fn, .sftp-files .frow > .fs, .sftp-files .frow > .ft, .sftp-files .frow > .fp, .sftp-files .frow > .fo { padding-left: 8px; }
+.sftp-files .frow.up { background: var(--bg-1); }
+/* status line and transfer queue */
+.sftp-files .fstat { border-top: 1px solid var(--line-3); background: var(--bg-1); }
+.sftp-files > .xfer:not([hidden]) { border-top: 1px solid var(--line-3); }
+
+/* 2026-12-10 second pass: lines must be clearly visible (dark theme --line is almost the background). */
+.sftp-files .frow { border-bottom-color: var(--line-3); }
+.sftp-files .fhead { border-bottom: 1px solid var(--line-4); }
+/* vertical column lines through the rows too, like a grid */
+.sftp-files .frow > .fs, .sftp-files .frow > .ft, .sftp-files .frow > .fp, .sftp-files .frow > .fo { border-left: 1px solid var(--line-2); align-self: stretch; display: flex; align-items: center; }
+.sftp-files .frow > .fs { justify-content: flex-end; padding-right: 2px; }
+.sftp-files .fhead .fh + .fh::before { background: var(--line-4); }
+/* the list area and the panel edges */
+.sftp-files > .list { border-top: 1px solid var(--line-3); }
+.side-slot > .side-tabs { border-bottom: 1px solid var(--line-3); }
+.term-pane2 .side-slot { border-left: 1px solid var(--line-4); }
