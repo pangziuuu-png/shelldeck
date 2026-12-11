@@ -166,14 +166,27 @@ async function start() {
     h('div', { class: 'grow', 'aria-hidden': 'true' }),
     railBtn('team', 'team', '团队'),
     railBtn('settings', 'gear', '设置'),
-    h('button', { type: 'button', class: 'rb lockb', title: '锁定（保险库已解锁）', 'aria-label': '锁定', onclick: lock }, icon('unlock')));
+    h('button', { type: 'button', class: 'rb lockb', title: '锁定（保险库已解锁）', 'aria-label': '锁定', onclick: lock }, icon('unlock'), h('span', { class: 'rl' }, '锁定')),
+    h('button', { type: 'button', class: 'rb rail-fold', title: railWide ? '收起导航' : '展开导航（显示文字）', 'aria-label': railWide ? '收起导航' : '展开导航', onclick: () => setRailWide(!railWide) },
+      icon(railWide ? 'chev-l' : 'chev-r'), h('span', { class: 'rl' }, '收起导航')));
   // Clicking a rail button opens its panel (activate() lights the button to match the active tab).
   // Clicking the lit 项目 button collapses the tree, so the tabs can use the full width.
   // A badge shows a count that needs attention (yellow) or something running (green).
+  // Expanded (railWide) the label shows beside the icon; the label is the title up to its first （.
   const railBtn = (id: string, ic: IconName, title: string, badge = 0, green = false) =>
     h('button', { type: 'button', class: `rb ${railActive === id ? 'on' : ''}`, title, 'aria-label': title, 'aria-current': railActive === id ? 'page' : undefined,
       onclick: () => (id === 'projects' && railActive === 'projects' ? toggleSide() : openPanel(id)) },
-      icon(ic), badge > 0 && h('span', { class: `bdg ${green ? 'g' : ''}` }, String(badge)));
+      icon(ic), h('span', { class: 'rl' }, title.split('（')[0]), badge > 0 && h('span', { class: `bdg ${green ? 'g' : ''}` }, String(badge)));
+  let railWide = localStorage.getItem('sd.railWide') === '1';
+  const setRailWide = (on: boolean) => {
+    railWide = on;
+    localStorage.setItem('sd.railWide', on ? '1' : '0');
+    document.documentElement.classList.toggle('rail-wide', on);
+    drawRail();
+    // Terminals re-measure after the grid transition.
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+  };
+  document.documentElement.classList.toggle('rail-wide', railWide);
   drawRailFn = drawRail;
   drawRail();
 

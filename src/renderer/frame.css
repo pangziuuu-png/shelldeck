@@ -48,6 +48,15 @@
 .rail .rb.lockb { color: var(--accent); }
 @media (max-height: 640px) { .rail { overflow: hidden auto; scrollbar-width: none; } }
 
+/* ---- rail labels: hidden in the narrow rail, shown when expanded (收起导航 / 展开导航) */
+.rail .rb .rl { display: none; }
+.rail .rail-fold { margin-top: 6px; }
+.rail .rail-fold > .od-icon { --od-icon-size: 15px; }
+html.rail-wide { --rail-w: 168px; }
+html.rail-wide .rail .rb { inline-size: auto; justify-content: flex-start; gap: 12px; padding: 0 10px; }
+html.rail-wide .rail .rb .rl { display: block; flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 13px; }
+html.rail-wide .rail .rb .bdg { position: static; border-color: transparent; flex: none; }
+
 /* ---- status bar */
 .status { display: flex; align-items: center; gap: 16px; padding: 0 12px; font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
 .status .st-g { display: flex; align-items: center; gap: 6px; flex: none; }

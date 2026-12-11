@@ -1045,7 +1045,7 @@ body.sd-dragging-x iframe,body.sd-dragging-y iframe,body.sd-dragging-x .xterm,bo
 
 /* collapsible sidebar */
 .body{transition:grid-template-columns .15s ease}
-.body.side-collapsed{grid-template-columns:52px 0 minmax(0,1fr)!important}
+.body.side-collapsed{grid-template-columns:var(--rail-w,52px) 0 minmax(0,1fr)!important}
 .body.side-collapsed>.side{overflow:hidden;padding:0;border-right:none;visibility:hidden}
 .rail .side-toggle{font-size:15px;color:var(--text-3)}
 .rail .side-toggle:hover{color:var(--text-hi);background:var(--hover)}
