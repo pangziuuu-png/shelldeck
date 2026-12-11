@@ -16,7 +16,7 @@ interface Note {
   projectId?: string; envId?: string; connId?: string; pinned?: boolean; createdAt: number; updatedAt: number; solvedAt?: number;
 }
 type Draft = Partial<Note> & { kind: Kind };
-interface ListR { notes: Note[]; tags: { tag: string; n: number }[]; total: number; open: number }
+interface ListR { notes: Note[]; tags: { tag: string; n: number }[]; total: number; open: number; solved: number; solution: number }
 
 const KIND_LABEL: Record<Kind, string> = { issue: '问题记录', solution: '解决方案' };
 const TEMPLATE: Record<Kind, string> = {
@@ -41,7 +41,7 @@ export function notesPanel(): HTMLElement {
   let filter: 'all' | 'open' | 'solved' | 'solution' = 'all';
   let q = '';
   let tag = '';
-  let data: ListR = { notes: [], tags: [], total: 0, open: 0 };
+  let data: ListR = { notes: [], tags: [], total: 0, open: 0, solved: 0, solution: 0 };
   let sel: string | null = null;
   let editing: Draft | null = null;
 
@@ -70,9 +70,9 @@ export function notesPanel(): HTMLElement {
   }
 
   function drawLeft() {
-    const counts = { all: data.total, open: data.open };
-    clear(segEl, ([['all', '全部', counts.all], ['open', '未解决', counts.open], ['solved', '已解决', null], ['solution', '解决方案', null]] as const).map(([k, l, n]) =>
-      h('button', { type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; load(); } }, l, n !== null && h('small', null, String(n)))));
+    // Every filter shows its count, so the four look alike (user feedback 2026-12-11).
+    clear(segEl, ([['all', '全部', data.total], ['open', '未解决', data.open], ['solved', '已解决', data.solved], ['solution', '解决方案', data.solution]] as const).map(([k, l, n]) =>
+      h('button', { type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; load(); } }, l, h('small', null, String(n ?? 0)))));
     clear(tagsEl, data.tags.slice(0, 30).map((t) => h('button', { type: 'button', class: `nt-tag ${tag === t.tag ? 'on' : ''}`, onclick: () => { tag = tag === t.tag ? '' : t.tag; load(); } }, `#${t.tag}`, h('small', null, String(t.n)))));
     clear(listEl, data.notes.length ? data.notes.map((n) => h('div', {
       class: `nt-it ${n.id === sel ? 'on' : ''}`, 'data-note': n.id,

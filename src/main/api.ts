@@ -1977,7 +1977,10 @@ export class Api {
     const pr = pruneLinks(this.store.notes, { projects: new Set(d.projects.map((p) => p.id)), envs: new Set(d.envs.map((e) => e.id)), conns: new Set(d.connections.map((c) => c.id)) });
     if (pr.changed) this.store.setNotes(pr.list);
     const all = pr.list;
-    return { notes: queryNotes(all, f), tags: tagCounts(all), total: all.length, open: all.filter((n) => n.kind === 'issue' && n.status === 'open').length };
+    const open = all.filter((n) => n.kind === 'issue' && n.status === 'open').length;
+    const solved = all.filter((n) => n.kind === 'issue' && n.status === 'solved').length;
+    const solution = all.filter((n) => n.kind === 'solution').length;
+    return { notes: queryNotes(all, f), tags: tagCounts(all), total: all.length, open, solved, solution };
   }
   noteSave(input: NoteInput) {
     const { list, note } = upsertNote(this.store.notes, input);
