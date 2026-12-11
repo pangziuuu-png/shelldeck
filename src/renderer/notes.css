@@ -1,5 +1,5 @@
 /* 备忘录 (notesPanel.ts): list on the left, note view / editor on the right. */
-.panel.nt { display: grid; grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.panel.nt { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .nt-left { display: flex; flex-direction: column; min-height: 0; background: var(--bg-1); border-right: 1px solid var(--line); }
 .nt-lh { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; }
 .nt-lh b { color: var(--text-hi); font-size: 15px; }
@@ -16,7 +16,7 @@
 .nt .seg > button[aria-pressed="true"] { background: var(--bg-4); color: var(--text-hi); font-weight: 600; box-shadow: 0 0 0 1px var(--line-3); }
 .nt .seg > button small { margin-left: 4px; color: var(--text-3); font-weight: 400; }
 .nt-seg { margin: 0 12px 8px; display: flex; min-width: 0; }
-.nt .nt-seg > button { flex: 1 1 0; min-width: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; }
+.nt .nt-seg > button { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
 
 .nt-tags { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 12px 8px; }
 .nt-tags:empty { display: none; }
@@ -52,7 +52,9 @@
 .nt-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .nt-acts .btn.sm { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; }
 .nt-acts .btn.sm > svg { inline-size: 13px; block-size: 13px; }
-.nt-acts .btn.dan { color: var(--red); }
+/* 删除: a real button like the others (red border + tint), pushed to the right end of the row. */
+.nt-acts .btn.dan { color: var(--red); border-color: var(--red-line); background: var(--red-bg); margin-left: auto; }
+.nt-acts .btn.dan:hover { background: var(--red-bg); filter: brightness(1.08); }
 .nt-view { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .nt-md { max-width: 980px; }
 
@@ -74,4 +76,4 @@
 .nt-pv .md { padding: 10px 16px; }
 
 @container (max-width: 900px) { .nt-split { grid-template-columns: minmax(0, 1fr); } .nt-pv { display: none; } }
-@media (max-width: 1100px) { .panel.nt { grid-template-columns: 260px minmax(0, 1fr); } .nt-erow { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1100px) { .panel.nt { grid-template-columns: 300px minmax(0, 1fr); } .nt-erow { grid-template-columns: 1fr 1fr; } }

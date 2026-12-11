@@ -121,7 +121,7 @@ export function notesPanel(): HTMLElement {
           h('button', { class: 'btn sm', onclick: () => startEdit({ ...n }) }, icon('edit'), '编辑'),
           h('button', { class: 'btn sm', title: n.pinned ? '取消置顶' : '置顶，一直排在最前面', onclick: () => save({ ...n, pinned: !n.pinned }, n.pinned ? '已取消置顶' : '已置顶') }, n.pinned ? '取消置顶' : '置顶'),
           h('button', { class: 'btn sm', title: '复制 Markdown 原文', onclick: () => navigator.clipboard.writeText(`# ${n.title}\n\n${n.body}`).then(() => toast('已复制', 'ok')) }, icon('copy'), '复制'),
-          h('button', { class: 'btn sm ghost dan', onclick: async () => {
+          h('button', { class: 'btn sm dan nt-del', onclick: async () => {
             if (!(await confirmDelete('删除备忘', `确定删除「${n.title}」？删除后找不回来。`, [['类型', KIND_LABEL[n.kind]], ['修改时间', fmtTime(n.updatedAt)]]))) return;
             try { await call('noteDelete', n.id); toast('已删除', 'ok'); onNotesChanged(); sel = null; load(); } catch (e: any) { toast(e.message, 'err'); }
           } }, icon('trash'), '删除'))),
