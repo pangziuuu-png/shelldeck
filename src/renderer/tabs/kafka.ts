@@ -140,13 +140,20 @@ export class KafkaTab {
             lag === undefined ? (g.state === 'Stable' ? `${g.members} 成员` : STATE_CN[g.state] ?? g.state) : lag ? `积压 ${num(lag)}` : '无积压'));
       });
     const internal = this.topics.filter((t) => t.internal).length;
+    // The list is rebuilt on every click; keep its scroll position, or picking a topic far down the
+    // list jumps back to the top (user report 2026-12-11). Switching 主题/消费组 starts at the top.
+    const old = this.side.querySelector('.lst') as HTMLElement | null;
+    const keep = old && this.sideMode === this.mode ? old.scrollTop : 0;
+    this.sideMode = this.mode;
     clear(this.side,
       h('div', { class: 'hd' }, h('div', { class: 'seg', role: 'group', 'aria-label': '切换列表' }, segBtn('topic', '主题'), segBtn('group', '消费组'))),
       h('div', { class: 'fl' }, h('div', { class: 'searchbox' }, icon('search'), search)),
       h('div', { class: 'lst', role: 'listbox' }, ...(list.length ? list : [h('div', { class: 'd', style: { padding: '12px' } }, f ? '没有匹配' : this.mode === 'topic' ? '没有主题' : '没有消费组')])),
       h('div', { class: 'ft' }, this.mode === 'topic' ? `${topics.length} 个主题` : `${groups.length} 个消费组`,
         this.mode === 'topic' && internal ? h('label', { class: 'kf-int', title: '__consumer_offsets 等内部主题' }, h('input', { type: 'checkbox', checked: this.showInternal || undefined, onchange: (e: any) => { this.showInternal = e.target.checked; this.renderSide(); } }), '内部') : null));
+    if (keep) (this.side.querySelector('.lst') as HTMLElement).scrollTop = keep;
   }
+  private sideMode = '';
 
   private async refresh() {
     try {

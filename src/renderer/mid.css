@@ -71,6 +71,9 @@
 .conn .field { display: grid; gap: 4px; }
 .conn .field > .fl { font-size: 11px; font-weight: 600; color: var(--text-2); }
 .conn .field > .in, .conn .field > select { height: 28px; inline-size: 100%; }
+/* A 28px select keeps the .in 6px vertical padding, which pushed its value below the middle
+   (Kafka 消息浏览 分区 box). Centre it like the toolbar selects do. */
+.conn .field > select, .conn .field > select.in { padding-top: 0; padding-bottom: 0; line-height: 26px; }
 
 /* Kafka specifics */
 .kafka-pane.conn { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -109,6 +112,8 @@
 .es-pane .es-fbar .chip[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .es-pane .es-fbar .kf-int { margin-left: auto; display: inline-flex; gap: 3px; align-items: center; }
 .es-pane .tbl td.acts { text-align: right; white-space: nowrap; }
+.es-pane .tbl.es-itbl { table-layout: fixed; }
+.es-pane .tbl.es-itbl td { overflow: hidden; text-overflow: ellipsis; }
 .es-pane .tbl td.acts .btn.sm { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; margin-left: 4px; }
 .es-pane .tbl td.acts .btn.sm > svg { inline-size: 12px; block-size: 12px; }
 .es-pane .tbl .exp-warn > svg { inline-size: 12px; block-size: 12px; vertical-align: -2px; }

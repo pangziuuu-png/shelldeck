@@ -239,11 +239,15 @@ export class EsTab {
         many ? h('button', { type: 'button', class: 'chip', 'aria-pressed': String(this.onlyBad), onclick: () => { this.onlyBad = !this.onlyBad; this.renderMain(); } }, '只看异常') : null,
         many ? h('button', { type: 'button', class: 'chip', 'aria-pressed': String(this.sortBy === 'size'), onclick: () => { this.sortBy = this.sortBy === 'size' ? 'name' : 'size'; this.renderMain(); } }, '按大小') : null,
         sys ? h('label', { class: 'kf-int d' }, h('input', { type: 'checkbox', checked: this.showSystem || undefined, onchange: (e: any) => { this.showSystem = e.target.checked; this.renderMain(); } }), '系统索引') : null) : null,
-      h('table', { class: 'tbl' },
+      // Fixed column widths: with auto layout every column resized to the longest index name, so
+      // ticking 系统索引 (long .names) made the whole table jump sideways (user report 2026-12-11).
+      h('table', { class: 'tbl es-itbl' },
+        h('colgroup', null, h('col', { style: { width: '96px' } }), h('col'), h('col', { style: { width: '72px' } }), h('col', { style: { width: '64px' } }),
+          h('col', { style: { width: '104px' } }), h('col', { style: { width: '96px' } }), h('col', { style: { width: '190px' } })),
         h('tr', null, h('th', null, '健康'), h('th', null, '索引'), h('th', { class: 'num' }, '主分片'), h('th', { class: 'num' }, '副本'), h('th', { class: 'num' }, '文档数'), h('th', { class: 'num' }, '大小'), h('th', null)),
         ...shown.map((i) => h('tr', { class: this.sel === i.index ? 'sel' : '', title: [i.status === 'close' ? '已关闭' : '', i.aliases.length ? `别名 ${i.aliases.join(', ')}` : ''].filter(Boolean).join(' · ') || undefined },
           h('td', null, h('span', { class: `health ${i.health || 'none'}` }, i.health || i.status)),
-          h('td', { class: 'mono' }, i.index, i.aliases.length ? h('span', { class: 'd', style: { marginLeft: '6px', fontSize: '10.5px' } }, `→ ${i.aliases.join(', ')}`) : null),
+          h('td', { class: 'mono', title: i.aliases.length ? `${i.index} → ${i.aliases.join(', ')}` : i.index }, i.index, i.aliases.length ? h('span', { class: 'd', style: { marginLeft: '6px', fontSize: '10.5px' } }, `→ ${i.aliases.join(', ')}`) : null),
           h('td', { class: 'num' }, String(i.pri)), h('td', { class: 'num' }, String(i.rep)),
           h('td', { class: 'num' }, i.status === 'close' ? '—' : num(i.docs)), h('td', { class: 'num' }, i.status === 'close' ? '—' : fmtBytes(i.size)),
           h('td', { class: 'acts' }, barBtn('search', '查询', () => this.pick(i.index)), barBtn('braces', 'Mapping', () => this.preset('GET', `${i.index}/_mapping`, ''))))),
