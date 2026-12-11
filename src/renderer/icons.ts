@@ -76,6 +76,7 @@ const P: Record<string, string> = {
   hash: '<path d="M5 9h15M4 15h15M10.4 4 8.6 20M15.4 4l-1.8 16"/>',
   text: '<path d="M4.6 6.4V4.6h14.8v1.8M12 4.6v14.8M9 19.4h6"/>',
   'code-x': '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/><path d="m13.6 4.6-3.2 14.8"/>',
+  notebook: '<rect x="5" y="3.2" width="14.4" height="17.6" rx="1.8"/><path d="M5 7.4H3.2M5 12H3.2M5 16.6H3.2"/><path d="M9 8h6.4M9 11.6h6.4M9 15.2h4"/>',
 };
 /** Thicker strokes where the design uses them (small marks). */
 const STROKE: Record<string, string> = { chev: '2.4', 'chev-l': '2.2', 'chev-d': '2.4', 'chev-r': '2.4', x: '2', check: '2', search: '1.8', alert: '1.8', ban: '1.8' };

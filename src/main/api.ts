@@ -17,6 +17,7 @@ import { editBlock, useBlock, linkOf, projectOfEnv, projectOfConn } from './team
 import { ApiRequest, ApiVar, HistoryEntry, Built, build, cleanRequest, fromCurl, toCurl, prettyJson, historySnapshot, runExtract, WRITE_METHODS, HISTORY_LIMIT, RESPONSE_SHOW_LIMIT } from './apiclient';
 import { httpSend, isNetworkError, HttpResult } from './httpsend';
 import { resolveBody } from './httpbody';
+import { upsertNote, queryNotes, tagCounts, pruneLinks, noteFromSelection, type NoteInput, type NoteQuery } from './notes';
 import { connectChain, resolveJumps, Tunnel, forgetHostKey } from './ssh';
 import {
   BUILTIN_TEMPLATES, templates as consoleTemplates, saveTemplate as saveConsoleTemplate, deleteTemplate as deleteConsoleTemplate,
@@ -1966,6 +1967,31 @@ export class Api {
   lanShowFile(file: string) {
     if (!(this.store.data.lanReceived ?? []).some((r) => r.first === file) || !fs.existsSync(file)) throw new Error('文件不存在');
     return this.dialogs?.showItem?.(file);
+  }
+
+  // ---- 备忘录 (notes.ts): personal, in the encrypted vault ----
+  /** All notes, filtered/sorted, plus tag counts and how many issues are still open. */
+  notesList(f: NoteQuery = {}) {
+    const d = this.store.data;
+    // Links to deleted projects / connections are dropped the first time the list is read.
+    const pr = pruneLinks(this.store.notes, { projects: new Set(d.projects.map((p) => p.id)), envs: new Set(d.envs.map((e) => e.id)), conns: new Set(d.connections.map((c) => c.id)) });
+    if (pr.changed) this.store.setNotes(pr.list);
+    const all = pr.list;
+    return { notes: queryNotes(all, f), tags: tagCounts(all), total: all.length, open: all.filter((n) => n.kind === 'issue' && n.status === 'open').length };
+  }
+  noteSave(input: NoteInput) {
+    const { list, note } = upsertNote(this.store.notes, input);
+    this.store.setNotes(list);
+    return note;
+  }
+  noteDelete(id: string) {
+    this.store.setNotes(this.store.notes.filter((n) => n.id !== id));
+  }
+  /** Prefill for 「记到备忘录」 from a terminal selection. */
+  noteDraftFromSelection(connId: string, sel: string) {
+    const c = this.store.data.connections.find((x) => x.id === connId);
+    const env = c && this.store.data.envs.find((e) => e.id === c.envId);
+    return { ...noteFromSelection(String(sel ?? '').slice(0, 50_000), { conn: c?.name, host: c?.host }), connId: c?.id, envId: env?.id, projectId: env?.projectId };
   }
 
   // ---- commands / history / tabs ----

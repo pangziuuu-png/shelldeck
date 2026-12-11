@@ -6,13 +6,14 @@ import { settingsPanel } from './settingsPanel';
 import { initUpdateUi } from './updateUi';
 import { teamPanel } from './teamPanel';
 import { toolsPanel, setToolOpener } from './toolsPanel';
+import { notesPanel, openNoteDraft, setNotesChanged } from './notesPanel';
 import { syncDialog } from './teamSync';
 import { team } from './teamApi';
 import { forwardsPanel } from './forwards';
 import { settings, matches, effectiveTheme, update, onSettings } from './settings';
 import { SplitView } from './tabs/split';
 import { importXshell } from './xshImport';
-import { ShellTab, setProbeOpener } from './tabs/shell';
+import { ShellTab, setProbeOpener, setNoteOpener } from './tabs/shell';
 import { RedisTab } from './tabs/redis';
 import { SqlTab } from './tabs/sql';
 import { KafkaTab } from './tabs/kafka';
@@ -124,15 +125,18 @@ let titleEl: HTMLElement;
 let titleTools: HTMLElement;
 let searchKbd: HTMLElement;
 /** Rail badges: certificates that expired or expire within 30 days, port forwards running now. */
-const railBadges = { certs: 0, forwards: 0 };
+const railBadges = { certs: 0, forwards: 0, notes: 0 };
 let fwRunning = 0;
 async function refreshRailBadges() {
   const soon = Date.now() + 30 * 86400000;
   const certs = S.data.certs.filter((c) => c.notAfter && new Date(c.notAfter).getTime() < soon).length;
   let fw = fwRunning;
   try { fw = (await call<{ status: { running: boolean }[] }>('fwList')).status.filter((x) => x.running).length; } catch { /* locked */ }
-  if (certs === railBadges.certs && fw === railBadges.forwards) return;
-  railBadges.certs = certs; railBadges.forwards = fw; fwRunning = fw;
+  // 备忘录: unsolved issues.
+  let notes = railBadges.notes;
+  try { notes = (await call<{ open: number }>('notesList', { kind: 'issue', status: 'open' })).open; } catch { /* locked */ }
+  if (certs === railBadges.certs && fw === railBadges.forwards && notes === railBadges.notes) return;
+  railBadges.certs = certs; railBadges.forwards = fw; railBadges.notes = notes; fwRunning = fw;
   drawRailFn?.();
   drawStatus();
 }
@@ -168,6 +172,7 @@ async function start() {
     railBtn('consoles', 'console', '服务控制台（全部项目）'),
     railBtn('certs', 'cert', '证书中心（全部项目）', railBadges.certs),
     railBtn('cmds', 'cmdlist', '命令库'),
+    railBtn('notes', 'notebook', '备忘录', railBadges.notes),
     railBtn('forwards', 'tunnel', '端口转发', railBadges.forwards, true),
     railBtn('lan', 'lan', '局域网传输'), railBtn('tools', 'toolbox', '工具箱'), railBtn('hist', 'history', '历史记录'),
     h('div', { class: 'grow', 'aria-hidden': 'true' }),
@@ -218,6 +223,15 @@ async function start() {
   });
   // The SSH tab's 探测 panel can hand its result to the toolbox.
   setProbeOpener((prefill) => openToolbox('net', prefill));
+  setNotesChanged(() => refreshRailBadges());
+  // Terminal right-click 「记到备忘录」: open the notes page on a new issue drafted from the selection.
+  setNoteOpener(async (connId, sel) => {
+    try {
+      const d = await call<{ title: string; body: string; connId?: string; envId?: string; projectId?: string }>('noteDraftFromSelection', connId, sel);
+      const draft = { kind: 'issue' as const, status: 'open' as const, ...d };
+      if (!openNoteDraft(draft)) openPanel('notes'); else activate('panel:notes');
+    } catch (e: any) { toast(e.message, 'err'); }
+  });
   setCreateProjectHook(() => projectDialog());
   wireProjectPage({ openConn: (id) => openConn(id), newConn: (envId) => newConn(envId), deleteConn: (c) => deleteConn(c), newProject: () => newProject(), openPanel: (k) => openPanel(k), editProject: (id) => projectDialog(id), projectMenu: (id, name, x, y) => projectMenu(id, name, x, y), connOnline: (id) => connOnline(id) });
   drawSide();
@@ -1105,7 +1119,7 @@ function closeView(id: string) {
 }
 
 /** Panels the rail switches between: only one is kept open, so the tab bar stays for connections. */
-const RAIL_PANELS = ['projects', 'home', 'consoles', 'certs', 'cmds', 'forwards', 'lan', 'hist', 'tools', 'team', 'settings'];
+const RAIL_PANELS = ['projects', 'home', 'consoles', 'certs', 'cmds', 'notes', 'forwards', 'lan', 'hist', 'tools', 'team', 'settings'];
 
 function openPanel(kind: string) {
   const id = `panel:${kind}`;
@@ -1119,6 +1133,7 @@ function openPanel(kind: string) {
     projects: () => ['▤ 项目', projectPanel()],
     home: () => ['🏠 主页', home()],
     cmds: () => ['⌘ 命令库', commandPanel()],
+    notes: () => ['📒 备忘录', notesPanel()],
     certs: () => ['🔑 证书中心', certPanel()],
     hist: () => ['⏱ 历史记录', historyPanel((cid) => openConn(cid))],
     settings: () => ['⚙ 设置', settingsPanel()],

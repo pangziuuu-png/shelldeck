@@ -70,6 +70,33 @@ const EXPORT_CSS = `body{margin:0;background:#fff;color:#1f2328;font:15px/1.75 "
 .md .md-ck{display:inline-block;width:1.2em}.md li:has(>.md-ck){list-style:none;margin-left:-1.3em}
 @media print{.md{padding:0}.md pre,.md table{break-inside:avoid}}`;
 
+/**
+ * Render Markdown into an element. Built inside an inert <template> (nothing loads there), external
+ * images swapped for a note, then moved into the page: the browser never even tries to fetch them.
+ * Also used by the 备忘录 page.
+ */
+export function paintMd(art: HTMLElement, src: string) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = renderMd(src); // sanitized by renderMd (DOMPurify)
+  tpl.content.querySelectorAll('img').forEach((img) => {
+    const s = img.getAttribute('src') ?? '';
+    if (/^data:image\//.test(s)) return;
+    img.replaceWith(h('span', { class: 'md-img', title: s, onclick: () => /^https?:/i.test(s) && window.open(s) }, `🖼 ${img.getAttribute('alt') || '图片'}（外部图片不在软件里加载，点这里在浏览器打开）`));
+  });
+  art.replaceChildren(tpl.content);
+}
+/** Links in rendered Markdown: system browser for http/https/mailto, in-page anchors scroll. */
+export function mdLinks(art: HTMLElement) {
+  art.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('a');
+    if (!a) return;
+    e.preventDefault();
+    const href = a.getAttribute('href') ?? '';
+    if (href.startsWith('#')) { art.querySelector(`[id="${CSS.escape(decodeURIComponent(href.slice(1)))}"]`)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (/^(https?:|mailto:)/i.test(href)) window.open(href);
+  });
+}
+
 export function mdTool(): HTMLElement {
   let view = 'split' as 'edit' | 'split' | 'preview';
   const ta = h('textarea', { class: 'tl-in md-ed', spellcheck: false, placeholder: '在这里写 Markdown，或者把 .md 文件拖进来' }) as HTMLTextAreaElement;
@@ -83,16 +110,7 @@ export function mdTool(): HTMLElement {
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   const render = () => {
-    // Build inside an inert <template> (nothing loads there), swap external images for a note,
-    // then move it into the page: the browser never even tries to fetch them.
-    const tpl = document.createElement('template');
-    tpl.innerHTML = renderMd(ta.value); // sanitized by renderMd (DOMPurify)
-    tpl.content.querySelectorAll('img').forEach((img) => {
-      const src = img.getAttribute('src') ?? '';
-      if (/^data:image\//.test(src)) return;
-      img.replaceWith(h('span', { class: 'md-img', title: src, onclick: () => /^https?:/i.test(src) && window.open(src) }, `🖼 ${img.getAttribute('alt') || '图片'}（外部图片不在软件里加载，点这里在浏览器打开）`));
-    });
-    art.replaceChildren(tpl.content);
+    paintMd(art, ta.value);
     const c = countText(ta.value);
     stat.textContent = `${c.chars.toLocaleString()} 字 · ${c.lines} 行${fileName ? ` · ${fileName}` : ''} · 草稿已自动保存在本机`;
     clearTimeout(saveTimer);

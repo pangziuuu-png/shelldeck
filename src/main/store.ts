@@ -127,7 +127,8 @@ export class Store {
    */
   private saveVault() {
     if (!this.vault || !this.master) return;
-    const disk: Vault = { passwords: { ...this.vault.passwords }, passphrases: { ...this.vault.passphrases }, certs: { ...this.vault.certs }, locked: { ...(this.vault.locked ?? {}) } };
+    const disk: Vault = { passwords: { ...this.vault.passwords }, passphrases: { ...this.vault.passphrases }, certs: { ...this.vault.certs }, locked: { ...(this.vault.locked ?? {}) },
+      ...(this.vault.notes ? { notes: this.vault.notes } : {}) };
     // An open project's blob is re-encrypted from its current secrets, so a password added or
     // changed while it's unlocked survives a crash before it's locked again.
     for (const [pid, pw] of this.openProjects) {
@@ -235,6 +236,15 @@ export class Store {
     delete v.passphrases[id];
     delete v.certs[id];
     this.oneTime.delete(id);
+    this.saveVault();
+  }
+
+  /** 备忘录: kept in the encrypted vault (see Vault.notes). */
+  get notes(): import('./types').Note[] {
+    return this.requireVault().notes ?? [];
+  }
+  setNotes(notes: import('./types').Note[]) {
+    this.requireVault().notes = notes;
     this.saveVault();
   }
 

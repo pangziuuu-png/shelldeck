@@ -1,7 +1,7 @@
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
-import { h, clear, call, toast, fmtBytes, fmtTime, guarded, confirmDanger, modal, contextMenu } from '../util';
+import { h, clear, call, toast, fmtBytes, fmtTime, guarded, confirmDanger, modal, contextMenu, type MenuItem } from '../util';
 import { SearchAddon } from '@xterm/addon-search';
 import { SerializeAddon } from '@xterm/addon-serialize';
 import { S, Conn } from '../state';
@@ -21,6 +21,9 @@ const SIDES: [SideKind, string][] = [['files', '文件'], ['monitor', '监控'],
 /** Set by main.ts: open the toolbox 网络探测 tool with this prefill (avoids a circular import). */
 let probeOpener: ((p: NetProbeOpts) => void) | undefined;
 export function setProbeOpener(f: (p: NetProbeOpts) => void) { probeOpener = f; }
+/** 「记到备忘录」 from a terminal selection; set by main.ts. */
+let noteOpener: ((connId: string, sel: string) => void) | undefined;
+export function setNoteOpener(f: (connId: string, sel: string) => void) { noteOpener = f; }
 function openProbeInToolbox(p: NetProbeOpts) { probeOpener?.(p); }
 
 /** onSettings returns nothing; wrap it so tabs can unsubscribe on dispose. */
@@ -317,7 +320,8 @@ export class ShellTab {
         '-',
         { label: '命令历史…', act: () => this.showHistory() },
         { label: '网络探测（从这台服务器）', act: () => this.openProbe() },
-      ]);
+        noteOpener && { label: '记到备忘录…', disabled: !sel, hint: sel ? undefined : '先选中一段输出', act: () => noteOpener!(this.conn.id, sel) },
+      ].filter(Boolean) as MenuItem[]);
     });
     this.observeSize();
     // Copy-on-select (configurable): only when the user finishes a mouse selection in the terminal.

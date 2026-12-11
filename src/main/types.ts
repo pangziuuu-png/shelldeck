@@ -209,4 +209,26 @@ export interface Vault {
    * password (base64 of crypto.encrypt). Present only for projects that have a lock.
    */
   locked?: Record<string, string>;
+  /** 备忘录 (notes.ts). In the vault, not data.json: notes tend to hold hosts, accounts and commands. */
+  notes?: Note[];
+}
+
+/**
+ * 备忘录 entry. kind 'issue' = 问题记录 (has a status), 'solution' = 解决方案 (no status).
+ * projectId / envId / connId are optional links; body is Markdown.
+ */
+export interface Note {
+  id: string;
+  kind: 'issue' | 'solution';
+  title: string;
+  body: string;
+  tags: string[];
+  status?: 'open' | 'solved';
+  projectId?: string;
+  envId?: string;
+  connId?: string;
+  pinned?: boolean;
+  createdAt: number;
+  updatedAt: number;
+  solvedAt?: number;
 }
