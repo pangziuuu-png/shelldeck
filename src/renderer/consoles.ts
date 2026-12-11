@@ -52,6 +52,13 @@ export function consolePanel(): HTMLElement {
   const right = h('div', { class: 'ct-right' });
 
   const pickEnv = (id: string) => { sel = id; localStorage.setItem('sd.console.env', id); draw(); };
+  // Collapsed projects in the tree, remembered across restarts.
+  const fold = new Set<string>((() => { try { return JSON.parse(localStorage.getItem('sd.console.fold') ?? '[]'); } catch { return []; } })());
+  const toggleFold = (pid: string) => {
+    if (fold.has(pid)) fold.delete(pid); else fold.add(pid);
+    localStorage.setItem('sd.console.fold', JSON.stringify([...fold]));
+    drawTree();
+  };
 
   const drawTree = () => {
     const d = S.data;
@@ -59,8 +66,10 @@ export function consolePanel(): HTMLElement {
       h('h4', null, '按环境'),
       !d.projects.length && h('div', { class: 'd', style: { padding: '8px', fontSize: '12px', lineHeight: '1.7' } }, '还没有项目。先在左侧项目栏新建项目。'),
       d.projects.map((p) => [
-        h('div', { class: 'tn grp' }, '▾', h('span', null, p.name)),
-        d.envs.filter((e) => e.projectId === p.id).map((e) =>
+        h('div', { class: `tn grp ${fold.has(p.id) ? 'folded' : ''}`, title: fold.has(p.id) ? '展开' : '收起', onclick: () => toggleFold(p.id) },
+          h('span', { class: 'ct-caret' }, fold.has(p.id) ? '▸' : '▾'), h('span', null, p.name),
+          fold.has(p.id) && h('small', null, d.envs.filter((e) => e.projectId === p.id).reduce((n, e) => n + consolesOf(e.id).length, 0) || '')),
+        !fold.has(p.id) && d.envs.filter((e) => e.projectId === p.id).map((e) =>
           h('div', { class: `tn l1 ${sel === e.id ? 'sel' : ''}`, onclick: () => pickEnv(e.id) },
             h('span', { class: `tag ${ENV_CLASS[e.kind]}` }, e.name), h('small', null, consolesOf(e.id).length || ''))),
       ]));

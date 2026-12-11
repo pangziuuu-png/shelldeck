@@ -19,6 +19,8 @@ import { reconcile, useBlock, editBlock, detachProject, isDeletedOnServer } from
  * state, and export/import of offline packs is the way to carry projects to a customer's machine.
  */
 const TOKEN = 'account:token';
+/** Remembered team login (JSON: username, password, auto), in the vault like every other password. */
+const REMEMBER = 'account:remember';
 
 export class TeamError extends Error { constructor(public code: string, msg: string) { super(msg); } }
 
@@ -33,6 +35,14 @@ export class TeamClient {
   private get token() { return this.store.getSecret('passwords', TOKEN); }
 
   private async req<T = any>(method: string, path: string, body?: unknown, auth = true): Promise<T> {
+    try { return await this.req1<T>(method, path, body, auth); } catch (e: any) {
+      // Expired or missing session + auto-login on: sign in again and retry once.
+      if (auth && e?.code === 'not_logged_in' && (await this.relogin())) return this.req1<T>(method, path, body, auth);
+      throw e;
+    }
+  }
+
+  private async req1<T = any>(method: string, path: string, body?: unknown, auth = true): Promise<T> {
     const headers: Record<string, string> = {};
     if (auth) { const t = this.token; if (!t) throw new TeamError('not_logged_in', '请先登录团队账号'); headers.authorization = `Bearer ${t}`; }
     if (body !== undefined) headers['content-type'] = 'application/json';
@@ -52,7 +62,7 @@ export class TeamClient {
   // ---------------------------------------------------------------- account
   async status() {
     const server = this.updater.config().server;
-    if (!this.token) return { loggedIn: false as const, server };
+    if (!this.token && !(server && (await this.relogin()))) return { loggedIn: false as const, server };
     try {
       const me = await this.req('GET', '/api/v1/auth/me');
       this.account = { username: me.username, displayName: me.displayName, server: this.server };
@@ -63,17 +73,49 @@ export class TeamClient {
       return { loggedIn: true as const, offline: true, error: e.message, username: this.account?.username ?? '', server };
     }
   }
-  async login(username: string, password: string) {
+  /**
+   * Login. An empty password means "use the remembered one". `opts` updates what is remembered:
+   * remember = keep username + password in the vault; auto = sign in again by itself when the
+   * session expires (needs remember).
+   */
+  async login(username: string, password: string, opts?: { remember?: boolean; auto?: boolean }) {
+    const saved = this.remembered();
+    if (!password && saved?.username === username) password = saved.password;
     const r = await this.req('POST', '/api/v1/auth/login', { username, password }, false);
     this.store.setSecret('passwords', TOKEN, r.token);
     this.account = { username: r.user.username, displayName: r.user.displayName, server: this.server };
+    if (opts) {
+      if (opts.remember) this.store.setSecret('passwords', REMEMBER, JSON.stringify({ username, password, auto: !!opts.auto }));
+      else this.store.setSecret('passwords', REMEMBER, undefined);
+    }
     return this.account;
   }
-  /** Sign out. Downloaded team projects stay on this machine with their last known permissions. */
+  /** What the login form should prefill. The password itself never leaves the main process. */
+  saved() {
+    const s = this.remembered();
+    return s ? { username: s.username, remember: true, auto: s.auto, hasPassword: !!s.password } : { username: '', remember: false, auto: false, hasPassword: false };
+  }
+  private remembered(): { username: string; password: string; auto: boolean } | undefined {
+    if (!this.store.unlocked) return undefined;
+    try { const v = this.store.getSecret('passwords', REMEMBER); return v ? JSON.parse(v) : undefined; } catch { return undefined; }
+  }
+  /** Session gone (expired / server restarted it): sign in again with the remembered password, once. */
+  private async relogin(): Promise<boolean> {
+    const s = this.remembered();
+    if (!s?.auto || !s.password) return false;
+    try { await this.login(s.username, s.password); return true; } catch { return false; }
+  }
+  /**
+   * Sign out. Downloaded team projects stay on this machine with their last known permissions.
+   * Signing out on purpose also turns auto-login off (otherwise it would sign straight back in);
+   * the remembered username/password stay for the form.
+   */
   async logout() {
-    try { if (this.token) await this.req('POST', '/api/v1/auth/logout'); } catch { /* offline: still forget locally */ }
+    try { if (this.token) await this.req1('POST', '/api/v1/auth/logout'); } catch { /* offline: still forget locally */ }
     this.store.setSecret('passwords', TOKEN, undefined);
     this.account = undefined;
+    const s = this.remembered();
+    if (s?.auto) this.store.setSecret('passwords', REMEMBER, JSON.stringify({ ...s, auto: false }));
   }
 
   // ---------------------------------------------------------------- teams / projects I can see

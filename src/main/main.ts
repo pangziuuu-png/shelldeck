@@ -336,7 +336,8 @@ app.whenReady().then(async () => {
     try { return { ok: true, value: await f(...a) }; } catch (e: any) { return { ok: false, error: e.message, code: e.code }; }
   };
   ipcMain.handle('team:status', T(() => team.status()));
-  ipcMain.handle('team:login', T((u: string, p: string) => team.login(String(u), String(p))));
+  ipcMain.handle('team:login', T((u: string, p: string, o?: { remember?: boolean; auto?: boolean }) => team.login(String(u), String(p ?? ''), o ? { remember: !!o.remember, auto: !!o.auto } : undefined)));
+  ipcMain.handle('team:saved', T(() => team.saved()));
   ipcMain.handle('team:logout', T(() => team.logout()));
   // Management (teams, members, permissions) is in the admin web UI; the client only moves projects.
   ipcMain.handle('team:overview', T(() => team.overview()));

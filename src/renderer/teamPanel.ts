@@ -64,18 +64,38 @@ function loginView(server: string, done: () => void) {
   const p = h('input', { class: 'in', type: 'password', autocomplete: 'current-password' }) as HTMLInputElement;
   const err = h('div', { class: 'bad tm-err' });
   const btn = h('button', { class: 'btn pri' }, '登录') as HTMLButtonElement;
+  const rem = h('input', { type: 'checkbox', class: 'tm-rem' }) as HTMLInputElement;
+  const auto = h('input', { type: 'checkbox', class: 'tm-auto' }) as HTMLInputElement;
+  // A remembered password is never sent to the renderer: the field shows a placeholder and an empty
+  // password tells the main process to use the saved one.
+  let savedFor = '';
+  rem.onchange = () => { if (!rem.checked) auto.checked = false; };
+  auto.onchange = () => { if (auto.checked) rem.checked = true; };
+  u.addEventListener('input', () => { if (savedFor && u.value.trim() !== savedFor) { savedFor = ''; p.placeholder = ''; } });
+  p.addEventListener('input', () => { if (p.value) { savedFor = ''; p.placeholder = ''; } });
+  team.saved().then((s) => {
+    if (!s.username) return;
+    u.value = s.username; rem.checked = s.remember; auto.checked = s.auto;
+    if (s.hasPassword) { savedFor = s.username; p.placeholder = '已记住密码，直接点登录'; btn.focus(); } else p.focus();
+  }).catch(() => undefined);
   const go = async () => {
-    if (!u.value.trim() || !p.value) { err.textContent = '请输入用户名和密码'; return; }
+    const usePw = !p.value && savedFor === u.value.trim();
+    if (!u.value.trim() || (!p.value && !usePw)) { err.textContent = '请输入用户名和密码'; return; }
     btn.disabled = true; err.textContent = '';
-    try { await team.login(u.value.trim(), p.value); toast('已登录'); done(); } catch (e: any) { err.textContent = e.message; p.value = ''; p.focus(); } finally { btn.disabled = false; }
+    try { await team.login(u.value.trim(), p.value, { remember: rem.checked, auto: auto.checked }); toast('已登录'); done(); }
+    catch (e: any) { err.textContent = e.message; p.value = ''; savedFor = ''; p.placeholder = ''; p.focus(); } finally { btn.disabled = false; }
   };
   btn.onclick = go;
   for (const i of [u, p]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-  setTimeout(() => u.focus(), 0);
+  setTimeout(() => { if (!u.value) u.focus(); }, 0);
   return h('div', { class: 'tm-wrap' }, head(),
     h('div', { class: 'tm-card tm-login' },
       h('div', { class: 'tm-l' }, '服务器'), h('div', { class: 'tm-srv mono' }, server),
-      h('div', { class: 'tm-l' }, '用户名'), u, h('div', { class: 'tm-l' }, '密码'), p, err,
+      h('div', { class: 'tm-l' }, '用户名'), u, h('div', { class: 'tm-l' }, '密码'), p,
+      h('div', { class: 'tm-opts' },
+        h('label', { title: '用户名和密码加密存在本机密码库里（和连接密码一样）' }, rem, '记住密码'),
+        h('label', { title: '登录过期后自动重新登录；启动时也自动登录。手动「退出登录」会关掉它' }, auto, '自动登录')),
+      err,
       h('div', { class: 'tm-row' }, btn, h('span', { class: 'd' }, '账号找管理员开'))),
     offlineNote());
 }

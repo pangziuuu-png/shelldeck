@@ -592,6 +592,7 @@ body.sd-dragging,body.sd-dragging *{cursor:move!important}
 .cert-center .tn{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;cursor:pointer;color:var(--text);user-select:none}
 .cert-center .tn:hover{background:var(--hover)}
 .cert-center .tn.grp{color:var(--text-2);font-weight:600;margin-top:6px}
+.cert-center .tn.grp{cursor:pointer;user-select:none}.cert-center .tn.grp:hover{background:var(--bg-4)}.cert-center .tn.grp .ct-caret{display:inline-block;width:12px;color:var(--text-3)}
 .cert-center .tn.l1{padding-left:24px}
 .cert-center .tn.sel{background:var(--sel-soft);color:var(--text-hi);box-shadow:inset 2px 0 0 var(--accent)}
 .cert-center .tn.drop{background:var(--accent-bg);outline:1px dashed var(--accent);color:var(--text-hi)}
@@ -1364,6 +1365,7 @@ html.has-bg .xterm,html.has-bg .ce,html.has-bg .ap-json{text-shadow:none}
 .tm-card.d{color:var(--text-3)}
 .tm-login{max-width:400px}
 .tm-login .in{width:100%}
+.tm-opts{display:flex;gap:18px;margin:10px 0 2px;font-size:12.5px;color:var(--text-2)}.tm-opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .tm-l{font-size:12px;color:var(--text-2);margin-top:4px}
 .tm-srv{font-size:12px;color:var(--text-2);background:var(--bg-term);border:1px solid var(--line);border-radius:5px;padding:6px 10px}
 .tm-err{min-height:18px;font-size:12px}

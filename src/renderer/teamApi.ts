@@ -34,7 +34,8 @@ interface Counts { added: number; updated: number; removed: number; secrets: num
 
 export const team = {
   status: () => call<{ loggedIn: boolean; username?: string; displayName?: string; server: string; offline?: boolean; error?: string }>('status'),
-  login: (u: string, p: string) => call<{ username: string; displayName?: string }>('login', u, p),
+  login: (u: string, p: string, o?: { remember: boolean; auto: boolean }) => call<{ username: string; displayName?: string }>('login', u, p, o),
+  saved: () => call<{ username: string; remember: boolean; auto: boolean; hasPassword: boolean }>('saved'),
   logout: () => call('logout'),
   overview: () => call<Overview>('overview'),
   localState: (pid: string) => call<LocalState>('localState', pid),

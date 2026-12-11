@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld('sd', {
     saveText: (name: string, text: string, enc?: string, bom?: boolean) => ipcRenderer.invoke('tools:saveText', name, text, enc, bom),
     htmlToPdf: (name: string, html: string) => ipcRenderer.invoke('tools:htmlToPdf', name, html),
   },
-  team: Object.fromEntries(['status', 'login', 'logout', 'overview', 'localState', 'share', 'download', 'preview', 'sync', 'detach']
+  team: Object.fromEntries(['status', 'login', 'saved', 'logout', 'overview', 'localState', 'share', 'download', 'preview', 'sync', 'detach']
     .map((m) => [m, (...a: unknown[]) => ipcRenderer.invoke(`team:${m}`, ...a)])),
   // 工具包 (main/pkgs.ts): fixed channel names only.
   pkg: Object.fromEntries(['list', 'download', 'pause', 'cancel', 'cleanOld', 'openDir', 'show', 'open', 'toServer']
