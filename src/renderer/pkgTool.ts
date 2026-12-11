@@ -25,15 +25,6 @@ const CAT: Record<Cat, string> = { pc: '电脑上用', server: '服务器上用'
 const ARCH: Record<string, string> = { win: 'Windows', x86_64: 'x86_64', aarch64: 'aarch64' };
 const sz = (n: number) => (n >= 1073741824 ? `${(n / 1073741824).toFixed(1)} GB` : n >= 1048576 ? `${(n / 1048576).toFixed(n >= 104857600 ? 0 : 1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);
 const ago = (t?: number) => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '刚刚刷新' : m < 60 ? `${m} 分钟前刷新` : `${Math.round(m / 60)} 小时前刷新`; };
-/** Icon text: known tools get their usual short name; otherwise initials (Wireshark -> WS). */
-const KNOWN: [RegExp, string][] = [[/wireshark/i, 'WS'], [/notepad/i, 'N++'], [/7-?zip/i, '7z'], [/jdk|java/i, 'JDK'], [/rpm/i, 'RPM'], [/k3s/i, 'K3s'], [/k8s|kube/i, 'K8s'], [/docker/i, 'DK'], [/aiss/i, 'AI'], [/redis/i, 'RD'], [/nginx/i, 'NG'], [/python/i, 'PY'], [/node/i, 'JS'], [/winscp/i, 'WS'], [/putty/i, 'PT'], [/mysql/i, 'MY'], [/postgre/i, 'PG']];
-const badge = (name: string) => {
-  const k = KNOWN.find(([r]) => r.test(name));
-  if (k) return k[1];
-  const words = name.match(/[A-Za-z][a-z]*|[0-9]+/g) ?? [];
-  return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]).join('') : (words[0] ?? name).slice(0, 2)).toUpperCase();
-};
-
 export function pkgTool(): HTMLElement {
   let data: ListR | undefined;
   let err: { msg: string; code?: string } | undefined;
@@ -53,7 +44,7 @@ export function pkgTool(): HTMLElement {
     if (st.phase === 'done') { toast(`已下载 ${data.packages.find((p) => p.id === id)?.name ?? ''}，SHA-256 校验通过`, 'ok'); load(); return; }
     if (st.phase === 'failed') toast(st.error, 'err');
     const row = root.querySelector(`[data-pkg="${id}"]`);
-    if (row && root.isConnected) row.replaceWith(rowOf(data.packages.find((p) => p.id === id)!));
+    if (row && root.isConnected) row.replaceWith(rowOf(data.packages.find((p) => p.id === id)!, Number(row.querySelector('.pkg-no')?.textContent ?? 1) - 1));
   });
 
   const stateOf = (p: Pkg): 'have' | 'update' | 'none' => {
@@ -63,7 +54,7 @@ export function pkgTool(): HTMLElement {
   };
   const act = (label: string, f: () => unknown, kind = '') => h('button', { type: 'button', class: `btn sm ${kind}`, onclick: async () => { try { await f(); } catch (e: any) { toast(e.message, 'err'); } } }, label);
 
-  const rowOf = (p: Pkg): HTMLElement => {
+  const rowOf = (p: Pkg, i: number): HTMLElement => {
     const dl = data?.downloads[p.id];
     const st = stateOf(p);
     const l = data?.local[p.id];
@@ -94,12 +85,12 @@ export function pkgTool(): HTMLElement {
         p.category === 'server' && act('⇪ 传到服务器', () => toServer(p), st === 'update' ? '' : 'pri'),
       ];
     return h('div', { class: 'pkg', 'data-pkg': p.id },
-      h('div', { class: 'pkg-ic' }, p.category === 'link' ? '↗' : badge(p.name)),
-      h('div', { class: 'pkg-nm' }, h('b', null, p.name), h('div', null,
+      h('div', { class: 'pkg-no mono' }, String(i + 1)),
+      h('div', { class: 'pkg-nm' }, h('b', { title: p.name }, p.name), h('div', null,
         p.category === 'link' ? h('span', { class: 'pkg-tag t-link' }, '外部链接') : p.archs.map((a) => h('span', { class: `pkg-tag t-${a}` }, ARCH[a] ?? a)))),
       h('div', { class: 'pkg-v mono' }, p.version?.version ?? '—'),
       h('div', { class: 'pkg-sz' }, p.version ? sz(p.version.size) : '—'),
-      h('div', { class: 'pkg-ds' }, p.description),
+      h('div', { class: 'pkg-ds', title: p.description }, p.description),
       h('div', { class: 'pkg-s' }, status),
       h('div', { class: 'pkg-acts' }, acts));
   };
@@ -169,9 +160,13 @@ export function pkgTool(): HTMLElement {
     const n = (c: Cat) => all.filter((p) => p.category === c).length;
     const missing = data.packages.filter((p) => p.category !== 'link' && stateOf(p) !== 'have' && !(data!.downloads[p.id]?.phase === 'downloading'));
     const missingBytes = missing.reduce((a, p) => a + (p.version?.size ?? 0), 0);
+    // Column names, same grid as the rows.
+    const head = (c: Cat) => h('div', { class: 'pkg pkg-hd' },
+      h('div', { class: 'pkg-no' }, '序号'), h('div', null, '名称'), h('div', null, '版本'), h('div', { class: 'pkg-sz' }, '大小'),
+      h('div', { class: 'pkg-ds' }, '说明'), h('div', null, c === 'link' ? '' : '状态'), h('div', { class: 'pkg-acts' }, '操作'));
     const sec = (c: Cat, title: string) => {
       const items = shown.filter((p) => p.category === c);
-      return items.length ? [h('div', { class: 'pkg-sec' }, title), items.map(rowOf)] : null;
+      return items.length ? [h('div', { class: 'pkg-sec' }, title), head(c), items.map((p, i) => rowOf(p, i))] : null;
     };
     clear(body,
       data.offline && h('div', { class: 'pkg-off' }, `连不上服务器，显示的是上次的列表（${ago(data.fetchedAt).replace('刷新', '')}）。已下载的包照常能用。`, h('span', { class: 'd' }, data.offline)),

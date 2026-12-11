@@ -9,8 +9,10 @@
 .pkg-bar0 .seg small{color:var(--text-3);margin-left:4px}
 .pkg-tool .pkg-bar0 .pkg-q{width:220px;flex:0 0 220px}
 .pkg-sec{font-size:11px;color:var(--text-2);font-weight:700;margin:14px 0 6px;letter-spacing:.5px}
-.pkg{display:grid;grid-template-columns:34px minmax(0,1.4fr) 92px 72px minmax(0,1.5fr) minmax(150px,1fr) auto;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);margin-bottom:6px}
-.pkg-ic{width:32px;height:32px;border-radius:7px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font:700 11px Consolas,monospace;color:var(--text)}
+.pkg{display:grid;grid-template-columns:40px minmax(0,1.3fr) 90px 76px minmax(0,1.6fr) 170px 250px;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);margin-bottom:6px}
+.pkg-no{text-align:center;font-size:12px;color:var(--text-3)}
+.pkg.pkg-hd{background:transparent;border-color:transparent;padding-top:2px;padding-bottom:4px;margin-bottom:2px;font-size:11.5px;color:var(--text-3);font-weight:600}
+.pkg.pkg-hd>div{white-space:nowrap}
 .pkg-nm{min-width:0}.pkg-nm b{color:var(--text-hi);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pkg-nm>div{margin-top:3px;display:flex;gap:4px;flex-wrap:wrap}
 .pkg-tag{font-size:10.5px;padding:1px 6px;border-radius:4px;font-weight:600}
@@ -48,4 +50,5 @@
 .pkg-note{border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-text);border-radius:7px;padding:9px 12px;font-size:12px;line-height:1.6;word-break:break-all}
 .pkg-cmd{background:var(--bg-term);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--text-2);white-space:pre-wrap;word-break:break-all;margin:0}
 .pkg-ul{margin:8px 0 0 18px;line-height:1.8;font-size:12px;color:var(--text-2)}
-@container (max-width: 900px){.pkg{grid-template-columns:34px minmax(0,1fr) 70px minmax(140px,1fr) auto}.pkg-sz,.pkg-ds{display:none}}
+@container (max-width: 900px){.pkg{grid-template-columns:40px minmax(0,1fr) 80px 150px 230px}.pkg-sz,.pkg-ds{display:none}}
+.pkg.pkg-hd .pkg-sz{text-align:right}.pkg.pkg-hd .pkg-acts{justify-content:flex-end}
