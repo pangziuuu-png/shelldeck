@@ -166,7 +166,7 @@ export class KafkaTab {
 
   private select(s: Sel) {
     this.sel = s;
-    this.subTab = s?.kind === 'group' ? 'lag' : 'parts';
+    this.subTab = s?.kind === 'group' ? 'lag' : 'msgs';
     this.renderSide();
     this.renderMain();
   }
@@ -185,7 +185,7 @@ export class KafkaTab {
   /** The design always has something selected: open the first topic (or show an empty note). */
   private renderOverview() {
     const first = this.topics.find((t) => !t.internal) ?? this.topics[0];
-    if (first) { this.sel = { kind: 'topic', id: first.name }; this.subTab = 'parts'; this.renderSide(); return this.renderTopic(first.name); }
+    if (first) { this.sel = { kind: 'topic', id: first.name }; this.subTab = 'msgs'; this.renderSide(); return this.renderTopic(first.name); }
     const under = this.topics.reduce((n, t) => n + t.underReplicated, 0);
     clear(this.main, h('div', { class: 'rk-empty' }, h('b', null, '还没有主题'),
       h('span', { class: 'd' }, `${this.brokers.length} 个 Broker${under ? ` · ${under} 个分区副本不同步` : ''}`),
@@ -282,7 +282,7 @@ export class KafkaTab {
         { label: '清空消息…', danger: true, disabled: ro || internal, act: () => this.purgeTopic(name) },
         { label: '删除主题…', danger: true, disabled: ro || internal, act: () => this.deleteTopic(name) }]);
     head.querySelector('.meta')!.append(h('span', null, '消息 ', msgsB));
-    clear(this.main, head, this.subTabs([['parts', '分区'], ['msgs', '消息浏览'], ['config', '配置']]), body);
+    clear(this.main, head, this.subTabs([['msgs', '消息浏览'], ['parts', '分区'], ['config', '配置']]), body);
     if (!this.sid) return;
     // 消息 total (design) = sum of high - low over partitions.
     call<{ partitions: KPart[] }>('kfTopic', this.sid, name).then((d) => { msgsB.textContent = num(d.partitions.reduce((n, p) => n + Number(p.high) - Number(p.low), 0)); }).catch(() => (msgsB.textContent = '—'));
@@ -360,12 +360,14 @@ export class KafkaTab {
     from.onkeydown = (e: KeyboardEvent) => { if (e.key === 'Enter') load(); };
     limit.onkeydown = from.onkeydown;
     const field = (label: string, el: HTMLElement, w: string) => h('div', { class: 'field', style: { width: w } }, h('label', { class: 'fl', for: el.id }, label), el);
+    // The bar + range line stay put; only the message list scrolls (user request 2026-12-11).
     clear(body, h('div', { class: 'db pad kf-browse' },
-      h('div', { class: 'kf-bar' }, field('分区', partSel, '110px'), field('起始 offset', from, '140px'), field('条数', limit, '100px'),
-        h('button', { class: 'btn pri', onclick: load }, '读取'),
-        !this.conn.readOnly ? barBtn('send', '发送消息', () => this.produceDialog(topic)) : null,
-        h('span', { class: 'grow' }), h('div', { class: 'field kf-grep' }, h('label', { class: 'fl' }, '搜索'), grep)),
-      h('div', { class: 'kf-meta' }, meta, h('span', { class: 'd', style: { marginLeft: 'auto' } }, '只读取，不会提交消费 offset，也不影响任何消费组')),
+      h('div', { class: 'kf-bhead' },
+        h('div', { class: 'kf-bar' }, field('分区', partSel, '110px'), field('起始 offset', from, '140px'), field('条数', limit, '100px'),
+          h('button', { class: 'btn pri', onclick: load }, '读取'),
+          !this.conn.readOnly ? barBtn('send', '发送消息', () => this.produceDialog(topic)) : null,
+          h('span', { class: 'grow' }), h('div', { class: 'field kf-grep' }, h('label', { class: 'fl' }, '搜索'), grep)),
+        h('div', { class: 'kf-meta' }, meta, h('span', { class: 'd', style: { marginLeft: 'auto' } }, '只读取，不会提交消费 offset，也不影响任何消费组'))),
       list));
     load();
   }

@@ -80,6 +80,11 @@
 .kafka-pane.conn:has(> .ro-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
 .kafka-pane .kf-row { min-height: 0; min-width: 0; }
 .kafka-pane .kf-browse { display: grid; gap: 10px; padding: 12px 16px; align-content: start; }
+/* 消息浏览: bar + range line fixed, only the message list scrolls. */
+.kafka-pane .kf-body:has(> .kf-browse) { overflow: hidden !important; display: grid !important; }
+.kafka-pane .kf-browse:has(> .kf-bhead) { grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding-bottom: 0; }
+.kafka-pane .kf-bhead { display: grid; gap: 10px; }
+.kafka-pane .kf-browse > .kf-msgs { overflow: auto; min-height: 0; padding-bottom: 12px; }
 .kafka-pane .kf-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
 .kafka-pane .kf-bar .grow { flex: 1 1 auto; }
 .kafka-pane .kf-bar .kf-grep { inline-size: 220px; }

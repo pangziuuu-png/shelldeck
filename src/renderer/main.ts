@@ -87,6 +87,13 @@ async function boot() {
 let views: View[] = [];
 let active = '';
 const tabsEl = h('div', { class: 'tabs' });
+// Mouse wheel over the tab strip scrolls it sideways (user request 2026-12-11). A trackpad's own
+// horizontal swipe (deltaX) is left to the browser.
+tabsEl.addEventListener('wheel', (e) => {
+  if (tabsEl.scrollWidth <= tabsEl.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  tabsEl.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+}, { passive: false });
 const panesEl = h('div', { style: { minHeight: '0', minWidth: '0', display: 'grid' } });
 const sideEl = h('div', { class: 'side' });
 const statusEl = h('div', { class: 'status' });
@@ -941,6 +948,9 @@ function drawTabs() {
     return el;
   }));
   (tabsEl.querySelector('input') as HTMLInputElement | null)?.select();
+  // Keep the active tab in view when the strip is wider than the window.
+  const on = tabsEl.querySelector('.tab.on') as HTMLElement | null;
+  if (on && (on.offsetLeft < tabsEl.scrollLeft || on.offsetLeft + on.offsetWidth > tabsEl.scrollLeft + tabsEl.clientWidth)) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   call('saveTabs', views.filter((v) => v.connId && !v.split).map((v) => v.connId));
 }
 
