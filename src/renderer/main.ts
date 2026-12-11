@@ -162,7 +162,7 @@ async function start() {
     railBtn('certs', 'cert', '证书中心（全部项目）', railBadges.certs),
     railBtn('cmds', 'cmdlist', '命令库'),
     railBtn('forwards', 'tunnel', '端口转发', railBadges.forwards, true),
-    railBtn('lan', 'lan', '局域网传输'), railBtn('hist', 'history', '历史记录'), railBtn('tools', 'toolbox', '工具箱'),
+    railBtn('lan', 'lan', '局域网传输'), railBtn('tools', 'toolbox', '工具箱'), railBtn('hist', 'history', '历史记录'),
     h('div', { class: 'grow', 'aria-hidden': 'true' }),
     railBtn('team', 'team', '团队'),
     railBtn('settings', 'gear', '设置'),
@@ -1029,7 +1029,9 @@ function tabMenu(v: View, x: number, y: number) {
   const k = settings().keys;
   const idx = views.indexOf(v);
   const isShell = v.kind === 'ssh';
+  const isTools = v.id === 'panel:tools' || v.id.startsWith('tools:');
   contextMenu(x, y, [
+    isTools && { label: '＋ 新建工具箱标签', act: () => openToolTab('json') },
     v.connId && { label: '⧉ 复制会话', hint: k.dupSession, act: () => duplicateView(v) },
     canPop(v) && !isPopped(v.id) && { label: '⧉ 在独立窗口打开', act: () => popView(v) },
     isPopped(v.id) && { label: '⇱ 放回主窗口', act: () => dockPop(v.id) },

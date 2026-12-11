@@ -87,8 +87,11 @@ export function toolsPanel(open: ToolId = 'json', prefill: NetProbeOpts = {}, ho
     first?.click();
   });
   drawList(); show();
-  const newTab = hooks.openNew && h('button', { type: 'button', class: 'btn sm tl-newtab', title: '再开一个工具箱标签，两个工具同时用', onclick: () => hooks.openNew!('json') }, '＋ 新标签');
-  return h('div', { class: 'tl' }, h('div', { class: 'tl-side' }, h('div', { class: 'tl-top' }, search, newTab), list), work,
+  const newTab = hooks.openNew && h('div', { class: 'tl-newbar' },
+    h('button', { type: 'button', class: 'tl-newtab', title: '再开一个工具箱标签，两个工具同时用（也可以右键工具或标签）', onclick: () => hooks.openNew!('json') },
+      h('span', { class: 'tl-plus' }, '＋'), '新建工具箱标签'),
+    h('div', { class: 'tl-newhint' }, '右键工具 · Ctrl+点击：在新标签打开'));
+  return h('div', { class: 'tl' }, h('div', { class: 'tl-side' }, search, h('div', { class: 'tl-scroll' }, list), newTab), work,
     h('div', { class: 'tl-foot' }, '工具箱：除「软件下载」外都在本机处理，不联网，关掉标签页内容就没了。'));
 }
 
