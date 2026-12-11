@@ -927,15 +927,33 @@ export class ShellTab {
     const p = posix.join(this.dir, f.name);
     const start = f.perm ?? 0o644;
     const bits = bitsOf(start);
-    const oct = h('input', { class: 'in mono', value: octal(start), style: { width: '90px' }, spellcheck: false }) as HTMLInputElement;
-    const grid = h('div', { class: 'chmod-grid' });
-    const draw = () => clear(grid, h('span'), h('b', null, '读'), h('b', null, '写'), h('b', null, '执行'),
-      ['所有者', '所属组', '其他人'].map((who, i) => [h('span', null, who), [0, 1, 2].map((j) => h('input', { type: 'checkbox', checked: bits[i][j], onchange: (e: Event) => { bits[i][j] = (e.target as HTMLInputElement).checked; oct.value = octal(permOf(bits, start)); } }))]));
-    oct.addEventListener('input', () => { const v = parseOctal(oct.value); if (v !== null) { const b = bitsOf(v); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) bits[i][j] = b[i][j]; draw(); } });
-    draw();
-    const body = h('div', { class: 'chmod' }, h('div', { class: 'mono d', style: { marginBottom: '10px', wordBreak: 'break-all' } }, p), grid,
-      h('div', { class: 'row', style: { marginTop: '12px' } }, h('label', null, '八进制'), oct, h('span', { class: 'd', style: { fontSize: '12px' } }, `现在是 ${f.mode}`)));
-    const v = await modal<number>('修改权限', body, [{ label: '取消' }, { label: '应用', kind: 'pri', act: () => { const n = parseOctal(oct.value); if (n === null) throw new Error('八进制权限要 3 或 4 位，比如 755'); return n; } }], 420);
+    // 2026-12-10 redesign (user: the table looked broken): one row per role, three toggle pills
+    // 读 / 写 / 执行, the octal and the resulting rwx string shown live, plus common presets.
+    const oct = h('input', { class: 'in mono cm-oct', value: octal(start), spellcheck: false, maxlength: 4 }) as HTMLInputElement;
+    const result = h('span', { class: 'cm-res mono' });
+    const rows = h('div', { class: 'cm-rows' });
+    const typeCh = f.dir ? 'd' : f.link ? 'l' : '-';
+    const rwx = (n: number) => [6, 3, 0].map((s) => ['r', 'w', 'x'].map((c, k) => ((n >> s) & (4 >> k) ? c : '-')).join('')).join('');
+    const sync = () => { const n = permOf(bits, start); oct.value = octal(n); result.textContent = `${typeCh}${rwx(n)}`; oct.classList.remove('bad'); };
+    const draw = () => clear(rows, ['所有者', '所属组', '其他人'].map((who, i) => h('div', { class: 'cm-row' },
+      h('span', { class: 'cm-who' }, who, h('small', null, i === 0 ? f.owner ?? '' : i === 1 ? f.group ?? '' : '')),
+      h('span', { class: 'cm-pills' }, ['读', '写', '执行'].map((label, j) => h('button', { type: 'button', class: `cm-pill ${bits[i][j] ? 'on' : ''}`, 'aria-pressed': String(bits[i][j]),
+        onclick: () => { bits[i][j] = !bits[i][j]; sync(); draw(); } }, h('i', null, ['r', 'w', 'x'][j]), label))))));
+    const setAll = (n: number) => { const b = bitsOf(n); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) bits[i][j] = b[i][j]; sync(); draw(); };
+    oct.addEventListener('input', () => { const v = parseOctal(oct.value); oct.classList.toggle('bad', v === null && oct.value.trim() !== ''); if (v !== null) { const b = bitsOf(v); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) bits[i][j] = b[i][j]; result.textContent = `${typeCh}${rwx(v)}`; draw(); } });
+    sync(); draw();
+    const presets: [string, number, string][] = f.dir
+      ? [['755', 0o755, '常用：自己可写，别人可进入'], ['750', 0o750, '组内可进入'], ['700', 0o700, '只有自己'], ['775', 0o775, '组内可写']]
+      : [['644', 0o644, '常用：自己可写，别人只读'], ['600', 0o600, '只有自己（密钥、配置）'], ['755', 0o755, '脚本 / 可执行'], ['640', 0o640, '组内只读']];
+    const body = h('div', { class: 'cm' },
+      h('div', { class: 'cm-path mono', title: p }, h('span', { class: 'cm-ic' }, icon(f.dir ? 'folder' : 'file')), p),
+      rows,
+      h('div', { class: 'cm-foot' },
+        h('label', null, '八进制', oct),
+        h('span', { class: 'cm-arrow' }, '→'), result,
+        h('span', { class: 'cm-was d' }, `原来 ${f.mode}`)),
+      h('div', { class: 'cm-presets' }, h('span', { class: 'd' }, '常用'), presets.map(([t, n, tip]) => h('button', { type: 'button', class: 'cm-preset mono', title: tip, onclick: () => setAll(n) }, t))));
+    const v = await modal<number>('修改权限', body, [{ label: '取消' }, { label: '应用', kind: 'pri', act: () => { const n = parseOctal(oct.value); if (n === null) throw new Error('八进制权限要 3 或 4 位，比如 755'); return n; } }], 460);
     if (v === undefined) return;
     try { await call('sftpChmod', this.sid, p, v); toast(`已改为 ${octal(v)}`, 'ok'); this.cd(this.dir); } catch (e: any) { toast(e.message, 'err'); }
   }

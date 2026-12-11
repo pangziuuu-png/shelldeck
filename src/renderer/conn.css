@@ -297,9 +297,6 @@
 @container sftp (max-width: 460px) { .sftp-files .fhead, .sftp-files .frow { grid-template-columns: 18px minmax(0, 1fr) 64px 118px 0 0 0px; } .sftp-files .fp { display: none; } }
 @container sftp (max-width: 360px) { .sftp-files .fhead, .sftp-files .frow { grid-template-columns: 18px minmax(0, 1fr) 64px 0 0 0 0px; } .sftp-files .ft { display: none; } }
 /* chmod dialog / properties */
-.chmod-grid { display: grid; grid-template-columns: 70px repeat(3, 50px); gap: 8px 6px; align-items: center; font-size: 12.5px; }
-.chmod-grid b { font-weight: 600; color: var(--text-2); font-size: 11.5px; text-align: center; }
-.chmod-grid input { justify-self: center; accent-color: var(--accent-strong); width: 15px; height: 15px; }
 .props-kv { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 7px 12px; font-size: 12.5px; }
 /* dropping a path on the terminal */
 .term-wrap.drop-path { outline: 2px dashed var(--accent); outline-offset: -4px; }
@@ -342,16 +339,36 @@
 
 /* 2026-12-10: dialogs get the same dividers as the panel. */
 /* chmod: a bordered table, header band, a line between owner / group / others, column lines */
-.chmod-grid { gap: 0; border: 1px solid var(--line-3); border-radius: 6px; overflow: hidden; grid-template-columns: 80px repeat(3, 64px); width: max-content; }
-.chmod-grid > * { padding: 7px 10px; border-bottom: 1px solid var(--line-3); border-left: 1px solid var(--line-3); display: flex; align-items: center; justify-content: center; min-height: 34px; box-sizing: border-box; }
-.chmod-grid > :nth-child(4n+1) { border-left: 0; justify-content: flex-start; color: var(--text-2); }
-.chmod-grid > :nth-child(-n+4) { background: var(--bg-1); }
-.chmod-grid > :nth-last-child(-n+4) { border-bottom: 0; }
-.chmod-grid input { margin: 0; }
-.chmod .row { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line-3); }
-.chmod .row label { color: var(--text-2); font-size: 12.5px; }
 /* properties: a bordered key/value table */
 .props-kv { gap: 0; border: 1px solid var(--line-3); border-radius: 6px; overflow: hidden; }
 .props-kv > * { padding: 7px 12px; border-bottom: 1px solid var(--line-3); }
 .props-kv > :nth-child(odd) { background: var(--bg-1); border-right: 1px solid var(--line-3); }
 .props-kv > :nth-last-child(-n+2) { border-bottom: 0; }
+
+/* 2026-12-10 chmod dialog, second design: rows of toggle pills instead of a checkbox table. */
+.cm { display: flex; flex-direction: column; gap: 14px; }
+.cm-path { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--bg-1); border: 1px solid var(--line); font-size: 12px; color: var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cm-path .cm-ic { display: inline-flex; color: var(--blue); flex: none; }
+.cm-path .cm-ic .od-icon { width: 14px; height: 14px; }
+.cm-rows { display: flex; flex-direction: column; gap: 8px; }
+.cm-row { display: flex; align-items: center; gap: 12px; }
+.cm-who { width: 92px; flex: none; display: flex; flex-direction: column; font-size: 13px; color: var(--text-hi); line-height: 1.3; }
+.cm-who small { font-size: 11px; color: var(--text-3); font-family: Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-pills { display: flex; gap: 6px; flex: 1; }
+.cm-pill { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border: 1px solid var(--line-3); border-radius: 7px; background: var(--bg-1); color: var(--text-2); font: inherit; font-size: 12.5px; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+.cm-pill:hover { border-color: var(--line-4); color: var(--text-hi); }
+.cm-pill i { font-style: normal; font-family: Consolas, monospace; font-weight: 700; font-size: 12px; color: var(--text-3); }
+.cm-pill.on { background: var(--accent-soft); border-color: var(--accent-line, var(--accent)); color: var(--accent-text, var(--accent)); font-weight: 600; }
+.cm-pill.on i { color: var(--accent); }
+.cm-foot { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.cm-foot label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); white-space: nowrap; flex: none; }
+.cm-foot .cm-oct.in { width: 72px; flex: none; }
+.cm-oct { width: 72px; height: 32px; text-align: center; font-size: 15px; letter-spacing: 1px; }
+.cm-oct.bad { border-color: var(--red); }
+.cm-arrow { color: var(--text-3); }
+.cm-res { font-size: 14px; color: var(--text-hi); letter-spacing: .5px; }
+.cm-was { margin-left: auto; font-size: 11.5px; font-family: Consolas, monospace; }
+.cm-presets { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cm-presets .d { font-size: 12px; margin-right: 2px; }
+.cm-preset { height: 24px; padding: 0 10px; border: 1px solid var(--line-3); border-radius: 12px; background: transparent; color: var(--text-2); font-size: 12px; cursor: pointer; }
+.cm-preset:hover { border-color: var(--accent); color: var(--accent); }
