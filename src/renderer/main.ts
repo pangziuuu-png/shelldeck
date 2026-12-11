@@ -557,10 +557,31 @@ function probeConn(c: Conn) {
 function openToolbox(tool: Parameters<typeof toolsPanel>[0], prefill?: Parameters<typeof toolsPanel>[1]) {
   closeView('panel:tools');
   for (const v of views.filter((v) => v.id.startsWith('panel:') && RAIL_PANELS.includes(v.id.slice(6)))) closeView(v.id);
-  const el = toolsPanel(tool, prefill);
-  el.classList.add('pane');
-  addView({ id: 'panel:tools', title: h('span', { class: 'nm' }, '🧰 工具箱'), pane: el });
+  const [title, el] = toolboxView(tool, prefill);
+  addView({ id: 'panel:tools', title, pane: el });
   return el;
+}
+
+/**
+ * A 工具箱 tab. The rail's one (panel:tools) is swapped like any rail panel; extra ones
+ * (「＋ 新标签」, right-click a tool → 在新标签打开) are tools:N and stay until closed, so two tools
+ * can be used side by side. The tab title follows the tool that's showing.
+ */
+let toolTabSeq = 0;
+function toolboxView(tool?: Parameters<typeof toolsPanel>[0], prefill?: Parameters<typeof toolsPanel>[1]): [HTMLElement, HTMLElement] {
+  const nm = h('span', { class: 'nm' }, '🧰 工具箱');
+  const el = toolsPanel(tool, prefill, {
+    onTool: (_id, name) => { const t = `🧰 ${name}`; if (nm.textContent !== t) { nm.textContent = t; if (views.some((v) => v.title === nm)) drawTabs(); } },
+    openNew: (id) => openToolTab(id),
+  });
+  el.classList.add('pane');
+  return [nm, el];
+}
+function openToolTab(tool: Parameters<typeof toolsPanel>[0]) {
+  const [title, el] = toolboxView(tool);
+  // Right after the last toolbox tab, so they stay together.
+  const last = views.map((v, i) => (v.id === 'panel:tools' || v.id.startsWith('tools:') ? i : -1)).reduce((a, b) => Math.max(a, b), -1);
+  addView({ id: `tools:${++toolTabSeq}`, title, pane: el }, true, last >= 0 ? last + 1 : undefined);
 }
 
 /** Last reported state of each open connection tab ('ok' = connected). */
@@ -1040,7 +1061,7 @@ function activate(id: string) {
   for (const v of views) v.visibility?.();
   // The rail highlight follows the active tab: lit only when its own panel is showing.
   // A connection tab belongs to a project, so keep the tree visible for those too.
-  railActive = id.startsWith('panel:') ? id.slice('panel:'.length) : 'projects';
+  railActive = id.startsWith('panel:') ? id.slice('panel:'.length) : id.startsWith('tools:') ? 'tools' : 'projects';
   applySide();
   drawTabs();
   drawSide();
@@ -1082,7 +1103,7 @@ function openPanel(kind: string) {
     return activate(id);
   }
   if (RAIL_PANELS.includes(kind)) for (const v of views.filter((v) => v.id.startsWith('panel:') && RAIL_PANELS.includes(v.id.slice(6)))) closeView(v.id);
-  const make: Record<string, () => [string, HTMLElement]> = {
+  const make: Record<string, () => [string | HTMLElement, HTMLElement]> = {
     projects: () => ['▤ 项目', projectPanel()],
     home: () => ['🏠 主页', home()],
     cmds: () => ['⌘ 命令库', commandPanel()],
@@ -1090,7 +1111,7 @@ function openPanel(kind: string) {
     hist: () => ['⏱ 历史记录', historyPanel((cid) => openConn(cid))],
     settings: () => ['⚙ 设置', settingsPanel()],
     team: () => ['⚑ 团队', teamPanel(() => S.reload().then(drawSide), (id) => uploadDialog(id))],
-    tools: () => ['🧰 工具箱', toolsPanel()],
+    tools: () => toolboxView(),
     forwards: () => ['⇄ 端口转发', forwardsPanel()],
     lan: () => ['⇵ 局域网传输', lanPanel()],
     consoles: () => ['🌐 服务控制台', consolePanel()],
@@ -1104,7 +1125,7 @@ function openPanel(kind: string) {
   const refresh = (el as { refresh?: () => void }).refresh;
   let shown = true;
   addView({
-    id, title: h('span', { class: 'nm' }, title), pane: el,
+    id, title: typeof title === 'string' ? h('span', { class: 'nm' }, title) : title, pane: el,
     visibility: refresh ? () => { const on = el.classList.contains('on'); if (on && !shown) refresh(); shown = on; } : undefined,
   });
 }

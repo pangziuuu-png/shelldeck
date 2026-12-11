@@ -1,5 +1,5 @@
 import { javaTool } from './javaTool';
-import { h, clear, toast } from './util';
+import { h, clear, toast, contextMenu } from './util';
 import { paintJson } from './codeEditor';
 import { netProbeView, type NetProbeOpts } from './netProbe';
 import { copy, copyBtn, area, seg, kv, head, acceptDrop } from './toolKit';
@@ -44,7 +44,10 @@ const markSeen = (id: string) => { if (seen.has(id)) return; seen.add(id); local
 /** Prefill for the 网络探测 tool, set by openToolbox() right before the panel is built. */
 let netPrefill: NetProbeOpts = {};
 
-export function toolsPanel(open: ToolId = 'json', prefill: NetProbeOpts = {}): HTMLElement {
+export const toolName = (id: string) => TOOLS.find((t) => t.id === id)?.name ?? '工具箱';
+export type ToolsHooks = { onTool?: (id: ToolId, name: string) => void; openNew?: (id: ToolId) => void };
+
+export function toolsPanel(open: ToolId = 'json', prefill: NetProbeOpts = {}, hooks: ToolsHooks = {}): HTMLElement {
   netPrefill = prefill;
   let cur: ToolId = open;
   const work = h('div', { class: 'tl-work' });
@@ -57,12 +60,22 @@ export function toolsPanel(open: ToolId = 'json', prefill: NetProbeOpts = {}): H
     const shown = TOOLS.filter((t) => !q || `${t.name} ${t.keys}`.toLowerCase().includes(q));
     const groups = [...new Set(shown.map((t) => t.group))];
     clear(list, groups.map((g) => [h('div', { class: 'tl-g' }, g), shown.filter((t) => t.group === g).map((t) =>
-      h('div', { class: `tl-it ${t.id === cur ? 'on' : ''}`, onclick: () => { cur = t.id; drawList(); show(); } }, h('i', null, t.icon), h('span', { class: 'nm' }, t.name),
+      h('div', {
+        class: `tl-it ${t.id === cur ? 'on' : ''}`, title: hooks.openNew ? '右键或 Ctrl+点击：在新标签打开' : undefined,
+        onclick: (e: MouseEvent) => { if (hooks.openNew && (e.ctrlKey || e.metaKey)) return hooks.openNew(t.id); cur = t.id; drawList(); show(); },
+        onauxclick: (e: MouseEvent) => { if (e.button === 1 && hooks.openNew) { e.preventDefault(); hooks.openNew(t.id); } },
+        oncontextmenu: (e: MouseEvent) => {
+          if (!hooks.openNew) return;
+          e.preventDefault();
+          contextMenu(e.clientX, e.clientY, [{ label: '打开', act: () => { cur = t.id; drawList(); show(); } }, { label: '在新标签打开', act: () => hooks.openNew!(t.id) }]);
+        },
+      }, h('i', null, t.icon), h('span', { class: 'nm' }, t.name),
         t.isNew && !seen.has(t.id) && t.id !== cur && h('span', { class: 'tl-new' }, '新')))]),
     !shown.length && h('div', { class: 'd', style: { padding: '8px', fontSize: '12px' } }, '没有找到'));
   };
   const show = () => {
     markSeen(cur);
+    hooks.onTool?.(cur, toolName(cur));
     if (!built.has(cur)) built.set(cur, BUILD[cur]());
     clear(work, built.get(cur)!);
     (work.querySelector('textarea, input') as HTMLElement | null)?.focus();
@@ -74,7 +87,8 @@ export function toolsPanel(open: ToolId = 'json', prefill: NetProbeOpts = {}): H
     first?.click();
   });
   drawList(); show();
-  return h('div', { class: 'tl' }, h('div', { class: 'tl-side' }, search, list), work,
+  const newTab = hooks.openNew && h('button', { type: 'button', class: 'btn sm tl-newtab', title: '再开一个工具箱标签，两个工具同时用', onclick: () => hooks.openNew!('json') }, '＋ 新标签');
+  return h('div', { class: 'tl' }, h('div', { class: 'tl-side' }, h('div', { class: 'tl-top' }, search, newTab), list), work,
     h('div', { class: 'tl-foot' }, '工具箱：除「软件下载」外都在本机处理，不联网，关掉标签页内容就没了。'));
 }
 

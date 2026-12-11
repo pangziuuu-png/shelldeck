@@ -319,6 +319,9 @@ export function contextMenu(x: number, y: number, items: MenuItem[]) {
   const evDoc = ((globalThis as any).event?.target as Node | undefined)?.ownerDocument;
   const d = evDoc ?? uiDoc(), w = d.defaultView ?? window;
   d.querySelector('.ctxmenu')?.remove();
+  // Menus are built from conditional items, so separators can end up first, last or doubled
+  // (the 工具箱 tab's menu opened with an empty band on top): drop those.
+  items = items.filter((it, i, a) => it !== '-' || (i > 0 && a[i - 1] !== '-' && a.slice(i + 1).some((x) => x !== '-')));
   const menu = h('div', { class: 'ctxmenu' },
     items.map((it) => (it === '-'
       ? h('hr')
